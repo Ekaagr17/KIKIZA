@@ -1,0 +1,87 @@
+"""FastAPI application factory for the PRAXIS modular monolith."""
+
+import logging
+import re
+import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+
+from praxis_api import __version__
+from praxis_api.api.v1.router import api_v1_router
+from praxis_api.core.config import Settings, get_settings
+from praxis_api.core.errors import register_exception_handlers
+from praxis_api.core.logging import configure_logging
+from praxis_api.db.session import dispose_engine, init_engine
+
+logger = logging.getLogger("praxis_api")
+
+_REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def resolve_request_id(incoming: str | None) -> str:
+    """Return a validated ASCII request ID or generate a fresh UUIDv4."""
+    if incoming is not None and _REQUEST_ID_PATTERN.fullmatch(incoming):
+        return incoming
+    return str(uuid.uuid4())
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build and configure the FastAPI app instance."""
+    cfg = settings or get_settings()
+    configure_logging(cfg.praxis_log_level)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+        logger.info("Starting PRAXIS API v%s (env=%s)", __version__, cfg.praxis_env)
+        init_engine(cfg)
+        try:
+            yield
+        finally:
+            await dispose_engine()
+            logger.info("PRAXIS API stopped")
+
+    app = FastAPI(
+        title="PRAXIS API",
+        version=__version__,
+        description=(
+            "Modular monolith backend API for PRAXIS. "
+            "Milestone 1C skeleton — domain modules are not implemented yet."
+        ),
+        openapi_url="/openapi.json",
+        docs_url="/docs",
+        redoc_url="/redoc",
+        lifespan=lifespan,
+    )
+    app.state.settings = cfg
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origins_list,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Request-ID"],
+    )
+
+    @app.middleware("http")
+    async def add_request_id_and_security_headers(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        request_id = resolve_request_id(request.headers.get("X-Request-ID"))
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        return response
+
+    register_exception_handlers(app)
+    app.include_router(api_v1_router)
+    return app
+
+
+app = create_app()

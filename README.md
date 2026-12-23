@@ -2,8 +2,8 @@
 
 **PRAXIS** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
 
-> **Project Status: Foundation Phase (Milestone 1B — Governance & Documentation)**
-> No application code, database schema, execution sandbox, AI integration, or curriculum ingestion has been implemented yet. All product capabilities described below are **planned**.
+> **Project Status: Milestone 1C — Environment Parity & Platform Skeleton (`completed`)**
+> Minimal runnable Next.js, FastAPI, OpenAPI-to-TypeScript contract, PostgreSQL 18 Docker Compose config, Alembic baseline, linting/typecheck/test tooling, and CI workflow are in place. No curriculum data, authentication, execution sandbox, AI integration, or product domain features exist yet.
 
 ---
 
@@ -72,29 +72,51 @@ See [TECH_STACK.md](docs/architecture/TECH_STACK.md) for verified runtime versio
 
 ```text
 PRAXIS/
-├── AGENTS.md                 # Persistent engineering agreement for agents & contributors
-├── README.md                 # Project overview
-├── .gitignore                # Excludes secrets, artifacts, and curriculum/source/
-├── .gitattributes            # Cross-platform line-ending rules (LF/CRLF/binary)
-├── .editorconfig             # Shared editor formatting defaults
-├── docs/
-│   ├── product/
-│   │   ├── VISION.md
-│   │   ├── REQUIREMENTS.md
-│   │   └── ROADMAP.md
-│   ├── architecture/
-│   │   ├── SYSTEM_ARCHITECTURE.md
-│   │   ├── TECH_STACK.md
-│   │   └── decisions/        # Approved Architecture Decision Records (ADRs)
-│   ├── design/
-│   │   └── DESIGN_REQUIREMENTS.md
-│   └── project/
-│       └── PHASE_TRACKER.md
-└── curriculum/
-    └── source/               # Local, gitignored, protected source material
+├── apps/
+│   ├── api/                  # Python 3.14 + FastAPI modular monolith, SQLAlchemy 2.x, Alembic
+│   └── web/                  # Next.js 16 (App Router, TypeScript strict) editorial shell & E2E
+├── packages/
+│   └── contracts/            # OpenAPI 3.1 JSON + generated TypeScript types
+├── infra/
+│   └── docker/               # Local PostgreSQL 18 Docker Compose (loopback-only, no Redis)
+├── .github/workflows/ci.yml  # Baseline CI (lint, typecheck, contracts, tests, build, E2E)
+├── docs/                     # Product, architecture, design, ADRs, phase tracker
+├── curriculum/source/        # Local, gitignored, protected source material
+├── .nvmrc / .python-version  # Pinned runtime targets (26.15.1 / 3.14.10)
+├── .npmrc / package.json     # npm workspaces with engine-strict=true
+├── .env.example              # Environment template (no secrets)
+├── AGENTS.md                 # Persistent engineering agreement
+└── README.md                 # Project overview
 ```
 
-*Application directories (`apps/`, `packages/`, `infra/`) will be created in Milestone 1C after Milestone 1B review and Docker setup.*
+## Local Development Commands (Milestone 1C)
+
+Ensure Node.js **`26.15.1`** (`.nvmrc`; `engine-strict=true` blocks older versions on `npm install`), `uv` with Python **`3.14.10`** (`.python-version`), and Docker Desktop (WSL2) are active.
+
+```powershell
+# 1. Start PostgreSQL 18 (after copying infra/docker/.env.example -> infra/docker/.env)
+npm run db:up
+npm run db:status
+
+# 2. Backend API (after copying apps/api/.env.example -> apps/api/.env)
+npm run dev:api
+
+# 3. Frontend shell (new terminal)
+npm run dev:web
+
+# 4. Shared OpenAPI contracts
+npm run contracts:generate   # regenerate openapi.json & schema.d.ts after API schema edits
+npm run contracts:check      # verify zero drift (run in CI)
+
+# 5. Quality checks
+npm run format:check
+npm run lint:web
+npm run typecheck:web
+npm run build:web
+npm run test:e2e
+```
+
+*Windows Python 3.14 + `psycopg` v3 async:* `npm run dev:api` invokes `uvicorn --reload --loop praxis_api.core.runtime:create_event_loop`, returning `asyncio.SelectorEventLoop` on Windows (and standard `asyncio.new_event_loop()` on POSIX) without using the deprecated `asyncio.set_event_loop_policy` API. Alembic migrations run synchronously via `psycopg` v3 for cross-platform parity.
 
 ---
 
