@@ -14,6 +14,8 @@
   "scripts": {
     "dev:web": "npm --workspace @praxis/web run dev",
     "dev:api": "uv --directory apps/api run uvicorn praxis_api.main:app --host 127.0.0.1 --port 8000 --reload --loop praxis_api.core.runtime:create_event_loop",
+    "db:seed:demo": "uv --directory apps/api run python scripts/seed_demo.py",
+    "test:sim": "node --test apps/web/src/lib/simulations/*.test.ts",
     "build:web": "npm --workspace @praxis/web run build",
     "lint:web": "npm --workspace @praxis/web run lint",
     "typecheck:web": "npm --workspace @praxis/web run typecheck",

@@ -1,0 +1,275 @@
+"""PostgreSQL repository layer for student-visible curriculum & DAG safety."""
+
+import uuid
+
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from praxis_api.modules.curriculum.models import (
+    CurriculumSource,
+    CurriculumSourceRef,
+    CurriculumVersion,
+    Semester,
+    Subject,
+    Topic,
+    TopicContentBlock,
+    TopicPrerequisite,
+    Unit,
+)
+
+
+class PrerequisiteCycleError(ValueError):
+    """Raised when inserting a prerequisite edge would introduce a cycle."""
+
+
+async def get_active_curriculum_version(
+    session: AsyncSession, programme_key: str = "btech-cse"
+) -> CurriculumVersion | None:
+    """Return the latest approved curriculum version (prefers non-demo over demo)."""
+    stmt = (
+        select(CurriculumVersion)
+        .where(
+            CurriculumVersion.programme_key == programme_key,
+            CurriculumVersion.status == "approved",
+        )
+        .order_by(CurriculumVersion.is_demo.asc(), CurriculumVersion.approved_at.desc().nullslast())
+        .limit(1)
+    )
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def list_semesters_with_counts(
+    session: AsyncSession, curriculum_version_id: uuid.UUID
+) -> list[tuple[Semester, int]]:
+    """Return ordered Semesters 1-8 with count of approved subjects in each."""
+    stmt = (
+        select(Semester, func.count(Subject.id))
+        .outerjoin(
+            Subject,
+            (Subject.semester_id == Semester.id) & (Subject.status == "approved"),
+        )
+        .where(Semester.curriculum_version_id == curriculum_version_id)
+        .group_by(Semester.id)
+        .order_by(Semester.sequence_order.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], int(row[1])) for row in rows]
+
+
+async def get_semester_by_id(
+    session: AsyncSession, semester_id: uuid.UUID, curriculum_version_id: uuid.UUID
+) -> Semester | None:
+    stmt = select(Semester).where(
+        Semester.id == semester_id,
+        Semester.curriculum_version_id == curriculum_version_id,
+    )
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def list_approved_subjects_in_semester(
+    session: AsyncSession,
+    semester_id: uuid.UUID,
+    *,
+    limit: int,
+    offset: int,
+) -> tuple[list[tuple[Subject, int, int]], int]:
+    """Return paginated approved subjects with approved unit and topic counts."""
+    total_stmt = select(func.count(Subject.id)).where(
+        Subject.semester_id == semester_id,
+        Subject.status == "approved",
+    )
+    total = int((await session.execute(total_stmt)).scalar_one())
+
+    stmt = (
+        select(
+            Subject,
+            func.count(func.distinct(Unit.id)),
+            func.count(func.distinct(Topic.id)),
+        )
+        .outerjoin(Unit, (Unit.subject_id == Subject.id) & (Unit.status == "approved"))
+        .outerjoin(Topic, (Topic.unit_id == Unit.id) & (Topic.status == "approved"))
+        .where(Subject.semester_id == semester_id, Subject.status == "approved")
+        .group_by(Subject.id)
+        .order_by(Subject.sequence_order.asc())
+        .limit(limit)
+        .offset(offset)
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], int(row[1]), int(row[2])) for row in rows], total
+
+
+async def get_approved_subject_by_slug(
+    session: AsyncSession, curriculum_version_id: uuid.UUID, subject_slug: str
+) -> tuple[Subject, Semester] | None:
+    stmt = (
+        select(Subject, Semester)
+        .join(Semester, Semester.id == Subject.semester_id)
+        .where(
+            Semester.curriculum_version_id == curriculum_version_id,
+            Subject.slug == subject_slug,
+            Subject.status == "approved",
+        )
+        .limit(1)
+    )
+    row = (await session.execute(stmt)).first()
+    return (row[0], row[1]) if row is not None else None
+
+
+async def list_approved_units_and_topics(
+    session: AsyncSession, subject_id: uuid.UUID
+) -> tuple[list[Unit], list[Topic], dict[uuid.UUID, list[str]]]:
+    """Return approved units, ordered approved topics, and approved prerequisite slugs."""
+    units_stmt = (
+        select(Unit)
+        .where(Unit.subject_id == subject_id, Unit.status == "approved")
+        .order_by(Unit.sequence_order.asc())
+    )
+    units = list((await session.execute(units_stmt)).scalars().all())
+    if not units:
+        return [], [], {}
+
+    unit_ids = [unit.id for unit in units]
+    topics_stmt = (
+        select(Topic)
+        .where(Topic.unit_id.in_(unit_ids), Topic.status == "approved")
+        .order_by(Topic.unit_id.asc(), Topic.sequence_order.asc())
+    )
+    topics = list((await session.execute(topics_stmt)).scalars().all())
+    if not topics:
+        return units, [], {}
+
+    topic_ids = [topic.id for topic in topics]
+    prereq_stmt = (
+        select(TopicPrerequisite.topic_id, Topic.slug)
+        .join(Topic, Topic.id == TopicPrerequisite.prerequisite_topic_id)
+        .where(
+            TopicPrerequisite.topic_id.in_(topic_ids),
+            Topic.status == "approved",
+        )
+        .order_by(Topic.sequence_order.asc())
+    )
+    prereq_map: dict[uuid.UUID, list[str]] = {}
+    for topic_id, prereq_slug in (await session.execute(prereq_stmt)).all():
+        prereq_map.setdefault(topic_id, []).append(str(prereq_slug))
+
+    return units, topics, prereq_map
+
+
+async def get_approved_topic_context(
+    session: AsyncSession, curriculum_version_id: uuid.UUID, topic_slug: str
+) -> tuple[Topic, Unit, Subject, Semester] | None:
+    """Resolve an approved topic strictly inside an approved version/subject/unit chain."""
+    stmt = (
+        select(Topic, Unit, Subject, Semester)
+        .join(Unit, Unit.id == Topic.unit_id)
+        .join(Subject, Subject.id == Unit.subject_id)
+        .join(Semester, Semester.id == Subject.semester_id)
+        .where(
+            Semester.curriculum_version_id == curriculum_version_id,
+            Topic.slug == topic_slug,
+            Topic.status == "approved",
+            Unit.status == "approved",
+            Subject.status == "approved",
+        )
+        .limit(1)
+    )
+    row = (await session.execute(stmt)).first()
+    return (row[0], row[1], row[2], row[3]) if row is not None else None
+
+
+async def list_topic_prerequisites(
+    session: AsyncSession, topic_id: uuid.UUID
+) -> list[tuple[Topic, str]]:
+    """Return approved prerequisite topics and their relation types."""
+    stmt = (
+        select(Topic, TopicPrerequisite.relation_type)
+        .join(TopicPrerequisite, TopicPrerequisite.prerequisite_topic_id == Topic.id)
+        .where(
+            TopicPrerequisite.topic_id == topic_id,
+            Topic.status == "approved",
+        )
+        .order_by(Topic.sequence_order.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], str(row[1])) for row in rows]
+
+
+async def list_student_visible_content_blocks(
+    session: AsyncSession, topic_id: uuid.UUID
+) -> list[TopicContentBlock]:
+    """Return ONLY published, non-AI-draft learning content blocks."""
+    stmt = (
+        select(TopicContentBlock)
+        .where(
+            TopicContentBlock.topic_id == topic_id,
+            TopicContentBlock.status == "published",
+            TopicContentBlock.origin_kind != "ai_draft",
+        )
+        .order_by(TopicContentBlock.pillar.asc(), TopicContentBlock.sequence_order.asc())
+    )
+    return list((await session.execute(stmt)).scalars().all())
+
+
+async def list_topic_provenance(
+    session: AsyncSession, topic_id: uuid.UUID
+) -> list[tuple[CurriculumSource, CurriculumSourceRef]]:
+    stmt = (
+        select(CurriculumSource, CurriculumSourceRef)
+        .join(CurriculumSourceRef, CurriculumSourceRef.source_id == CurriculumSource.id)
+        .where(CurriculumSourceRef.topic_id == topic_id)
+        .order_by(CurriculumSourceRef.created_at.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], row[1]) for row in rows]
+
+
+async def add_prerequisite_edge_checked(
+    session: AsyncSession,
+    *,
+    topic_id: uuid.UUID,
+    prerequisite_topic_id: uuid.UUID,
+    relation_type: str = "required",
+) -> TopicPrerequisite:
+    """Insert a prerequisite edge while preventing self-loops and multi-hop cycles.
+
+    Acquires a transaction-scoped PostgreSQL advisory lock so concurrent opposing
+    writes (e.g., A->B and B->A) cannot slip past the recursive CTE check.
+    """
+    if topic_id == prerequisite_topic_id:
+        raise PrerequisiteCycleError("A topic cannot be a prerequisite of itself.")
+
+    # Fixed namespace key for curriculum DAG mutations.
+    await session.execute(text("SELECT pg_advisory_xact_lock(2026122301)"))
+
+    # Check if topic_id is already reachable by following prerequisites from prerequisite_topic_id.
+    cycle_query = text(
+        """
+        WITH RECURSIVE reachable(node_id) AS (
+            SELECT prerequisite_topic_id
+            FROM topic_prerequisites
+            WHERE topic_id = :start_id
+            UNION
+            SELECT tp.prerequisite_topic_id
+            FROM topic_prerequisites tp
+            INNER JOIN reachable r ON tp.topic_id = r.node_id
+        )
+        SELECT 1 FROM reachable WHERE node_id = :target_id LIMIT 1
+        """
+    )
+    found = (
+        await session.execute(
+            cycle_query,
+            {"start_id": prerequisite_topic_id, "target_id": topic_id},
+        )
+    ).scalar_one_or_none()
+    if found is not None:
+        raise PrerequisiteCycleError("Adding this prerequisite edge would create a cycle.")
+
+    edge = TopicPrerequisite(
+        topic_id=topic_id,
+        prerequisite_topic_id=prerequisite_topic_id,
+        relation_type=relation_type,
+    )
+    session.add(edge)
+    await session.flush()
+    return edge

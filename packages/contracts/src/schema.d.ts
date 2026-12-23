@@ -41,10 +41,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/semesters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List B.Tech CSE semesters */
+        get: operations["list_semesters_api_v1_semesters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/semesters/{semester_id}/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List approved subjects in a semester */
+        get: operations["list_semester_subjects_api_v1_semesters__semester_id__subjects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{subject_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an approved subject with ordered units and topics */
+        get: operations["get_subject_api_v1_subjects__subject_slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topic_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an approved topic with published learning blocks and provenance */
+        get: operations["get_topic_api_v1_topics__topic_slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ContentBlockResponse */
+        ContentBlockResponse: {
+            /** Body Markdown */
+            body_markdown?: string | null;
+            /** Content Kind */
+            content_kind: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Origin Kind
+             * @enum {string}
+             */
+            origin_kind: "authored" | "demo" | "ai_draft";
+            /** Payload Json */
+            payload_json: {
+                [key: string]: unknown;
+            };
+            /**
+             * Pillar
+             * @enum {string}
+             */
+            pillar: "learn" | "visualize" | "experiment" | "practice" | "revise";
+            /** Sequence Order */
+            sequence_order: number;
+            /** Title */
+            title: string;
+        };
+        /** CurriculumVersionSummary */
+        CurriculumVersionSummary: {
+            /** Approved At */
+            approved_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Programme Key */
+            programme_key: string;
+            /** Title */
+            title: string;
+            /** Version Code */
+            version_code: string;
+        };
         /** DatabaseHealth */
         DatabaseHealth: {
             /**
@@ -66,6 +182,11 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
         };
         /** HealthResponse */
         HealthResponse: {
@@ -92,6 +213,243 @@ export interface components {
              * @description API semantic version
              */
             version: string;
+        };
+        /** PrerequisiteRef */
+        PrerequisiteRef: {
+            /**
+             * Relation Type
+             * @enum {string}
+             */
+            relation_type: "required" | "recommended";
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+        };
+        /** ProvenanceSummary */
+        ProvenanceSummary: {
+            /** License Classification */
+            license_classification: string;
+            /** Page Range */
+            page_range?: string | null;
+            /** Reviewed By */
+            reviewed_by?: string | null;
+            /** Section Ref */
+            section_ref?: string | null;
+            /** Source Title */
+            source_title: string;
+            /** Source Type */
+            source_type: string;
+            /** Verification Status */
+            verification_status: string;
+        };
+        /** SemesterListResponse */
+        SemesterListResponse: {
+            curriculum_version?: components["schemas"]["CurriculumVersionSummary"] | null;
+            /** Items */
+            items: components["schemas"]["SemesterSummary"][];
+            /** Total */
+            total: number;
+        };
+        /** SemesterSummary */
+        SemesterSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Semester Number */
+            semester_number: number;
+            /** Subject Count */
+            subject_count: number;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** SubjectDetailResponse */
+        SubjectDetailResponse: {
+            /** Category */
+            category?: string | null;
+            /** Code */
+            code: string;
+            /** Credits */
+            credits?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Semester Number */
+            semester_number: number;
+            /** Semester Title */
+            semester_title: string;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /** Units */
+            units: components["schemas"]["UnitDetail"][];
+        };
+        /** SubjectListResponse */
+        SubjectListResponse: {
+            /** Items */
+            items: components["schemas"]["SubjectSummary"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** SubjectSummary */
+        SubjectSummary: {
+            /** Category */
+            category?: string | null;
+            /** Code */
+            code: string;
+            /** Credits */
+            credits?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Semester Id
+             * Format: uuid
+             */
+            semester_id: string;
+            /** Semester Number */
+            semester_number: number;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /** Topic Count */
+            topic_count: number;
+            /** Unit Count */
+            unit_count: number;
+        };
+        /** TopicDetailResponse */
+        TopicDetailResponse: {
+            /** Content Blocks */
+            content_blocks: components["schemas"]["ContentBlockResponse"][];
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+            /** Estimated Minutes */
+            estimated_minutes?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Next Topic Slug */
+            next_topic_slug?: string | null;
+            /** Prerequisites */
+            prerequisites: components["schemas"]["PrerequisiteRef"][];
+            /** Prev Topic Slug */
+            prev_topic_slug?: string | null;
+            /** Provenance */
+            provenance: components["schemas"]["ProvenanceSummary"][];
+            /** Semester Number */
+            semester_number: number;
+            /** Slug */
+            slug: string;
+            /** Subject Slug */
+            subject_slug: string;
+            /** Subject Title */
+            subject_title: string;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /** Unit Number */
+            unit_number: number;
+            /** Unit Title */
+            unit_title: string;
+        };
+        /** TopicSummary */
+        TopicSummary: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+            /** Estimated Minutes */
+            estimated_minutes?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Prerequisite Slugs */
+            prerequisite_slugs?: string[];
+            /** Sequence Order */
+            sequence_order: number;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** UnitDetail */
+        UnitDetail: {
+            /** Estimated Hours */
+            estimated_hours?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Sequence Order */
+            sequence_order: number;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TopicSummary"][];
+            /** Unit Number */
+            unit_number: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
         };
     };
     responses: never;
@@ -165,6 +523,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    list_semesters_api_v1_semesters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SemesterListResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_semester_subjects_api_v1_semesters__semester_id__subjects_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                semester_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectListResponse"];
+                };
+            };
+            /** @description Semester not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_subject_api_v1_subjects__subject_slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subject_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetailResponse"];
+                };
+            };
+            /** @description Subject not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_topic_api_v1_topics__topic_slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetailResponse"];
+                };
+            };
+            /** @description Topic not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

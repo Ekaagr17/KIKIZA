@@ -1,6 +1,121 @@
 {
   "components": {
     "schemas": {
+      "ContentBlockResponse": {
+        "properties": {
+          "body_markdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Markdown"
+          },
+          "content_kind": {
+            "title": "Content Kind",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origin_kind": {
+            "enum": [
+              "authored",
+              "demo",
+              "ai_draft"
+            ],
+            "title": "Origin Kind",
+            "type": "string"
+          },
+          "payload_json": {
+            "additionalProperties": true,
+            "title": "Payload Json",
+            "type": "object"
+          },
+          "pillar": {
+            "enum": [
+              "learn",
+              "visualize",
+              "experiment",
+              "practice",
+              "revise"
+            ],
+            "title": "Pillar",
+            "type": "string"
+          },
+          "sequence_order": {
+            "minimum": 0.0,
+            "title": "Sequence Order",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pillar",
+          "content_kind",
+          "title",
+          "payload_json",
+          "sequence_order",
+          "origin_kind"
+        ],
+        "title": "ContentBlockResponse",
+        "type": "object"
+      },
+      "CurriculumVersionSummary": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "programme_key": {
+            "title": "Programme Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_code": {
+            "title": "Version Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "programme_key",
+          "version_code",
+          "title",
+          "is_demo"
+        ],
+        "title": "CurriculumVersionSummary",
+        "type": "object"
+      },
       "DatabaseHealth": {
         "properties": {
           "status": {
@@ -61,6 +176,19 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "properties": {
           "database": {
@@ -99,6 +227,711 @@
           "database"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "PrerequisiteRef": {
+        "properties": {
+          "relation_type": {
+            "enum": [
+              "required",
+              "recommended"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_id",
+          "slug",
+          "title",
+          "relation_type"
+        ],
+        "title": "PrerequisiteRef",
+        "type": "object"
+      },
+      "ProvenanceSummary": {
+        "properties": {
+          "license_classification": {
+            "title": "License Classification",
+            "type": "string"
+          },
+          "page_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Range"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "section_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Ref"
+          },
+          "source_title": {
+            "title": "Source Title",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          },
+          "verification_status": {
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_title",
+          "source_type",
+          "license_classification",
+          "verification_status"
+        ],
+        "title": "ProvenanceSummary",
+        "type": "object"
+      },
+      "SemesterListResponse": {
+        "properties": {
+          "curriculum_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurriculumVersionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SemesterSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "SemesterListResponse",
+        "type": "object"
+      },
+      "SemesterSummary": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "subject_count": {
+            "minimum": 0.0,
+            "title": "Subject Count",
+            "type": "integer"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "semester_number",
+          "title",
+          "subject_count",
+          "is_demo"
+        ],
+        "title": "SemesterSummary",
+        "type": "object"
+      },
+      "SubjectDetailResponse": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "semester_title": {
+            "title": "Semester Title",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitDetail"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "slug",
+          "title",
+          "semester_number",
+          "semester_title",
+          "is_demo",
+          "units"
+        ],
+        "title": "SubjectDetailResponse",
+        "type": "object"
+      },
+      "SubjectListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "SubjectListResponse",
+        "type": "object"
+      },
+      "SubjectSummary": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "semester_id": {
+            "format": "uuid",
+            "title": "Semester Id",
+            "type": "string"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_count": {
+            "minimum": 0.0,
+            "title": "Topic Count",
+            "type": "integer"
+          },
+          "unit_count": {
+            "minimum": 0.0,
+            "title": "Unit Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "semester_id",
+          "semester_number",
+          "code",
+          "slug",
+          "title",
+          "unit_count",
+          "topic_count",
+          "is_demo"
+        ],
+        "title": "SubjectSummary",
+        "type": "object"
+      },
+      "TopicDetailResponse": {
+        "properties": {
+          "content_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ContentBlockResponse"
+            },
+            "title": "Content Blocks",
+            "type": "array"
+          },
+          "difficulty": {
+            "enum": [
+              "introductory",
+              "foundational",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Minutes"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "next_topic_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Topic Slug"
+          },
+          "prerequisites": {
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteRef"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          },
+          "prev_topic_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Topic Slug"
+          },
+          "provenance": {
+            "items": {
+              "$ref": "#/components/schemas/ProvenanceSummary"
+            },
+            "title": "Provenance",
+            "type": "array"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject_slug": {
+            "title": "Subject Slug",
+            "type": "string"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_number": {
+            "minimum": 1.0,
+            "title": "Unit Number",
+            "type": "integer"
+          },
+          "unit_title": {
+            "title": "Unit Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "difficulty",
+          "is_demo",
+          "subject_slug",
+          "subject_title",
+          "semester_number",
+          "unit_number",
+          "unit_title",
+          "prerequisites",
+          "content_blocks",
+          "provenance"
+        ],
+        "title": "TopicDetailResponse",
+        "type": "object"
+      },
+      "TopicSummary": {
+        "properties": {
+          "difficulty": {
+            "enum": [
+              "introductory",
+              "foundational",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Minutes"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "prerequisite_slugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Prerequisite Slugs",
+            "type": "array"
+          },
+          "sequence_order": {
+            "minimum": 0.0,
+            "title": "Sequence Order",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "sequence_order",
+          "difficulty",
+          "is_demo"
+        ],
+        "title": "TopicSummary",
+        "type": "object"
+      },
+      "UnitDetail": {
+        "properties": {
+          "estimated_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Hours"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "sequence_order": {
+            "minimum": 0.0,
+            "title": "Sequence Order",
+            "type": "integer"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSummary"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "unit_number": {
+            "minimum": 1.0,
+            "title": "Unit Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "unit_number",
+          "title",
+          "sequence_order",
+          "is_demo",
+          "topics"
+        ],
+        "title": "UnitDetail",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -181,6 +1014,247 @@
         "summary": "Service readiness check",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/semesters": {
+      "get": {
+        "operationId": "list_semesters_api_v1_semesters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemesterListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List B.Tech CSE semesters",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/semesters/{semester_id}/subjects": {
+      "get": {
+        "operationId": "list_semester_subjects_api_v1_semesters__semester_id__subjects_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "semester_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Semester Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Semester not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List approved subjects in a semester",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/subjects/{subject_slug}": {
+      "get": {
+        "operationId": "get_subject_api_v1_subjects__subject_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subject_slug",
+            "required": true,
+            "schema": {
+              "title": "Subject Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subject not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get an approved subject with ordered units and topics",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/topics/{topic_slug}": {
+      "get": {
+        "operationId": "get_topic_api_v1_topics__topic_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get an approved topic with published learning blocks and provenance",
+        "tags": [
+          "curriculum"
         ]
       }
     }

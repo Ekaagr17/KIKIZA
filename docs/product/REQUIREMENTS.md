@@ -10,6 +10,10 @@
 - **Long-Term** — Strategic ambition requiring validation, scale, or institutional partnerships.
 - **`[Unvalidated Assumption]`** — Hypothesis that must be confirmed before committing engineering effort.
 
+### Nine Topic Learning Environment Pillars
+
+PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → Subject → Unit → Topic`) into an interactive learning environment combining: **Learn**, **Visualize**, **Experiment**, **PRAXIS LIVE**, **Practice**, **Assess**, **Revise**, **AI Tutor**, and **Progress**. Initial local demo focus (Milestone 2A) delivers **Learn**, **Visualize**, light **Experiment**, and formative **Practice** on two synthetic topics before expanding.
+
 ### Two Distinct MVP Milestones
 
 > Neither milestone is implemented yet. Defining them separately prevents confusing a working prototype with a pilot-ready system.

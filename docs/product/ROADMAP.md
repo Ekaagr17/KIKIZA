@@ -45,21 +45,21 @@
   - *Depends on:* 1B review + Docker Desktop (WSL2) installed + confirmed runtime versions.
   - *Delivers:* npm workspace root, empty-but-runnable `Next.js` frontend shell, `Python/FastAPI` modular monolith skeleton, PostgreSQL via Docker Compose, Alembic baseline, shared contract pipeline, lint/typecheck/test tooling, and CI workflow.
 
-### Phase 2 — Core Foundations (Curriculum & Identity)
-- **2A — Curriculum Data Model & Verified Sample Slice:**
+### Phase 2 — Core Foundations (Curriculum Demo Lesson & Identity)
+- **2A — Simplified Academic Data Foundation & Interactive Demo Lesson:**
   - *Depends on:* 1C.
-  - *Delivers:* Versioned multi-university curriculum schema (`institutions → programmes → curriculum_versions → courses → units → topics → learning_outcomes`), acyclic prerequisite validation, provenance fields, immutable publishing, and **one verified sample course** (pending IP clearance / authored original content).
-- **2B — Identity, AuthN/AuthZ & Multi-Tenant Scoping:**
-  - *Depends on:* 1C.
-  - *Delivers:* Secure auth/session flows, RBAC (`student`, `faculty`, `admin`), institution/cohort scoping, and automated negative authorization tests.
+  - *Delivers:* Approved **9-table** curriculum & provenance schema (see `ADR-0008`), Alembic migration, PostgreSQL 18 integration tests (+ CI Postgres service), read-only versioned API, and a clearly labelled **local demo** Semester 1 experience (`CS Foundations (Demo)` → *Searching & Iteration* → `Linear Search` & `Binary Search`) featuring `Learn`, an interactive SVG **Binary Search** visualizer, `Experiment` (predict-before-step), and browser-local formative `Practice`. Zero fake auth, zero UPES handbook data.
+- **2B — Identity, Auth & Saved Student Progress:**
+  - *Depends on:* 2A.
+  - *Delivers:* Pre-implementation threat model, real user authentication & sessions (`users`, RBAC `student | admin`), server-graded `practice_questions` & immutable `question_attempts`, `student_topic_progress` scoped strictly to `user_id`, and negative cross-user authorization tests.
 
-### Phase 3 — Core Learning Experience
-- **3A — Design System, Student Shell & Learning Workspace:**
+### Phase 3 — Expanded Learning Workspace
+- **3A — Student Dashboard & Multi-Topic Learning Shell:**
   - *Depends on:* 2A, 2B.
-  - *Delivers:* Core dark-first editorial design tokens and accessible UI primitives (selectively applying the nine interaction patterns), responsive landing page, student dashboard shell, course roadmap, and calm learning workspace.
-- **3B — Interactive Visualization Engine (2D First):**
+  - *Delivers:* Authenticated dashboard resume/progress state across Semesters 1–8 and broader topic coverage once authorized curriculum content is cleared.
+- **3B — Additional Interactive Visualizations (2D First):**
   - *Depends on:* 3A.
-  - *Delivers:* Deterministic browser-side simulation core + initial `D3`/`SVG` interactive visualizations with step/scrub/keyboard/reduced-motion support. (Selective `Three.js` deferred until a topic clearly benefits.)
+  - *Delivers:* Expanded deterministic simulation core (introducing `D3` where scales/graphs warrant it) with step/scrub/keyboard/reduced-motion support. (Selective `Three.js` deferred until a topic clearly benefits.)
 
 ### Phase 4 — PRAXIS LIVE (Python First)
 - **4A — Isolated Python Execution Worker & Adversarial Security Suite:**
