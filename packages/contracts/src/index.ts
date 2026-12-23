@@ -12,8 +12,12 @@ export type SemesterSummary = components["schemas"]["SemesterSummary"];
 export type SemesterListResponse =
   components["schemas"]["SemesterListResponse"];
 export type SubjectSummary = components["schemas"]["SubjectSummary"];
+export type SubjectKind = SubjectSummary["subject_kind"];
 export type SubjectListResponse = components["schemas"]["SubjectListResponse"];
+export type SubjectPrerequisiteRef =
+  components["schemas"]["SubjectPrerequisiteRef"];
 export type TopicSummary = components["schemas"]["TopicSummary"];
+export type TopicArchetype = TopicSummary["topic_archetype"];
 export type UnitDetail = components["schemas"]["UnitDetail"];
 export type SubjectDetailResponse =
   components["schemas"]["SubjectDetailResponse"];

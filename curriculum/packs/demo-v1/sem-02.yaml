@@ -1,0 +1,58 @@
+semester_number: 2
+title: Semester 2
+summary: Synthetic structural slot — awaiting authorized Semester 2 syllabus.
+sequence_order: 1
+subjects:
+  - code: DEMO-201
+    slug: demo-slot-sem-2-core
+    title: Synthetic Structural Slot — Semester 2 (Demo)
+    summary: Placeholder core subject demonstrating math_derivation archetype and cross-semester prerequisite.
+    credits: null
+    category: demonstration
+    subject_kind: core
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem2
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites:
+      - code: DEMO-101
+        relation_type: required
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 2)
+        summary: Empty structural unit ready to be replaced by authorized content.
+        sequence_order: 0
+        estimated_hours: 1.0
+        status: approved
+        provenance:
+          section_ref: unit-sem2-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem2-math-derivation-slot
+            title: Synthetic Math Derivation Slot
+            summary: Placeholder verifying math_derivation archetype.
+            sequence_order: 0
+            estimated_minutes: 5
+            difficulty: foundational
+            topic_archetype: math_derivation
+            status: approved
+            provenance:
+              section_ref: topic-sem2-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: worked_derivation
+                title: Placeholder derivation block
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder demonstrating `math_derivation` archetype. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

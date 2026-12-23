@@ -1,0 +1,55 @@
+semester_number: 8
+title: Semester 8
+summary: Synthetic structural slot — awaiting authorized Semester 8 syllabus.
+sequence_order: 7
+subjects:
+  - code: DEMO-801
+    slug: demo-slot-sem-8-project
+    title: Synthetic Structural Slot — Semester 8 Project (Demo)
+    summary: Placeholder verifying subject_kind='project' capstone slot.
+    credits: null
+    category: demonstration
+    subject_kind: project
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem8
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites:
+      - code: DEMO-401
+        relation_type: recommended
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 8)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem8-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem8-capstone-slot
+            title: Synthetic Capstone Project Slot
+            summary: Placeholder verifying project subject kind.
+            sequence_order: 0
+            difficulty: advanced
+            topic_archetype: lab_practical
+            status: approved
+            provenance:
+              section_ref: topic-sem8-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: checklist
+                title: Placeholder capstone milestone checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder verifying `project` subject kind. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

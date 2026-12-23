@@ -432,7 +432,7 @@ export interface components {
              * Pillar
              * @enum {string}
              */
-            pillar: "learn" | "visualize" | "experiment" | "practice" | "revise";
+            pillar: "learn" | "visualize" | "experiment" | "praxis_live" | "practice" | "assess" | "revise";
             /** Sequence Order */
             sequence_order: number;
             /** Title */
@@ -706,12 +706,20 @@ export interface components {
             id: string;
             /** Is Demo */
             is_demo: boolean;
+            /** Prerequisites */
+            prerequisites?: components["schemas"]["SubjectPrerequisiteRef"][];
             /** Semester Number */
             semester_number: number;
             /** Semester Title */
             semester_title: string;
             /** Slug */
             slug: string;
+            /**
+             * Subject Kind
+             * @default core
+             * @enum {string}
+             */
+            subject_kind: "core" | "lab" | "elective" | "project" | "seminar" | "mandatory_non_credit";
             /** Summary */
             summary?: string | null;
             /** Title */
@@ -729,6 +737,25 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** SubjectPrerequisiteRef */
+        SubjectPrerequisiteRef: {
+            /** Code */
+            code: string;
+            /**
+             * Relation Type
+             * @enum {string}
+             */
+            relation_type: "required" | "recommended";
+            /** Slug */
+            slug: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Title */
+            title: string;
         };
         /** SubjectSummary */
         SubjectSummary: {
@@ -754,6 +781,12 @@ export interface components {
             semester_number: number;
             /** Slug */
             slug: string;
+            /**
+             * Subject Kind
+             * @default core
+             * @enum {string}
+             */
+            subject_kind: "core" | "lab" | "elective" | "project" | "seminar" | "mandatory_non_credit";
             /** Summary */
             summary?: string | null;
             /** Title */
@@ -783,6 +816,8 @@ export interface components {
             is_demo: boolean;
             /** Next Topic Slug */
             next_topic_slug?: string | null;
+            /** Parent Topic Slug */
+            parent_topic_slug?: string | null;
             /** Prerequisites */
             prerequisites: components["schemas"]["PrerequisiteRef"][];
             /** Prev Topic Slug */
@@ -797,10 +832,18 @@ export interface components {
             subject_slug: string;
             /** Subject Title */
             subject_title: string;
+            /** Subtopics */
+            subtopics?: components["schemas"]["TopicSummary"][];
             /** Summary */
             summary?: string | null;
             /** Title */
             title: string;
+            /**
+             * Topic Archetype
+             * @default concept_theory
+             * @enum {string}
+             */
+            topic_archetype: "concept_theory" | "algorithm_code" | "math_derivation" | "systems_hardware" | "lab_practical" | "elective_survey";
             /** Unit Number */
             unit_number: number;
             /** Unit Title */
@@ -863,16 +906,29 @@ export interface components {
             id: string;
             /** Is Demo */
             is_demo: boolean;
+            /** Parent Topic Id */
+            parent_topic_id?: string | null;
             /** Prerequisite Slugs */
             prerequisite_slugs?: string[];
             /** Sequence Order */
             sequence_order: number;
             /** Slug */
             slug: string;
+            /**
+             * Subtopic Count
+             * @default 0
+             */
+            subtopic_count: number;
             /** Summary */
             summary?: string | null;
             /** Title */
             title: string;
+            /**
+             * Topic Archetype
+             * @default concept_theory
+             * @enum {string}
+             */
+            topic_archetype: "concept_theory" | "algorithm_code" | "math_derivation" | "systems_hardware" | "lab_practical" | "elective_survey";
         };
         /** UnitDetail */
         UnitDetail: {

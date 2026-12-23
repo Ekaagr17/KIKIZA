@@ -1,0 +1,311 @@
+semester_number: 1
+title: Semester 1
+summary: Includes the polished Searching & Iteration demo lesson plus a synthetic lab slot.
+sequence_order: 0
+subjects:
+  - code: DEMO-101
+    slug: cs-foundations-demo
+    title: CS Foundations (Demo)
+    summary: Synthetic demonstration subject showcasing theory, interactive Binary Search visualization, prediction prompts, and server-graded checks.
+    credits: null
+    category: demonstration
+    subject_kind: core
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-1
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+      notes: Synthetic demonstration subject.
+    prerequisites: []
+    units:
+      - unit_number: 1
+        title: Searching & Iteration
+        summary: Compare brute-force scanning with logarithmic divide-and-conquer search.
+        sequence_order: 0
+        estimated_hours: 2.0
+        status: approved
+        provenance:
+          section_ref: unit-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: linear-search
+            title: Linear Search
+            summary: Scan elements sequentially from left to right until the target is found.
+            sequence_order: 0
+            estimated_minutes: 12
+            difficulty: introductory
+            topic_archetype: algorithm_code
+            canonical_key: algo.search.linear
+            status: approved
+            provenance:
+              section_ref: topic-1.1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Checking one element at a time
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Linear Search starts at index 0 and checks every element sequentially until it either finds the target or runs out of elements.
+
+                  It works on **any** array — sorted or unsorted — because it makes no assumption about order.
+              - pillar: learn
+                content_kind: math
+                title: Time and space complexity
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Best case:** `O(1)` when the target sits at index `0`.
+                  - **Worst case:** `O(n)` when the target is at the end or absent.
+                  - **Auxiliary space:** `O(1)` — only a single index variable is tracked.
+              - pillar: visualize
+                content_kind: simulation_ref
+                title: Interactive Linear Search tape
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Edit the array or target, then step through every index comparison.
+                payload_json:
+                  algorithm: linear-search
+                  defaultArray: [14, 7, 29, 3, 18, 42, 11]
+                  defaultTarget: 18
+              - pillar: revise
+                content_kind: summary
+                title: Linear Search key takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Use Linear Search when data is unsorted or very small. Worst case requires inspecting all `n` elements.
+            questions:
+              - code: ls-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: introductory
+                origin_kind: demo
+                status: published
+                prompt: Why can Linear Search find values in an unsorted array?
+                options:
+                  - It divides the array in half on every step.
+                  - It inspects elements one by one without relying on ordering.
+                  - It sorts the array in place first.
+                correct_option_index: 1
+                explanation: Linear Search makes zero ordering assumptions, so it checks every index until it matches or exhausts the array.
+              - code: ls-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: introductory
+                origin_kind: demo
+                status: published
+                prompt: How many comparisons does Linear Search perform if a target is absent from an array of 8 elements?
+                options: ["3", "4", "8"]
+                correct_option_index: 2
+                explanation: Every element must be inspected before concluding the target is not present.
+            subtopics: []
+
+          - slug: binary-search
+            title: Binary Search
+            summary: Halve a sorted search interval on every comparison to locate a target in logarithmic time.
+            sequence_order: 1
+            estimated_minutes: 20
+            difficulty: foundational
+            topic_archetype: algorithm_code
+            canonical_key: algo.search.binary
+            status: approved
+            provenance:
+              section_ref: topic-1.2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            prerequisites:
+              - slug: linear-search
+                relation_type: required
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: "The core idea: halve the remaining space"
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Binary Search maintains a **closed search window** `[low, high]` that is guaranteed to contain the target if it exists in the sorted array.
+
+                  On every step, check the midpoint `mid = low + floor((high - low) / 2)`. Because the array is sorted, comparing `arr[mid]` with `target` safely eliminates half of the remaining candidates.
+              - pillar: learn
+                content_kind: analogy
+                title: The loop invariant
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Think of opening a paper dictionary near the middle. If the word you want comes alphabetically *after* the open page, every earlier page is ruled out forever.
+
+                  **Invariant:** Before every iteration, if `target` exists in `arr`, then `low <= index(target) <= high`. When `low > high`, the window is empty and the target cannot exist.
+              - pillar: learn
+                content_kind: math
+                title: Why the runtime is O(log n)
+                sequence_order: 2
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Each comparison shrinks the window from `n` elements to at most `n / 2`. After `k` steps, at most `n / 2^k` candidates remain. Solving `n / 2^k < 1` gives `k > log2(n)` — so even **1,000,000** sorted items take at most **20** comparisons.
+
+                  - **Precondition:** The input array must be sorted in ascending order.
+                  - **Midpoint formula:** Use `low + floor((high - low) / 2)` to avoid integer overflow in fixed-width languages such as C or C++.
+              - pillar: visualize
+                content_kind: simulation_ref
+                title: Interactive Binary Search explorer
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Modify the sorted array or target value, step forward and backward, and watch low, mid, high, and eliminated regions update together.
+                payload_json:
+                  algorithm: binary-search
+                  defaultArray: [4, 9, 13, 18, 25, 31, 37, 44, 52, 60]
+                  defaultTarget: 37
+              - pillar: experiment
+                content_kind: what_if_scenario
+                title: Predict the next midpoint & compare growth
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Before revealing the next step, predict which half Binary Search discards. Then compare worst-case comparisons between Linear and Binary Search as `n` grows.
+                payload_json:
+                  array: [4, 9, 13, 18, 25, 31, 37, 44, 52, 60]
+                  target: 18
+                  comparisonSizes: [8, 32, 128, 1024, 1000000]
+              - pillar: revise
+                content_kind: summary
+                title: Binary Search checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Confirm array is sorted ascending, use `low <= high` loop condition, update `low = mid + 1` or `high = mid - 1`, and stop once `low > high`.
+            questions:
+              - code: bs-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: If arr[mid] is greater than target, how should the window update?
+                options:
+                  - Set low = mid + 1
+                  - Set high = mid - 1
+                  - Set high = mid + 1
+                correct_option_index: 1
+                explanation: Since the array is sorted ascending, every element at index >= mid is greater than target, so the next window is [low, mid - 1].
+              - code: bs-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: What happens if Binary Search runs on an unsorted array?
+                options:
+                  - It still guarantees the right answer in O(log n).
+                  - It may discard the half that actually contains the target.
+                  - It automatically falls back to Linear Search.
+                correct_option_index: 1
+                explanation: Eliminating half the window is only valid when ordering guarantees all smaller values lie left of mid and all larger values lie right of mid.
+              - code: bs-q3
+                question_type: mcq
+                sequence_order: 2
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: When does Binary Search stop and conclude the target is absent?
+                options:
+                  - When low == high
+                  - When low > high
+                  - When mid == 0
+                correct_option_index: 1
+                explanation: When low == high, one unchecked element remains. Only after low crosses past high (low > high) is the search window empty.
+            subtopics:
+              - slug: binary-search-midpoint-bounds
+                title: Midpoint & Overflow-Safe Bounds
+                summary: Synthetic subtopic illustrating nested topic hierarchy inside a unit.
+                sequence_order: 0
+                estimated_minutes: 6
+                difficulty: foundational
+                topic_archetype: math_derivation
+                canonical_key: algo.search.binary.midpoint
+                status: approved
+                provenance:
+                  section_ref: topic-1.2.1
+                  import_method: seed_demo
+                  verification_status: verified
+                  reviewed_by: demo-seed
+                content_blocks:
+                  - pillar: learn
+                    content_kind: worked_derivation
+                    title: Why low + (high - low) // 2 avoids overflow
+                    sequence_order: 0
+                    origin_kind: demo
+                    status: published
+                    body_markdown: In fixed-width 32-bit integers, `low + high` can exceed `2^31 - 1` even when both indices are valid. Computing `high - low` first keeps intermediate values inside `[0, n]`.
+                questions: []
+
+  - code: DEMO-102L
+    slug: cs-foundations-lab-demo
+    title: Synthetic Lab Slot (Demo)
+    summary: Placeholder lab subject verifying subject_kind='lab', subject prerequisites, and lab_practical archetype.
+    credits: null
+    category: demonstration
+    subject_kind: lab
+    sequence_order: 1
+    status: approved
+    provenance:
+      section_ref: subject-1-lab
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites:
+      - code: DEMO-101
+        relation_type: required
+    units:
+      - unit_number: 1
+        title: Lab Orientation (Synthetic Placeholder)
+        summary: Placeholder unit awaiting authorized lab syllabus and PRAXIS LIVE runner (Phase 4A).
+        sequence_order: 0
+        estimated_hours: 1.0
+        status: approved
+        provenance:
+          section_ref: unit-1-lab
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-lab-setup-checklist
+            title: Synthetic Lab Verification Checklist
+            summary: Placeholder lab_practical topic — will attach to PRAXIS LIVE in Phase 4B.
+            sequence_order: 0
+            estimated_minutes: 10
+            difficulty: introductory
+            topic_archetype: lab_practical
+            status: approved
+            provenance:
+              section_ref: topic-1-lab-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: checklist
+                title: Synthetic placeholder notice
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic structural lab topic demonstrating the `lab_practical` archetype. No official syllabus content loaded.
+            questions: []
+            subtopics: []

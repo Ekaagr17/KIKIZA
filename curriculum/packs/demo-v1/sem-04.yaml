@@ -1,0 +1,55 @@
+semester_number: 4
+title: Semester 4
+summary: Synthetic structural slot — awaiting authorized Semester 4 syllabus.
+sequence_order: 3
+subjects:
+  - code: DEMO-401
+    slug: demo-slot-sem-4-systems
+    title: Synthetic Structural Slot — Semester 4 (Demo)
+    summary: Placeholder subject verifying systems_hardware archetype.
+    credits: null
+    category: demonstration
+    subject_kind: core
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem4
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites:
+      - code: DEMO-301
+        relation_type: required
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 4)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem4-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem4-systems-slot
+            title: Synthetic Systems & Hardware Slot
+            summary: Placeholder verifying systems_hardware archetype.
+            sequence_order: 0
+            difficulty: intermediate
+            topic_archetype: systems_hardware
+            status: approved
+            provenance:
+              section_ref: topic-sem4-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: architecture_diagram
+                title: Placeholder systems diagram block
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder demonstrating `systems_hardware` archetype. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

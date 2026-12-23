@@ -1,0 +1,24 @@
+schema_version: 1
+programme_key: btech-cse
+version_code: btech-cse-demo-v1
+title: B.Tech CSE — Synthetic 8-Semester Structural Demo
+status: approved
+is_demo: true
+reviewed_by: demo-seed
+review_note: Synthetic structural fixture covering Semesters 1–8. Contains zero official UPES syllabus content.
+source:
+  source_type: demo_synthetic
+  title: PRAXIS Synthetic Demonstration Content (8-Semester Fixture)
+  document_code: PRAXIS-DEMO-SEARCH-01
+  edition_label: demo-v1
+  license_classification: demo_synthetic
+  notes: Original synthetic structural demonstration pack. Zero proprietary UPES handbook material.
+semester_files:
+  - sem-01.yaml
+  - sem-02.yaml
+  - sem-03.yaml
+  - sem-04.yaml
+  - sem-05.yaml
+  - sem-06.yaml
+  - sem-07.yaml
+  - sem-08.yaml

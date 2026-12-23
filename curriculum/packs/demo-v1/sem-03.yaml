@@ -1,0 +1,55 @@
+semester_number: 3
+title: Semester 3
+summary: Synthetic structural slot — awaiting authorized Semester 3 syllabus.
+sequence_order: 2
+subjects:
+  - code: DEMO-301
+    slug: demo-slot-sem-3-core
+    title: Synthetic Structural Slot — Semester 3 (Demo)
+    summary: Placeholder subject verifying concept_theory archetype.
+    credits: null
+    category: demonstration
+    subject_kind: core
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem3
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites:
+      - code: DEMO-201
+        relation_type: recommended
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 3)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem3-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem3-concept-slot
+            title: Synthetic Concept Theory Slot
+            summary: Placeholder verifying concept_theory archetype.
+            sequence_order: 0
+            difficulty: intermediate
+            topic_archetype: concept_theory
+            status: approved
+            provenance:
+              section_ref: topic-sem3-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Placeholder concept block
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder demonstrating `concept_theory` archetype. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

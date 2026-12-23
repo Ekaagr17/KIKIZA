@@ -18,8 +18,11 @@ from praxis_api.modules.curriculum.schemas import (
     SemesterListResponse,
     SemesterSummary,
     SubjectDetailResponse,
+    SubjectKind,
     SubjectListResponse,
+    SubjectPrerequisiteRef,
     SubjectSummary,
+    TopicArchetype,
     TopicDetailResponse,
     TopicSummary,
     UnitDetail,
@@ -102,6 +105,7 @@ async def get_subjects_in_semester(
             summary=subject.summary,
             credits=float(subject.credits) if subject.credits is not None else None,
             category=subject.category,
+            subject_kind=cast(SubjectKind, subject.subject_kind),
             unit_count=unit_count,
             topic_count=topic_count,
             is_demo=subject.is_demo,
@@ -121,19 +125,24 @@ async def get_subject_detail(session: AsyncSession, subject_slug: str) -> Subjec
         raise CurriculumNotFoundError("Subject not found")
 
     subject, semester = found
+    subject_prereq_rows = await repository.list_subject_prerequisites(session, subject.id)
     units, topics, prereq_map = await repository.list_approved_units_and_topics(session, subject.id)
+    subtopic_counts = await repository.count_subtopics_by_parent(session, [t.id for t in topics])
 
     topics_by_unit: dict[uuid.UUID, list[TopicSummary]] = {}
     for topic in topics:
         topics_by_unit.setdefault(topic.unit_id, []).append(
             TopicSummary(
                 id=topic.id,
+                parent_topic_id=topic.parent_topic_id,
                 slug=topic.slug,
                 title=topic.title,
                 summary=topic.summary,
                 sequence_order=topic.sequence_order,
                 estimated_minutes=topic.estimated_minutes,
                 difficulty=cast(DifficultyLevel, topic.difficulty),
+                topic_archetype=cast(TopicArchetype, topic.topic_archetype),
+                subtopic_count=subtopic_counts.get(topic.id, 0),
                 is_demo=topic.is_demo,
                 prerequisite_slugs=prereq_map.get(topic.id, []),
             )
@@ -163,9 +172,20 @@ async def get_subject_detail(session: AsyncSession, subject_slug: str) -> Subjec
         summary=subject.summary,
         credits=float(subject.credits) if subject.credits is not None else None,
         category=subject.category,
+        subject_kind=cast(SubjectKind, subject.subject_kind),
         semester_number=semester.semester_number,
         semester_title=semester.title,
         is_demo=subject.is_demo,
+        prerequisites=[
+            SubjectPrerequisiteRef(
+                subject_id=ps.id,
+                code=ps.code,
+                slug=ps.slug,
+                title=ps.title,
+                relation_type=cast(PrerequisiteRelation, rel_type),
+            )
+            for ps, rel_type in subject_prereq_rows
+        ],
         units=unit_details,
     )
 
@@ -181,6 +201,12 @@ async def get_topic_detail(session: AsyncSession, topic_slug: str) -> TopicDetai
 
     topic, unit, subject, semester = found
     prereq_rows = await repository.list_topic_prerequisites(session, topic.id)
+    subtopic_rows = await repository.list_subtopics_for_topic(session, topic.id)
+    parent_slug = (
+        await repository.get_topic_slug_by_id(session, topic.parent_topic_id)
+        if topic.parent_topic_id is not None
+        else None
+    )
     blocks = await repository.list_student_visible_content_blocks(session, topic.id)
     provenance_rows = await repository.list_topic_provenance(session, topic.id)
 
@@ -203,6 +229,8 @@ async def get_topic_detail(session: AsyncSession, topic_slug: str) -> TopicDetai
         summary=topic.summary,
         estimated_minutes=topic.estimated_minutes,
         difficulty=cast(DifficultyLevel, topic.difficulty),
+        topic_archetype=cast(TopicArchetype, topic.topic_archetype),
+        parent_topic_slug=parent_slug,
         is_demo=topic.is_demo,
         subject_slug=subject.slug,
         subject_title=subject.title,
@@ -217,6 +245,23 @@ async def get_topic_detail(session: AsyncSession, topic_slug: str) -> TopicDetai
                 relation_type=cast(PrerequisiteRelation, rel_type),
             )
             for pt, rel_type in prereq_rows
+        ],
+        subtopics=[
+            TopicSummary(
+                id=st.id,
+                parent_topic_id=st.parent_topic_id,
+                slug=st.slug,
+                title=st.title,
+                summary=st.summary,
+                sequence_order=st.sequence_order,
+                estimated_minutes=st.estimated_minutes,
+                difficulty=cast(DifficultyLevel, st.difficulty),
+                topic_archetype=cast(TopicArchetype, st.topic_archetype),
+                subtopic_count=0,
+                is_demo=st.is_demo,
+                prerequisite_slugs=[],
+            )
+            for st in subtopic_rows
         ],
         content_blocks=[
             ContentBlockResponse(

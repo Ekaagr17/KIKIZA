@@ -1,0 +1,53 @@
+semester_number: 5
+title: Semester 5
+summary: Synthetic structural slot — awaiting authorized Semester 5 syllabus.
+sequence_order: 4
+subjects:
+  - code: DEMO-501
+    slug: demo-slot-sem-5-elective
+    title: Synthetic Structural Slot — Semester 5 Elective (Demo)
+    summary: Placeholder verifying subject_kind='elective' and elective_survey archetype.
+    credits: null
+    category: demonstration
+    subject_kind: elective
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem5
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites: []
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 5)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem5-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem5-elective-slot
+            title: Synthetic Elective Survey Slot
+            summary: Placeholder verifying elective_survey archetype.
+            sequence_order: 0
+            difficulty: intermediate
+            topic_archetype: elective_survey
+            status: approved
+            provenance:
+              section_ref: topic-sem5-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Placeholder elective overview
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder demonstrating `elective_survey` archetype. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

@@ -11,6 +11,7 @@ from praxis_api.modules.curriculum.models import (
     CurriculumVersion,
     Semester,
     Subject,
+    SubjectPrerequisite,
     Topic,
     TopicContentBlock,
     TopicPrerequisite,
@@ -131,7 +132,11 @@ async def list_approved_units_and_topics(
     unit_ids = [unit.id for unit in units]
     topics_stmt = (
         select(Topic)
-        .where(Topic.unit_id.in_(unit_ids), Topic.status == "approved")
+        .where(
+            Topic.unit_id.in_(unit_ids),
+            Topic.status == "approved",
+            Topic.parent_topic_id.is_(None),
+        )
         .order_by(Topic.unit_id.asc(), Topic.sequence_order.asc())
     )
     topics = list((await session.execute(topics_stmt)).scalars().all())
@@ -268,6 +273,99 @@ async def add_prerequisite_edge_checked(
     edge = TopicPrerequisite(
         topic_id=topic_id,
         prerequisite_topic_id=prerequisite_topic_id,
+        relation_type=relation_type,
+    )
+    session.add(edge)
+    await session.flush()
+    return edge
+
+
+async def list_subject_prerequisites(
+    session: AsyncSession, subject_id: uuid.UUID
+) -> list[tuple[Subject, str]]:
+    """Return approved prerequisite subjects and their relation types."""
+    stmt = (
+        select(Subject, SubjectPrerequisite.relation_type)
+        .join(Subject, Subject.id == SubjectPrerequisite.prerequisite_subject_id)
+        .where(
+            SubjectPrerequisite.subject_id == subject_id,
+            Subject.status == "approved",
+        )
+        .order_by(Subject.code.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], str(row[1])) for row in rows]
+
+
+async def list_subtopics_for_topic(
+    session: AsyncSession, parent_topic_id: uuid.UUID
+) -> list[Topic]:
+    stmt = (
+        select(Topic)
+        .where(Topic.parent_topic_id == parent_topic_id, Topic.status == "approved")
+        .order_by(Topic.sequence_order.asc())
+    )
+    return list((await session.execute(stmt)).scalars().all())
+
+
+async def count_subtopics_by_parent(
+    session: AsyncSession, parent_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, int]:
+    if not parent_ids:
+        return {}
+    stmt = (
+        select(Topic.parent_topic_id, func.count(Topic.id))
+        .where(Topic.parent_topic_id.in_(parent_ids), Topic.status == "approved")
+        .group_by(Topic.parent_topic_id)
+    )
+    rows = (await session.execute(stmt)).all()
+    return {row[0]: int(row[1]) for row in rows if row[0] is not None}
+
+
+async def get_topic_slug_by_id(session: AsyncSession, topic_id: uuid.UUID) -> str | None:
+    stmt = select(Topic.slug).where(Topic.id == topic_id, Topic.status == "approved").limit(1)
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def add_subject_prerequisite_edge_checked(
+    session: AsyncSession,
+    *,
+    subject_id: uuid.UUID,
+    prerequisite_subject_id: uuid.UUID,
+    relation_type: str = "required",
+) -> SubjectPrerequisite:
+    """Insert a subject prerequisite edge while preventing self-loops and multi-hop cycles."""
+    if subject_id == prerequisite_subject_id:
+        raise PrerequisiteCycleError("A subject cannot be a prerequisite of itself.")
+
+    await session.execute(text("SELECT pg_advisory_xact_lock(2026122302)"))
+
+    cycle_query = text(
+        """
+        WITH RECURSIVE reachable(node_id) AS (
+            SELECT prerequisite_subject_id
+            FROM subject_prerequisites
+            WHERE subject_id = :start_id
+            UNION
+            SELECT sp.prerequisite_subject_id
+            FROM subject_prerequisites sp
+            INNER JOIN reachable r ON sp.subject_id = r.node_id
+        )
+        SELECT 1 FROM reachable WHERE node_id = :target_id LIMIT 1
+        """
+    )
+    found = (
+        await session.execute(
+            cycle_query,
+            {"start_id": prerequisite_subject_id, "target_id": subject_id},
+        )
+    ).scalar_one_or_none()
+    if found is not None:
+        raise PrerequisiteCycleError("Adding this subject prerequisite edge would create a cycle.")
+
+    edge = SubjectPrerequisite(
+        subject_id=subject_id,
+        prerequisite_subject_id=prerequisite_subject_id,
         relation_type=relation_type,
     )
     session.add(edge)

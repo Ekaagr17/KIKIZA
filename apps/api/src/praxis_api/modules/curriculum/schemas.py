@@ -6,10 +6,21 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ContentPillar = Literal["learn", "visualize", "experiment", "practice", "revise"]
+ContentPillar = Literal[
+    "learn", "visualize", "experiment", "praxis_live", "practice", "assess", "revise"
+]
 ContentOriginKind = Literal["authored", "demo", "ai_draft"]
 PrerequisiteRelation = Literal["required", "recommended"]
 DifficultyLevel = Literal["introductory", "foundational", "intermediate", "advanced"]
+SubjectKind = Literal["core", "lab", "elective", "project", "seminar", "mandatory_non_credit"]
+TopicArchetype = Literal[
+    "concept_theory",
+    "algorithm_code",
+    "math_derivation",
+    "systems_hardware",
+    "lab_practical",
+    "elective_survey",
+]
 
 
 class CurriculumVersionSummary(BaseModel):
@@ -48,6 +59,7 @@ class SubjectSummary(BaseModel):
     summary: str | None = None
     credits: float | None = None
     category: str | None = None
+    subject_kind: SubjectKind = "core"
     unit_count: int = Field(ge=0)
     topic_count: int = Field(ge=0)
     is_demo: bool
@@ -62,14 +74,25 @@ class SubjectListResponse(BaseModel):
 
 class TopicSummary(BaseModel):
     id: uuid.UUID
+    parent_topic_id: uuid.UUID | None = None
     slug: str
     title: str
     summary: str | None = None
     sequence_order: int = Field(ge=0)
     estimated_minutes: int | None = None
     difficulty: DifficultyLevel
+    topic_archetype: TopicArchetype = "concept_theory"
+    subtopic_count: int = Field(default=0, ge=0)
     is_demo: bool
     prerequisite_slugs: list[str] = Field(default_factory=list)
+
+
+class SubjectPrerequisiteRef(BaseModel):
+    subject_id: uuid.UUID
+    code: str
+    slug: str
+    title: str
+    relation_type: PrerequisiteRelation
 
 
 class UnitDetail(BaseModel):
@@ -91,9 +114,11 @@ class SubjectDetailResponse(BaseModel):
     summary: str | None = None
     credits: float | None = None
     category: str | None = None
+    subject_kind: SubjectKind = "core"
     semester_number: int = Field(ge=1, le=8)
     semester_title: str
     is_demo: bool
+    prerequisites: list[SubjectPrerequisiteRef] = Field(default_factory=list)
     units: list[UnitDetail]
 
 
@@ -134,6 +159,8 @@ class TopicDetailResponse(BaseModel):
     summary: str | None = None
     estimated_minutes: int | None = None
     difficulty: DifficultyLevel
+    topic_archetype: TopicArchetype = "concept_theory"
+    parent_topic_slug: str | None = None
     is_demo: bool
     subject_slug: str
     subject_title: str
@@ -141,6 +168,7 @@ class TopicDetailResponse(BaseModel):
     unit_number: int = Field(ge=1)
     unit_title: str
     prerequisites: list[PrerequisiteRef]
+    subtopics: list[TopicSummary] = Field(default_factory=list)
     content_blocks: list[ContentBlockResponse]
     provenance: list[ProvenanceSummary]
     prev_topic_slug: str | None = None

@@ -2,8 +2,8 @@
 
 **PRAXIS** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
 
-> **Project Status: Milestone 2B — Identity, Auth & Saved Student Progress (implemented, uncommitted awaiting review)**
-> Includes 9-table curriculum & provenance foundation (2A) plus Argon2id student accounts, opaque `HttpOnly` cookie sessions (`__Host-` in production), CSRF/Origin protection, PostgreSQL-backed rate limiting & cleanup CLI, answer-hidden `practice_questions` with immutable `question_attempts`, persistent `student_topic_progress`, same-origin Next.js proxy, `/login`, `/register`, `/progress`, and `/account`. Signed-out local demo progress stays completely separate. Email verification, password recovery, and self-serve account deletion are required before public launch.
+> **Project Status: Milestone 2C.1 — Curriculum Schema v2, YAML Packs & Validation Pipeline (implemented, uncommitted awaiting review)**
+> Builds on committed Milestone 2B (`16b892c`). Adds subtopics (`parent_topic_id`), `topic_archetype`, `subject_kind`, `subject_prerequisites`, `curriculum_review_events`, widened `praxis_live`/`assess` pillars & question types, declarative YAML curriculum packs, a clearly labelled synthetic 8-semester demo pack (`curriculum/packs/demo-v1/`), validation/import/report CLIs, and `ADR-0010` (SSE streaming for PRAXIS LIVE). Zero official UPES syllabus content loaded; `curriculum/source/` remains unread and gitignored.
 
 ---
 
@@ -98,8 +98,11 @@ Ensure Node.js **`26.15.1`** (`.nvmrc`; `engine-strict=true` blocks older versio
 npm run db:up
 npm run db:status
 
-# 2. Apply migrations and load the synthetic demo lesson (after copying apps/api/.env.example -> apps/api/.env)
+# 2. Apply migrations and load the synthetic demo curriculum pack (after copying apps/api/.env.example -> apps/api/.env)
 uv --directory apps/api run alembic upgrade head
+npm run curriculum:validate
+npm run curriculum:import:demo
+npm run curriculum:report
 npm run db:seed:demo
 
 # 3. Backend API

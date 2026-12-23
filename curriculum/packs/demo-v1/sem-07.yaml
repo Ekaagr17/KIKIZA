@@ -1,0 +1,53 @@
+semester_number: 7
+title: Semester 7
+summary: Synthetic structural slot — awaiting authorized Semester 7 syllabus.
+sequence_order: 6
+subjects:
+  - code: DEMO-701
+    slug: demo-slot-sem-7-seminar
+    title: Synthetic Structural Slot — Semester 7 Seminar (Demo)
+    summary: Placeholder verifying subject_kind='seminar'.
+    credits: null
+    category: demonstration
+    subject_kind: seminar
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem7
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites: []
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 7)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem7-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem7-seminar-slot
+            title: Synthetic Seminar Slot
+            summary: Placeholder verifying seminar subject kind.
+            sequence_order: 0
+            difficulty: advanced
+            topic_archetype: elective_survey
+            status: approved
+            provenance:
+              section_ref: topic-sem7-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: rubric_note
+                title: Placeholder seminar rubric note
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder verifying `seminar` subject kind. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

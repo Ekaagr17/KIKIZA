@@ -1,7 +1,7 @@
 # PRAXIS — Product Requirements
 
-> **Status:** Foundation Phase — Baseline Scope Classification.
-> Nothing listed below is implemented yet. Institutional policies and specific UPES operational requirements remain **unvalidated** until confirmed with stakeholders.
+> **Status:** Active Implementation (Milestones 1B–2B committed locally; Milestone 2C.1 in progress).
+> See `ADR-0008`, `ADR-0009`, and `ADR-0010` for the current streamlined B.Tech CSE scope, session/practice security model, and SSE streaming decision. Institutional policies and specific UPES operational requirements remain **unvalidated** until confirmed with stakeholders.
 
 ## Legend & MVP Definitions
 

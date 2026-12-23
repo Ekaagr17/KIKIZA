@@ -234,7 +234,9 @@
               "learn",
               "visualize",
               "experiment",
+              "praxis_live",
               "practice",
+              "assess",
               "revise"
             ],
             "title": "Pillar",
@@ -932,6 +934,13 @@
             "title": "Is Demo",
             "type": "boolean"
           },
+          "prerequisites": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectPrerequisiteRef"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          },
           "semester_number": {
             "maximum": 8.0,
             "minimum": 1.0,
@@ -944,6 +953,19 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "subject_kind": {
+            "default": "core",
+            "enum": [
+              "core",
+              "lab",
+              "elective",
+              "project",
+              "seminar",
+              "mandatory_non_credit"
+            ],
+            "title": "Subject Kind",
             "type": "string"
           },
           "summary": {
@@ -1017,6 +1039,44 @@
         "title": "SubjectListResponse",
         "type": "object"
       },
+      "SubjectPrerequisiteRef": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "relation_type": {
+            "enum": [
+              "required",
+              "recommended"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_id",
+          "code",
+          "slug",
+          "title",
+          "relation_type"
+        ],
+        "title": "SubjectPrerequisiteRef",
+        "type": "object"
+      },
       "SubjectSummary": {
         "properties": {
           "category": {
@@ -1067,6 +1127,19 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "subject_kind": {
+            "default": "core",
+            "enum": [
+              "core",
+              "lab",
+              "elective",
+              "project",
+              "seminar",
+              "mandatory_non_credit"
+            ],
+            "title": "Subject Kind",
             "type": "string"
           },
           "summary": {
@@ -1159,6 +1232,17 @@
             ],
             "title": "Next Topic Slug"
           },
+          "parent_topic_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Topic Slug"
+          },
           "prerequisites": {
             "items": {
               "$ref": "#/components/schemas/PrerequisiteRef"
@@ -1202,6 +1286,13 @@
             "title": "Subject Title",
             "type": "string"
           },
+          "subtopics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSummary"
+            },
+            "title": "Subtopics",
+            "type": "array"
+          },
           "summary": {
             "anyOf": [
               {
@@ -1215,6 +1306,19 @@
           },
           "title": {
             "title": "Title",
+            "type": "string"
+          },
+          "topic_archetype": {
+            "default": "concept_theory",
+            "enum": [
+              "concept_theory",
+              "algorithm_code",
+              "math_derivation",
+              "systems_hardware",
+              "lab_practical",
+              "elective_survey"
+            ],
+            "title": "Topic Archetype",
             "type": "string"
           },
           "unit_number": {
@@ -1366,6 +1470,18 @@
             "title": "Is Demo",
             "type": "boolean"
           },
+          "parent_topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Topic Id"
+          },
           "prerequisite_slugs": {
             "items": {
               "type": "string"
@@ -1382,6 +1498,12 @@
             "title": "Slug",
             "type": "string"
           },
+          "subtopic_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Subtopic Count",
+            "type": "integer"
+          },
           "summary": {
             "anyOf": [
               {
@@ -1395,6 +1517,19 @@
           },
           "title": {
             "title": "Title",
+            "type": "string"
+          },
+          "topic_archetype": {
+            "default": "concept_theory",
+            "enum": [
+              "concept_theory",
+              "algorithm_code",
+              "math_derivation",
+              "systems_hardware",
+              "lab_practical",
+              "elective_survey"
+            ],
+            "title": "Topic Archetype",
             "type": "string"
           }
         },

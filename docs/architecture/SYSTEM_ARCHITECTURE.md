@@ -1,7 +1,7 @@
 # PRAXIS — System Architecture
 
-> **Status:** Foundation Phase — Approved Architectural Blueprint.
-> No application code, containers, or database schemas exist yet.
+> **Status:** Active Implementation (Milestones 1B–2B completed & committed; Milestone 2C.1 in progress).
+> Note: Following the Milestone 2A product-direction reset (`ADR-0008`, `ADR-0009`), initial schema/UI targets B.Tech CSE directly (`Semesters 1–8 → Subjects → Units → Topics/Subtopics`) without premature multi-university hierarchy tables. PRAXIS LIVE uses **SSE** (`ADR-0010`) rather than HTTP polling.
 
 ---
 
@@ -22,7 +22,7 @@ This keeps operational complexity low during early milestones while enforcing th
                          │   D3/SVG (2D) · Three.js*    │
                          └──────────────┬───────────────┘
                                         │ HTTPS / JSON (OpenAPI contract)
-                                        │ + SSE/WS (run/AI streams, later)
+                                        │ + SSE (PRAXIS LIVE updates, ADR-0010)
                                         ▼
                          ┌──────────────────────────────┐
                          │  Python / FastAPI Backend    │

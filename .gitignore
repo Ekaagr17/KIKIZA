@@ -6,6 +6,7 @@
 # Protected / Proprietary Curriculum Source Material (DO NOT COMMIT OR PUBLISH)
 # ------------------------------------------------------------------------------
 curriculum/source/
+curriculum/staging/
 *.restricted.*
 curriculum/private/
 curriculum/raw/

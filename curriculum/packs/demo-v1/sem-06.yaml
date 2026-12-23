@@ -1,0 +1,53 @@
+semester_number: 6
+title: Semester 6
+summary: Synthetic structural slot — awaiting authorized Semester 6 syllabus.
+sequence_order: 5
+subjects:
+  - code: DEMO-601
+    slug: demo-slot-sem-6-mnc
+    title: Synthetic Structural Slot — Semester 6 Non-Credit (Demo)
+    summary: Placeholder verifying subject_kind='mandatory_non_credit'.
+    credits: 0
+    category: demonstration
+    subject_kind: mandatory_non_credit
+    sequence_order: 0
+    status: approved
+    provenance:
+      section_ref: subject-sem6
+      import_method: seed_demo
+      verification_status: verified
+      reviewed_by: demo-seed
+    prerequisites: []
+    units:
+      - unit_number: 1
+        title: Structural Placeholder Unit (Sem 6)
+        sequence_order: 0
+        status: approved
+        provenance:
+          section_ref: unit-sem6-1
+          import_method: seed_demo
+          verification_status: verified
+          reviewed_by: demo-seed
+        topics:
+          - slug: demo-sem6-mnc-slot
+            title: Synthetic Non-Credit Orientation Slot
+            summary: Placeholder verifying mandatory_non_credit subject kind.
+            sequence_order: 0
+            difficulty: foundational
+            topic_archetype: concept_theory
+            status: approved
+            provenance:
+              section_ref: topic-sem6-1
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+            content_blocks:
+              - pillar: learn
+                content_kind: checklist
+                title: Placeholder non-credit checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Synthetic placeholder verifying `mandatory_non_credit` subject kind. Replace with authorized curriculum content.
+            questions: []
+            subtopics: []

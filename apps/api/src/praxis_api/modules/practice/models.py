@@ -21,7 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from praxis_api.db.base import Base
 from praxis_api.modules.curriculum.models import TimestampMixin
 
-_QUESTION_TYPE_CHECK = "question_type IN ('mcq')"
+_QUESTION_TYPE_CHECK = "question_type IN ('mcq', 'predict_output', 'debug_python', 'coding_python')"
 _DIFFICULTY_CHECK = "difficulty IN ('introductory', 'foundational', 'intermediate', 'advanced')"
 _ORIGIN_CHECK = "origin_kind IN ('authored', 'demo', 'ai_draft')"
 _STATUS_CHECK = "status IN ('draft', 'reviewed', 'published')"

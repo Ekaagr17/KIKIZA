@@ -29,12 +29,24 @@ from praxis_api.db.base import Base
 _CURRICULUM_STATUS_CHECK = (
     "status IN ('draft', 'needs_review', 'verified', 'approved', 'superseded')"
 )
-_BLOCK_PILLAR_CHECK = "pillar IN ('learn', 'visualize', 'experiment', 'practice', 'revise')"
+_BLOCK_PILLAR_CHECK = (
+    "pillar IN ('learn', 'visualize', 'experiment', 'praxis_live', 'practice', 'assess', 'revise')"
+)
 _BLOCK_KIND_CHECK = (
     "content_kind IN ("
     "'explanation', 'analogy', 'math', 'example', 'exam_note', "
-    "'diagram_spec', 'simulation_ref', 'what_if_scenario', "
+    "'diagram_spec', 'simulation_ref', 'what_if_scenario', 'code_lab_ref', "
+    "'worked_derivation', 'architecture_diagram', 'checklist', 'rubric_note', 'cheat_sheet', "
     "'mcq', 'predict_step', 'summary', 'flashcards'"
+    ")"
+)
+_SUBJECT_KIND_CHECK = (
+    "subject_kind IN ('core', 'lab', 'elective', 'project', 'seminar', 'mandatory_non_credit')"
+)
+_TOPIC_ARCHETYPE_CHECK = (
+    "topic_archetype IN ("
+    "'concept_theory', 'algorithm_code', 'math_derivation', "
+    "'systems_hardware', 'lab_practical', 'elective_survey'"
     ")"
 )
 _BLOCK_ORIGIN_CHECK = "origin_kind IN ('authored', 'demo', 'ai_draft')"
@@ -134,6 +146,7 @@ class Subject(TimestampMixin, Base):
         UniqueConstraint("semester_id", "code", name="uq_subjects_semester_code"),
         UniqueConstraint("semester_id", "sequence_order", name="uq_subjects_semester_order"),
         CheckConstraint(_CURRICULUM_STATUS_CHECK, name="status_valid"),
+        CheckConstraint(_SUBJECT_KIND_CHECK, name="subject_kind_valid"),
         CheckConstraint("sequence_order >= 0", name="sequence_order_nonneg"),
         CheckConstraint("credits IS NULL OR credits >= 0", name="credits_nonneg"),
         Index(
@@ -153,6 +166,7 @@ class Subject(TimestampMixin, Base):
     summary: Mapped[str | None] = mapped_column(Text)
     credits: Mapped[float | None] = mapped_column(Numeric(4, 1))
     category: Mapped[str | None] = mapped_column(Text)
+    subject_kind: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'core'"))
     sequence_order: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'draft'"))
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
@@ -202,13 +216,28 @@ class Topic(TimestampMixin, Base):
     __tablename__ = "topics"
     __table_args__ = (
         UniqueConstraint("unit_id", "slug", name="uq_topics_unit_slug"),
-        UniqueConstraint("unit_id", "sequence_order", name="uq_topics_unit_order"),
         CheckConstraint(_CURRICULUM_STATUS_CHECK, name="status_valid"),
         CheckConstraint(_DIFFICULTY_CHECK, name="difficulty_valid"),
+        CheckConstraint(_TOPIC_ARCHETYPE_CHECK, name="archetype_valid"),
+        CheckConstraint("parent_topic_id IS NULL OR parent_topic_id <> id", name="no_self_parent"),
         CheckConstraint("sequence_order >= 0", name="sequence_order_nonneg"),
         CheckConstraint(
             "estimated_minutes IS NULL OR estimated_minutes >= 0",
             name="estimated_minutes_nonneg",
+        ),
+        Index(
+            "uq_topics_unit_root_order",
+            "unit_id",
+            "sequence_order",
+            unique=True,
+            postgresql_where=text("parent_topic_id IS NULL"),
+        ),
+        Index(
+            "uq_topics_parent_child_order",
+            "parent_topic_id",
+            "sequence_order",
+            unique=True,
+            postgresql_where=text("parent_topic_id IS NOT NULL"),
         ),
         Index(
             "ix_topics_slug_approved",
@@ -222,6 +251,9 @@ class Topic(TimestampMixin, Base):
     unit_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("units.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    parent_topic_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("topics.id", ondelete="CASCADE"), index=True
+    )
     slug: Mapped[str] = mapped_column(Text, nullable=False)
     title: Mapped[str] = mapped_column(Text, nullable=False)
     summary: Mapped[str | None] = mapped_column(Text)
@@ -229,6 +261,9 @@ class Topic(TimestampMixin, Base):
     estimated_minutes: Mapped[int | None] = mapped_column(Integer)
     difficulty: Mapped[str] = mapped_column(
         Text, nullable=False, server_default=text("'foundational'")
+    )
+    topic_archetype: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'concept_theory'")
     )
     canonical_key: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'draft'"))
@@ -366,6 +401,71 @@ class CurriculumSourceRef(Base):
     reviewed_by: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class SubjectPrerequisite(Base):
+    """Course-level dependency DAG edge between two subjects."""
+
+    __tablename__ = "subject_prerequisites"
+    __table_args__ = (
+        UniqueConstraint("subject_id", "prerequisite_subject_id", name="uq_subject_prereq_edge"),
+        CheckConstraint("subject_id <> prerequisite_subject_id", name="no_self_prerequisite"),
+        CheckConstraint(_PREREQ_TYPE_CHECK, name="relation_type_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=text("uuidv7()"))
+    subject_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    prerequisite_subject_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    relation_type: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'required'")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class CurriculumReviewEvent(Base):
+    """Append-only audit trail for curriculum status transitions."""
+
+    __tablename__ = "curriculum_review_events"
+    __table_args__ = (
+        CheckConstraint(
+            "num_nonnulls(curriculum_version_id, subject_id, topic_id) = 1",
+            name="exactly_one_target",
+        ),
+        CheckConstraint(
+            "from_status IS NULL OR from_status IN ("
+            "'draft', 'needs_review', 'verified', 'approved', 'superseded'"
+            ")",
+            name="from_status_valid",
+        ),
+        CheckConstraint(
+            "to_status IN ('draft', 'needs_review', 'verified', 'approved', 'superseded')",
+            name="to_status_valid",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=text("uuidv7()"))
+    curriculum_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("curriculum_versions.id", ondelete="CASCADE"), index=True
+    )
+    subject_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("subjects.id", ondelete="CASCADE"), index=True
+    )
+    topic_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("topics.id", ondelete="CASCADE"), index=True
+    )
+    from_status: Mapped[str | None] = mapped_column(Text)
+    to_status: Mapped[str] = mapped_column(Text, nullable=False)
+    reviewer_label: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
