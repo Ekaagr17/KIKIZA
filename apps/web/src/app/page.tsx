@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SystemStatus } from "@/components/SystemStatus";
 
 const FOUNDATION_TRACK = [
@@ -7,14 +8,14 @@ const FOUNDATION_TRACK = [
     title: "Curriculum Data & Interactive Binary Search Demo",
     description:
       "9-table B.Tech CSE foundation with synthetic local demo lessons for Linear Search and Binary Search.",
-    state: "Active",
+    state: "Completed",
   },
   {
     phase: "Phase 2B",
     title: "Accounts & Saved Student Progress",
     description:
-      "Real authentication, server-graded practice checks, and persistent per-student progress.",
-    state: "Planned",
+      "Argon2id authentication, HttpOnly opaque sessions, server-graded practice checks, and persistent progress.",
+    state: "Active",
   },
   {
     phase: "Phase 4",
@@ -35,24 +36,7 @@ const FOUNDATION_TRACK = [
 export default function HomePage() {
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Link href="/" className="brand-mark">
-            PRAXIS
-          </Link>
-          <nav className="site-nav" aria-label="Primary">
-            <a href="#main-content" className="nav-link">
-              Overview
-            </a>
-            <Link href="/learn" className="nav-link">
-              Demo Lesson
-            </Link>
-            <a href="#roadmap" className="nav-link">
-              Roadmap
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader active="overview" />
 
       <main id="main-content" className="main-content">
         <div className="hero-layout">

@@ -102,6 +102,10 @@ test("walks Semester 1 demo lesson and interacts with Binary Search visualizer",
   );
   expect(overflowLinear).toBe(false);
 
-  expect(consoleErrors).toEqual([]);
+  // Signed-out AuthProvider probe (GET /api/v1/auth/me -> 401) is expected in demo mode.
+  const unexpectedConsoleErrors = consoleErrors.filter(
+    (msg) => !msg.includes("status of 401 (Unauthorized)"),
+  );
+  expect(unexpectedConsoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });

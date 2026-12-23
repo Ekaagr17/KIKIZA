@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoBanner } from "@/components/DemoBanner";
+import { SiteHeader } from "@/components/SiteHeader";
 import { fetchSubjectDetail } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -20,21 +21,7 @@ export default async function SubjectPage({
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Link href="/" className="brand-mark">
-            PRAXIS
-          </Link>
-          <nav className="site-nav" aria-label="Primary">
-            <Link href="/" className="nav-link">
-              Overview
-            </Link>
-            <Link href="/learn" className="nav-link nav-active">
-              Semesters
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader active="learn" />
 
       <DemoBanner />
 

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PRAXIS — Foundation Shell",
+  title: "PRAXIS — Interactive B.Tech CSE Learning",
   description:
-    "Curriculum-aware interactive computer science learning platform. Milestone 1C environment shell.",
+    "Curriculum-aware interactive computer science learning platform with visualizations, practice checks, and saved student progress.",
 };
 
 export default function RootLayout({
@@ -18,7 +19,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

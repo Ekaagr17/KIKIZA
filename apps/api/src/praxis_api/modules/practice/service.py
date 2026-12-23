@@ -1,0 +1,184 @@
+"""Service layer for answer-hidden listing, stateless demo checks, and graded attempts."""
+
+import uuid
+from collections.abc import Sequence
+from typing import cast
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from praxis_api.modules.curriculum import repository as curriculum_repo
+from praxis_api.modules.practice import repository
+from praxis_api.modules.practice.schemas import (
+    AttemptHistoryItem,
+    AttemptHistoryResponse,
+    AttemptSubmitResponse,
+    DemoCheckResponse,
+    DifficultyLevel,
+    PracticeQuestionListResponse,
+    PracticeQuestionPublic,
+)
+from praxis_api.modules.progress import repository as progress_repo
+
+
+class QuestionNotFoundError(LookupError):
+    """Raised when a student-visible question or topic does not exist."""
+
+
+class OptionOutOfRangeError(ValueError):
+    """Raised when selected_option_index falls outside a question's options list."""
+
+
+def _validate_option_bounds(selected_index: int, options: Sequence[object]) -> None:
+    if selected_index < 0 or selected_index >= len(options):
+        raise OptionOutOfRangeError(
+            f"selected_option_index must be between 0 and {max(len(options) - 1, 0)}"
+        )
+
+
+def _validate_string_options(options: object) -> list[str]:
+    if not isinstance(options, list) or not all(
+        isinstance(item, str) and len(item) > 0 for item in options
+    ):
+        raise ValueError("Question options are malformed")
+    return options
+
+
+async def get_topic_questions(
+    session: AsyncSession, topic_slug: str
+) -> PracticeQuestionListResponse:
+    version = await curriculum_repo.get_active_curriculum_version(session)
+    if version is None:
+        raise QuestionNotFoundError("No approved curriculum version is available")
+
+    found = await curriculum_repo.get_approved_topic_context(session, version.id, topic_slug)
+    if found is None:
+        raise QuestionNotFoundError("Topic not found")
+
+    topic, _, _, _ = found
+    rows = await repository.list_student_visible_questions_for_topic(session, topic.id)
+    items = [
+        PracticeQuestionPublic(
+            id=q.id,
+            topic_id=q.topic_id,
+            code=q.code,
+            question_type="mcq",
+            prompt=q.prompt,
+            options=_validate_string_options(q.options_json),
+            difficulty=cast(DifficultyLevel, q.difficulty),
+            sequence_order=q.sequence_order,
+            is_demo=q.is_demo,
+        )
+        for q in rows
+    ]
+    return PracticeQuestionListResponse(topic_slug=topic.slug, items=items, total=len(items))
+
+
+async def check_demo_answer(
+    session: AsyncSession,
+    *,
+    question_id: uuid.UUID,
+    selected_option_index: int,
+) -> DemoCheckResponse:
+    """Statelessly grade a published question for unauthenticated demo mode."""
+    version = await curriculum_repo.get_active_curriculum_version(session)
+    if version is None:
+        raise QuestionNotFoundError("No approved curriculum version is available")
+
+    found = await repository.get_student_visible_question_with_topic(
+        session, question_id=question_id, curriculum_version_id=version.id
+    )
+    if found is None:
+        raise QuestionNotFoundError("Question not found")
+
+    question, _ = found
+    options = _validate_string_options(question.options_json)
+    _validate_option_bounds(selected_option_index, options)
+
+    is_correct = selected_option_index == question.correct_option_index
+    return DemoCheckResponse(
+        question_id=question.id,
+        is_correct=is_correct,
+        explanation=question.explanation,
+    )
+
+
+async def submit_authenticated_attempt(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    question_id: uuid.UUID,
+    selected_option_index: int,
+) -> AttemptSubmitResponse:
+    """Grade server-side, append immutable attempt row, and advance topic to in_progress."""
+    version = await curriculum_repo.get_active_curriculum_version(session)
+    if version is None:
+        raise QuestionNotFoundError("No approved curriculum version is available")
+
+    found = await repository.get_student_visible_question_with_topic(
+        session, question_id=question_id, curriculum_version_id=version.id
+    )
+    if found is None:
+        raise QuestionNotFoundError("Question not found")
+
+    question, topic = found
+    options = _validate_string_options(question.options_json)
+    _validate_option_bounds(selected_option_index, options)
+
+    is_correct = selected_option_index == question.correct_option_index
+    attempt = await repository.record_attempt(
+        session,
+        user_id=user_id,
+        question_id=question.id,
+        selected_option_index=selected_option_index,
+        is_correct=is_correct,
+    )
+    await progress_repo.mark_topic_in_progress_if_unset(session, user_id=user_id, topic_id=topic.id)
+    await session.commit()
+
+    return AttemptSubmitResponse(
+        attempt_id=attempt.id,
+        question_id=question.id,
+        selected_option_index=attempt.selected_option_index,
+        is_correct=attempt.is_correct,
+        explanation=question.explanation,
+        submitted_at=attempt.submitted_at,
+    )
+
+
+async def get_my_attempts(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    topic_slug: str | None = None,
+    limit: int = 20,
+    offset: int = 0,
+) -> AttemptHistoryResponse:
+    bounded_limit = max(1, min(limit, 100))
+    bounded_offset = max(0, offset)
+    rows, total = await repository.list_user_attempts(
+        session,
+        user_id=user_id,
+        topic_slug=topic_slug,
+        limit=bounded_limit,
+        offset=bounded_offset,
+    )
+    items = [
+        AttemptHistoryItem(
+            attempt_id=attempt.id,
+            question_id=question.id,
+            question_code=question.code,
+            question_prompt=question.prompt,
+            topic_slug=topic.slug,
+            topic_title=topic.title,
+            selected_option_index=attempt.selected_option_index,
+            is_correct=attempt.is_correct,
+            submitted_at=attempt.submitted_at,
+        )
+        for attempt, question, topic in rows
+    ]
+    return AttemptHistoryResponse(
+        items=items,
+        total=total,
+        limit=bounded_limit,
+        offset=bounded_offset,
+    )

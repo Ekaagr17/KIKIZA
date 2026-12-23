@@ -15,6 +15,7 @@ from praxis_api.core.config import Settings, get_settings
 from praxis_api.core.errors import register_exception_handlers
 from praxis_api.core.logging import configure_logging
 from praxis_api.db.session import dispose_engine, init_engine
+from praxis_api.modules.auth.security import PasswordService
 
 logger = logging.getLogger("praxis_api")
 
@@ -48,7 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=__version__,
         description=(
             "Modular monolith backend API for PRAXIS. "
-            "Milestone 1C skeleton — domain modules are not implemented yet."
+            "Includes curriculum foundation, cookie-session auth, server-graded practice, "
+            "and student-owned progress."
         ),
         openapi_url="/openapi.json",
         docs_url="/docs",
@@ -56,13 +58,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = cfg
+    app.state.password_service = PasswordService(cfg)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origins_list,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Request-ID"],
+        allow_headers=["Content-Type", "X-Request-ID", "X-CSRF-Token"],
     )
 
     @app.middleware("http")
@@ -77,6 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if request.url.path.startswith(("/api/v1/auth/", "/api/v1/me/")):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     register_exception_handlers(app)

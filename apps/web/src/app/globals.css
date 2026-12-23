@@ -1374,3 +1374,235 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Milestone 2B — Auth, Progress Dashboard & Account Panel */
+.nav-button {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.nav-button:hover,
+.nav-button:focus-visible {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+.nav-pill {
+  background: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  border-radius: 3px;
+  color: var(--bg-canvas);
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  text-decoration: none;
+}
+
+.nav-pill:hover,
+.nav-pill:focus-visible {
+  opacity: 0.9;
+}
+
+.auth-main {
+  display: flex;
+  justify-content: center;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+.auth-card {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  border-radius: 4px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 460px;
+}
+
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 1.5rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.auth-submit {
+  margin-top: 0.35rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.auth-footer {
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+
+.progress-container,
+.account-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  padding-bottom: 4rem;
+}
+
+.stats-strip {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  padding: 1.5rem 0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stat-value {
+  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.section-heading-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.progress-section,
+.account-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1.5rem;
+}
+
+.progress-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.progress-row {
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+
+.status-tag {
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-tag-completed {
+  border-color: var(--accent-ok, #4ade80);
+  color: var(--accent-ok, #4ade80);
+}
+
+.status-tag-in_progress {
+  border-color: var(--accent-primary, #e5e5e5);
+  color: var(--text-primary);
+}
+
+.account-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.empty-state {
+  border: 1px dashed var(--border-subtle);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.local-error {
+  color: #f87171;
+  font-size: 0.82rem;
+  margin-top: 0.35rem;
+}
+
+.attempt-saved-note {
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+
+@media (max-width: 640px) {
+  .site-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .auth-card {
+    padding: 1.35rem;
+  }
+
+  .progress-section .comparison-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

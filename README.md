@@ -2,8 +2,8 @@
 
 **PRAXIS** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
 
-> **Project Status: Milestone 2A — Simplified Academic Data Foundation & Interactive Demo Lesson (`completed`, uncommitted awaiting review)**
-> Foundation (1B/1C) plus a 9-table B.Tech CSE curriculum & provenance schema (`ADR-0008`), read-only FastAPI endpoints, idempotent synthetic demo seed (`CS Foundations (Demo)` → *Searching & Iteration* → `Linear Search` & `Binary Search`), and an interactive Next.js learning workspace centred on the **Binary Search** visualizer are implemented and verified. Demo progress is **browser-local only** — no authentication, server-side grading, PRAXIS LIVE sandbox, AI features, or UPES handbook data exist yet.
+> **Project Status: Milestone 2B — Identity, Auth & Saved Student Progress (implemented, uncommitted awaiting review)**
+> Includes 9-table curriculum & provenance foundation (2A) plus Argon2id student accounts, opaque `HttpOnly` cookie sessions (`__Host-` in production), CSRF/Origin protection, PostgreSQL-backed rate limiting & cleanup CLI, answer-hidden `practice_questions` with immutable `question_attempts`, persistent `student_topic_progress`, same-origin Next.js proxy, `/login`, `/register`, `/progress`, and `/account`. Signed-out local demo progress stays completely separate. Email verification, password recovery, and self-serve account deletion are required before public launch.
 
 ---
 
@@ -89,7 +89,7 @@ PRAXIS/
 └── README.md                 # Project overview
 ```
 
-## Local Development Commands (Milestone 2A)
+## Local Development Commands (Milestone 2B)
 
 Ensure Node.js **`26.15.1`** (`.nvmrc`; `engine-strict=true` blocks older versions on `npm install`), `uv` with Python **`3.14.10`** (`.python-version`), and Docker Desktop (WSL2) are active.
 
@@ -105,14 +105,18 @@ npm run db:seed:demo
 # 3. Backend API
 npm run dev:api
 
-# 4. Frontend app (new terminal; demo lesson at http://127.0.0.1:3000/learn/topics/binary-search)
+# 4. Frontend app (new terminal; proxies /api/v1/* same-origin)
+#    Demo: http://127.0.0.1:3000/learn/topics/binary-search | Auth: /login, /register, /progress, /account
 npm run dev:web
 
-# 5. Shared OpenAPI contracts
+# 5. Auth maintenance (optional manual/cron purge of expired sessions & stale rate buckets)
+npm run auth:cleanup
+
+# 6. Shared OpenAPI contracts
 npm run contracts:generate   # regenerate openapi.json & schema.d.ts after API schema edits
 npm run contracts:check      # verify zero drift (run in CI)
 
-# 6. Quality checks
+# 7. Quality checks
 npm run test:sim
 npm run format:check
 npm run lint:web

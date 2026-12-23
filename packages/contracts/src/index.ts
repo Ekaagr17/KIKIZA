@@ -22,3 +22,25 @@ export type ContentBlockResponse =
   components["schemas"]["ContentBlockResponse"];
 export type ProvenanceSummary = components["schemas"]["ProvenanceSummary"];
 export type TopicDetailResponse = components["schemas"]["TopicDetailResponse"];
+
+export type UserSummary = components["schemas"]["UserSummary"];
+export type UserRole = UserSummary["role"];
+export type AuthSessionResponse = components["schemas"]["AuthSessionResponse"];
+
+export type PracticeQuestionPublic =
+  components["schemas"]["PracticeQuestionPublic"];
+export type PracticeQuestionListResponse =
+  components["schemas"]["PracticeQuestionListResponse"];
+export type DemoCheckResponse = components["schemas"]["DemoCheckResponse"];
+export type AttemptSubmitResponse =
+  components["schemas"]["AttemptSubmitResponse"];
+export type AttemptHistoryItem = components["schemas"]["AttemptHistoryItem"];
+export type AttemptHistoryResponse =
+  components["schemas"]["AttemptHistoryResponse"];
+
+export type TopicProgressItem = components["schemas"]["TopicProgressItem"];
+export type ProgressStatus = TopicProgressItem["status"];
+export type StudentProgressSummaryResponse =
+  components["schemas"]["StudentProgressSummaryResponse"];
+export type SingleTopicProgressResponse =
+  components["schemas"]["SingleTopicProgressResponse"];

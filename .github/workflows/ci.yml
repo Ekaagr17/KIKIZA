@@ -30,6 +30,7 @@ jobs:
     env:
       PRAXIS_TEST_DATABASE_URL: postgresql+psycopg://praxis:ci-test-password-only@127.0.0.1:5432/praxis_test
       DATABASE_URL: postgresql+psycopg://praxis:ci-test-password-only@127.0.0.1:5432/praxis_test
+      PRAXIS_COOKIE_SECURE: "false"
     defaults:
       run:
         working-directory: apps/api
@@ -86,6 +87,8 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://praxis:ci-test-password-only@127.0.0.1:5432/praxis
+      PRAXIS_COOKIE_SECURE: "false"
+      PRAXIS_API_INTERNAL_URL: http://127.0.0.1:8000
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

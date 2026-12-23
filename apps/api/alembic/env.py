@@ -11,7 +11,10 @@ from sqlalchemy import engine_from_config, pool
 
 from praxis_api.core.config import get_settings
 from praxis_api.db.base import Base
+from praxis_api.modules.auth import models as _auth_models  # noqa: F401
 from praxis_api.modules.curriculum import models as _curriculum_models  # noqa: F401
+from praxis_api.modules.practice import models as _practice_models  # noqa: F401
+from praxis_api.modules.progress import models as _progress_models  # noqa: F401
 
 config = context.config
 

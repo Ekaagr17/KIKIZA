@@ -16,6 +16,7 @@
 | **Backend Framework** | **Python + FastAPI** | Modular monolith HTTP/streaming API | Approved (ADR-0002, `0.168.4`) |
 | **Validation / Schemas** | **Pydantic v2** | Request/response validation & OpenAPI 3.1 contract | Approved (`2.14.4`) |
 | **ORM & Migrations** | **SQLAlchemy 2.x + Alembic** | Relational data layer & forward-only migrations | Approved (`2.1.10` / `1.20.1`) |
+| **Password Hashing** | **`argon2-cffi` (Argon2id)** | Off-loop bounded-concurrency password hashing (`64 MiB`, `t=3`, `p=4`, semaphore cap `4`) | Pinned in 2B (`25.1.0`, wheels `26.2.0`) |
 | **Primary Database** | **PostgreSQL** | Relational data, JSONB metadata, evidence log | Approved (ADR-0006, `18.7`) |
 | **PostgreSQL Driver** | **`psycopg` (v3)** | Unified sync/async driver (`postgresql+psycopg://` required; `psycopg[binary] 3.3.10`) | Pinned in 1C |
 | **Execution Worker** | **Separate Linux worker (Python first)** | Isolated PRAXIS LIVE code execution & tracing; C/C++ later | Approved (ADR-0004, ADR-0005) |
@@ -44,6 +45,7 @@ Selections below were verified against official lifecycle and compatibility docu
   - **SQLAlchemy:** Requires **v2.0.41+** (`sqlalchemy[asyncio] 2.1.10` locked with `greenlet 3.5.6`).
   - **Alembic:** Requires **v1.20.0+** (`1.20.1` locked).
   - **PostgreSQL driver:** **`psycopg` v3** (`psycopg[binary] 3.3.10` locked; explicit `postgresql+psycopg://` scheme enforced in config validation). On Windows Python 3.14, `praxis_api.core.runtime:create_event_loop` provides `SelectorEventLoop` via `uvicorn --loop` without deprecated `set_event_loop_policy`.
+  - **Password hashing:** **`argon2-cffi 25.1.0`** (`argon2-cffi-bindings 26.2.0` pre-compiled Python 3.14 wheels verified on Windows). Default `64 MiB / t=3 / p=4`: single hash `140.2 ms`, verify `137.2 ms`; `4` concurrent (`sem=4`): `281.6 ms`; `8` concurrent (`sem=2`/`4`): `423.9 ms` / `351.4 ms`. Capped by `asyncio.Semaphore` (`praxis_argon2_max_concurrent=4` default → `<= 256 MiB` ceiling per worker; fast-fail `503` + `Retry-After` on saturation).
 - **Local machine state:** Pre-existing global Python `3.14.2` (`pip 26.3.1`) and `3.13.17` are preserved untouched; `uv 0.13.9` manages **`cpython-3.14.10`** in `apps/api/.venv`.
 - **Fallback & risk note:** **Python 3.13** (`3.13.17` already present locally) remains a stable fallback inside Docker images *only* if a future PDF-extraction or ML native C-extension lacks Python 3.14 wheels. Keep local and container minor versions aligned.
 

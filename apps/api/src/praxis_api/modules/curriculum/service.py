@@ -32,6 +32,16 @@ class CurriculumNotFoundError(LookupError):
     """Raised when an approved curriculum resource does not exist."""
 
 
+_REDACTED_PRACTICE_KEYS = frozenset({"correctIndex", "correct_option_index", "explanation"})
+
+
+def _sanitize_block_payload(pillar: str, payload: dict[str, object]) -> dict[str, object]:
+    """Defense-in-depth: never leak answer keys or explanations inside GET content blocks."""
+    if pillar != "practice":
+        return payload
+    return {k: v for k, v in payload.items() if k not in _REDACTED_PRACTICE_KEYS}
+
+
 def _to_version_summary(version: object) -> CurriculumVersionSummary:
     return CurriculumVersionSummary.model_validate(version)
 
@@ -215,7 +225,7 @@ async def get_topic_detail(session: AsyncSession, topic_slug: str) -> TopicDetai
                 content_kind=block.content_kind,
                 title=block.title,
                 body_markdown=block.body_markdown,
-                payload_json=block.payload_json,
+                payload_json=_sanitize_block_payload(block.pillar, block.payload_json),
                 sequence_order=block.sequence_order,
                 origin_kind=cast(ContentOriginKind, block.origin_kind),
             )

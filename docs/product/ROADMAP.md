@@ -51,7 +51,8 @@
   - *Delivers:* Approved **9-table** curriculum & provenance schema (see `ADR-0008`), Alembic migration, PostgreSQL 18 integration tests (+ CI Postgres service), read-only versioned API, and a clearly labelled **local demo** Semester 1 experience (`CS Foundations (Demo)` → *Searching & Iteration* → `Linear Search` & `Binary Search`) featuring `Learn`, an interactive SVG **Binary Search** visualizer, `Experiment` (predict-before-step), and browser-local formative `Practice`. Zero fake auth, zero UPES handbook data.
 - **2B — Identity, Auth & Saved Student Progress:**
   - *Depends on:* 2A.
-  - *Delivers:* Pre-implementation threat model, real user authentication & sessions (`users`, RBAC `student | admin`), server-graded `practice_questions` & immutable `question_attempts`, `student_topic_progress` scoped strictly to `user_id`, and negative cross-user authorization tests.
+  - *Delivers:* Pre-implementation threat model (`docs/security/THREAT_MODEL_2B.md`, `ADR-0009`), Argon2id student accounts (`argon2-cffi`, bounded concurrency semaphore), opaque SHA-256-hashed PostgreSQL sessions with `__Host-` cookie in prod & CSRF protection, PostgreSQL-backed rate limiting + cleanup CLI, answer-hidden `practice_questions` (`POST /practice/check` for local demo, immutable `question_attempts` with `BEFORE UPDATE` trigger when signed in), student-owned `student_topic_progress`, same-origin Next.js proxy, `/login`, `/register`, `/progress`, `/account`, and negative cross-student isolation tests.
+  - *Mandatory before public launch (deferred in 2B):* Email verification (SMTP), password recovery / reset flow, self-serve account deletion, and revisiting the registration `409 Conflict` email-enumeration trade-off.
 
 ### Phase 3 — Expanded Learning Workspace
 - **3A — Student Dashboard & Multi-Topic Learning Shell:**

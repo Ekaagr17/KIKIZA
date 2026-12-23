@@ -4,10 +4,19 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type {
   ContentBlockResponse,
+  PracticeQuestionPublic,
   TopicDetailResponse,
 } from "@praxis/contracts";
+import { useAuth } from "@/components/AuthProvider";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
+import {
+  ApiError,
+  checkDemoPracticeAnswer,
+  fetchTopicProgress,
+  submitQuestionAttempt,
+  updateTopicProgress,
+} from "@/lib/api";
 import {
   generateBinarySearchTrace,
   worstCaseComparisons,
@@ -18,12 +27,11 @@ type TabId = "learn" | "visualize" | "experiment" | "practice";
 
 const STORAGE_PREFIX = "praxis-demo-progress:";
 
-interface McqPayload {
-  id: string;
-  prompt: string;
-  options: string[];
-  correctIndex: number;
+interface QuestionFeedback {
+  selectedIndex: number;
+  isCorrect: boolean;
   explanation: string;
+  persisted: boolean;
 }
 
 function readLocalCompletion(slug: string): boolean {
@@ -66,37 +74,20 @@ function parseSimConfig(block: ContentBlockResponse): {
   return { algorithm, defaultArray: rawArr, defaultTarget: rawTarget };
 }
 
-function parseMcq(block: ContentBlockResponse): McqPayload | null {
-  const p = block.payload_json;
-  if (
-    typeof p.id !== "string" ||
-    typeof p.prompt !== "string" ||
-    !Array.isArray(p.options) ||
-    typeof p.correctIndex !== "number" ||
-    typeof p.explanation !== "string"
-  ) {
-    return null;
-  }
-  const options = p.options.filter(
-    (item): item is string => typeof item === "string",
-  );
-  if (options.length === 0) return null;
-  return {
-    id: p.id,
-    prompt: p.prompt,
-    options,
-    correctIndex: p.correctIndex,
-    explanation: p.explanation,
-  };
-}
+export function TopicWorkspace({
+  topic,
+  questions,
+}: {
+  topic: TopicDetailResponse;
+  questions: PracticeQuestionPublic[];
+}) {
+  const { user, csrfToken, isLoading: authLoading } = useAuth();
 
-export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
   const grouped = useMemo(() => {
     const byPillar: Record<string, ContentBlockResponse[]> = {
       learn: [],
       visualize: [],
       experiment: [],
-      practice: [],
     };
     for (const block of topic.content_blocks) {
       byPillar[block.pillar]?.push(block);
@@ -110,32 +101,132 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
     ...(grouped.experiment && grouped.experiment.length > 0
       ? [{ id: "experiment" as const, label: "Experiment" }]
       : []),
-    { id: "practice", label: "Practice", count: grouped.practice?.length },
+    { id: "practice", label: "Practice", count: questions.length },
   ];
 
   // Open Binary Search directly on Visualize so the interactive explorer is front and centre.
   const initialTab: TabId =
     topic.slug === "binary-search" ? "visualize" : "learn";
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+
+  // Separate states: local demo completion vs. server-persisted account progress.
   const [completedLocal, setCompletedLocal] = useState<boolean>(false);
+  const [serverCompleted, setServerCompleted] = useState<boolean>(false);
+  const [serverAttemptCount, setServerAttemptCount] = useState<number>(0);
+  const [progressBusy, setProgressBusy] = useState<boolean>(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
+
+  const [feedbackByQuestion, setFeedbackByQuestion] = useState<
+    Record<string, QuestionFeedback>
+  >({});
+  const [checkingQuestionId, setCheckingQuestionId] = useState<string | null>(
+    null,
+  );
+  const [practiceError, setPracticeError] = useState<string | null>(null);
 
   // Experiment predict-next-step state
   const [prediction, setPrediction] = useState<
     "left" | "right" | "found" | null
   >(null);
 
+  // Hydrate strictly local completion when signed out (never synced to account).
   useEffect(() => {
-    // Hydrate browser-local demo state after mount to avoid SSR mismatch.
+    if (authLoading || user) return;
     const stored = readLocalCompletion(topic.slug);
     const id = window.requestAnimationFrame(() => setCompletedLocal(stored));
     return () => window.cancelAnimationFrame(id);
-  }, [topic.slug]);
+  }, [authLoading, user, topic.slug]);
 
-  function handleToggleComplete() {
-    const next = !completedLocal;
-    setCompletedLocal(next);
-    writeLocalCompletion(topic.slug, next);
+  // Hydrate persisted server progress when signed in.
+  useEffect(() => {
+    if (authLoading || !user) return;
+    const controller = new AbortController();
+    fetchTopicProgress(topic.slug, { signal: controller.signal })
+      .then((res) => {
+        setServerCompleted(res.status === "completed");
+        setServerAttemptCount(res.attempt_count);
+        setProgressError(null);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setProgressError(
+          err instanceof ApiError
+            ? err.message
+            : "Could not load saved progress.",
+        );
+      });
+    return () => controller.abort();
+  }, [authLoading, user, topic.slug]);
+
+  async function handleToggleComplete() {
+    setProgressError(null);
+    if (!user || !csrfToken) {
+      const next = !completedLocal;
+      setCompletedLocal(next);
+      writeLocalCompletion(topic.slug, next);
+      return;
+    }
+
+    const nextStatus = serverCompleted ? "in_progress" : "completed";
+    setProgressBusy(true);
+    try {
+      const updated = await updateTopicProgress(
+        topic.slug,
+        nextStatus,
+        csrfToken,
+      );
+      setServerCompleted(updated.status === "completed");
+      setServerAttemptCount(updated.attempt_count);
+    } catch (err) {
+      setProgressError(
+        err instanceof ApiError ? err.message : "Could not save progress.",
+      );
+    } finally {
+      setProgressBusy(false);
+    }
+  }
+
+  async function handleAnswerQuestion(questionId: string, optionIndex: number) {
+    setPracticeError(null);
+    setCheckingQuestionId(questionId);
+    try {
+      if (user && csrfToken) {
+        const res = await submitQuestionAttempt(
+          questionId,
+          optionIndex,
+          csrfToken,
+        );
+        setFeedbackByQuestion((prev) => ({
+          ...prev,
+          [questionId]: {
+            selectedIndex: optionIndex,
+            isCorrect: res.is_correct,
+            explanation: res.explanation,
+            persisted: true,
+          },
+        }));
+        setServerAttemptCount((c) => c + 1);
+      } else {
+        const res = await checkDemoPracticeAnswer(questionId, optionIndex);
+        setFeedbackByQuestion((prev) => ({
+          ...prev,
+          [questionId]: {
+            selectedIndex: optionIndex,
+            isCorrect: res.is_correct,
+            explanation: res.explanation,
+            persisted: false,
+          },
+        }));
+      }
+    } catch (err) {
+      setPracticeError(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to check answer right now.",
+      );
+    } finally {
+      setCheckingQuestionId(null);
+    }
   }
 
   const simBlock = grouped.visualize?.[0];
@@ -170,6 +261,8 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
       explanation: firstNarrow?.explanation ?? "",
     };
   }, [expBlock]);
+
+  const isCompleted = user ? serverCompleted : completedLocal;
 
   return (
     <div className="workspace-container">
@@ -225,20 +318,41 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
           <button
             type="button"
             className={
-              completedLocal
-                ? "action-button action-completed"
-                : "action-button"
+              isCompleted ? "action-button action-completed" : "action-button"
             }
-            aria-pressed={completedLocal}
+            aria-pressed={isCompleted}
+            disabled={progressBusy || authLoading}
             onClick={handleToggleComplete}
           >
-            {completedLocal
-              ? "Marked complete locally"
-              : "Mark complete (local)"}
+            {user
+              ? serverCompleted
+                ? "Completed (saved)"
+                : "Mark complete"
+              : completedLocal
+                ? "Marked complete locally"
+                : "Mark complete (local)"}
           </button>
           <p className="local-note">
-            Saved in this browser only. No account or cloud sync yet.
+            {user ? (
+              <>
+                Saved to your account · {serverAttemptCount} attempt
+                {serverAttemptCount === 1 ? "" : "s"} recorded.
+              </>
+            ) : (
+              <>
+                Saved in this browser only.{" "}
+                <Link href="/login" className="inline-link">
+                  Sign in
+                </Link>{" "}
+                to save progress to your account.
+              </>
+            )}
           </p>
+          {progressError && (
+            <p className="local-error" role="alert">
+              {progressError}
+            </p>
+          )}
         </div>
       </header>
 
@@ -471,30 +585,47 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
           className="lesson-panel"
         >
           <p className="practice-disclaimer">
-            Formative local demo checks — instant feedback only. Server-graded
-            assessments and saved attempt history arrive in Milestone 2B.
+            {user ? (
+              <>
+                Answers are graded server-side and recorded in your immutable
+                practice history. Explanations appear only after submission.
+              </>
+            ) : (
+              <>
+                Demo mode: answers are graded server-side for instant feedback
+                without saving.{" "}
+                <Link href="/login" className="inline-link">
+                  Sign in
+                </Link>{" "}
+                to save your attempt history.
+              </>
+            )}
           </p>
+          {practiceError && (
+            <div className="viz-error" role="alert">
+              <span>{practiceError}</span>
+            </div>
+          )}
           <div className="practice-list">
-            {(grouped.practice ?? []).map((block, qIdx) => {
-              const mcq = parseMcq(block);
-              if (!mcq) return null;
-              const selected = answers[mcq.id];
-              const isCorrect = selected === mcq.correctIndex;
+            {questions.map((question, qIdx) => {
+              const feedback = feedbackByQuestion[question.id];
+              const isBusy = checkingQuestionId === question.id;
               return (
-                <article key={block.id} className="practice-item">
+                <article key={question.id} className="practice-item">
                   <p className="eyebrow">Question {qIdx + 1}</p>
-                  <h2 className="practice-prompt">{mcq.prompt}</h2>
+                  <h2 className="practice-prompt">{question.prompt}</h2>
                   <div
                     className="practice-options"
                     role="group"
-                    aria-label={mcq.prompt}
+                    aria-label={question.prompt}
                   >
-                    {mcq.options.map((opt, oIdx) => {
-                      const chosen = selected === oIdx;
+                    {question.options.map((opt, oIdx) => {
+                      const chosen = feedback?.selectedIndex === oIdx;
                       return (
                         <button
                           key={opt}
                           type="button"
+                          disabled={isBusy}
                           className={
                             chosen
                               ? "option-button option-chosen"
@@ -502,7 +633,7 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
                           }
                           aria-pressed={chosen}
                           onClick={() =>
-                            setAnswers((prev) => ({ ...prev, [mcq.id]: oIdx }))
+                            handleAnswerQuestion(question.id, oIdx)
                           }
                         >
                           <span className="mono option-key">
@@ -513,17 +644,25 @@ export function TopicWorkspace({ topic }: { topic: TopicDetailResponse }) {
                       );
                     })}
                   </div>
-                  {selected !== undefined && (
+                  {feedback && (
                     <div
                       className={
-                        isCorrect
+                        feedback.isCorrect
                           ? "feedback-box feedback-correct"
                           : "feedback-box feedback-retry"
                       }
                       role="status"
                     >
-                      <strong>{isCorrect ? "Correct." : "Not quite."}</strong>{" "}
-                      <span>{mcq.explanation}</span>
+                      <strong>
+                        {feedback.isCorrect ? "Correct." : "Not quite."}
+                      </strong>{" "}
+                      <span>{feedback.explanation}</span>
+                      {feedback.persisted && (
+                        <span className="attempt-saved-note">
+                          {" "}
+                          (Saved to history)
+                        </span>
+                      )}
                     </div>
                   )}
                 </article>

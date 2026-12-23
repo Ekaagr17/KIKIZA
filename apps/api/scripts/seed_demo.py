@@ -1,4 +1,4 @@
-"""Idempotent CLI seed for the synthetic Milestone 2A demonstration lesson.
+"""Idempotent CLI seed for the synthetic Milestone 2A/2B demonstration lesson.
 
 Creates ONLY clearly labelled synthetic demonstration content:
 - 1 demo curriculum version (btech-cse-demo-v1, is_demo=True)
@@ -6,6 +6,7 @@ Creates ONLY clearly labelled synthetic demonstration content:
 - 1 demo subject: CS Foundations (Demo)
 - 1 demo unit: Searching & Iteration
 - 2 polished topics: Linear Search -> Binary Search
+- 5 graded MCQs in ``practice_questions`` (answer keys never placed in GET content blocks)
 
 Never ingests or reproduces proprietary UPES handbook material.
 Refuses to run when PRAXIS_ENV == "production".
@@ -28,6 +29,7 @@ from praxis_api.modules.curriculum.models import (
     TopicPrerequisite,
     Unit,
 )
+from praxis_api.modules.practice.models import PracticeQuestion
 
 DEMO_VERSION_CODE = "btech-cse-demo-v1"
 DEMO_PROGRAMME_KEY = "btech-cse"
@@ -37,7 +39,14 @@ DEMO_SOURCE_CODE = "PRAXIS-DEMO-SEARCH-01"
 def seed_demo_data(session: Session) -> dict[str, int]:
     """Insert or update the single synthetic demo lesson idempotently."""
     now = datetime.now(UTC)
-    counts = {"semesters": 0, "subjects": 0, "units": 0, "topics": 0, "blocks": 0}
+    counts = {
+        "semesters": 0,
+        "subjects": 0,
+        "units": 0,
+        "topics": 0,
+        "blocks": 0,
+        "questions": 0,
+    }
 
     source = session.execute(
         select(CurriculumSource).where(CurriculumSource.document_code == DEMO_SOURCE_CODE)
@@ -50,7 +59,7 @@ def seed_demo_data(session: Session) -> dict[str, int]:
             edition_label="demo-v1",
             license_classification="demo_synthetic",
             notes=(
-                "Original synthetic content created solely to demonstrate Milestone 2A. "
+                "Original synthetic content created solely to demonstrate PRAXIS. "
                 "Contains zero proprietary UPES academic handbook material."
             ),
         )
@@ -205,8 +214,42 @@ def seed_demo_data(session: Session) -> dict[str, int]:
         if _ensure_block(session, binary, block_spec):
             counts["blocks"] += 1
 
+    # Scrub any legacy answer keys left inside practice content blocks from earlier 2A seeds.
+    _scrub_legacy_practice_block_answers(session, [linear.id, binary.id])
+
+    for q_spec in _linear_search_questions():
+        if _ensure_question(session, linear, q_spec):
+            counts["questions"] += 1
+
+    for q_spec in _binary_search_questions():
+        if _ensure_question(session, binary, q_spec):
+            counts["questions"] += 1
+
     session.commit()
     return counts
+
+
+def _scrub_legacy_practice_block_answers(session: Session, topic_ids: list[object]) -> None:
+    blocks = (
+        session.execute(
+            select(TopicContentBlock).where(
+                TopicContentBlock.topic_id.in_(topic_ids),
+                TopicContentBlock.pillar == "practice",
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for block in blocks:
+        if any(
+            k in block.payload_json for k in ("correctIndex", "correct_option_index", "explanation")
+        ):
+            cleaned = {
+                k: v
+                for k, v in block.payload_json.items()
+                if k not in ("correctIndex", "correct_option_index", "explanation")
+            }
+            block.payload_json = cleaned
 
 
 def _ensure_source_ref(
@@ -305,6 +348,36 @@ def _ensure_block(session: Session, topic: Topic, spec: dict[str, object]) -> bo
     return True
 
 
+def _ensure_question(session: Session, topic: Topic, spec: dict[str, object]) -> bool:
+    existing = session.execute(
+        select(PracticeQuestion).where(
+            PracticeQuestion.topic_id == topic.id,
+            PracticeQuestion.code == spec["code"],
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        return False
+    options = spec["options"]
+    assert isinstance(options, list)
+    session.add(
+        PracticeQuestion(
+            topic_id=topic.id,
+            code=str(spec["code"]),
+            question_type="mcq",
+            prompt=str(spec["prompt"]),
+            options_json=[str(item) for item in options],
+            correct_option_index=int(str(spec["correct_option_index"])),
+            explanation=str(spec["explanation"]),
+            difficulty=str(spec["difficulty"]),
+            sequence_order=int(str(spec["sequence_order"])),
+            origin_kind="demo",
+            status="published",
+            is_demo=True,
+        )
+    )
+    return True
+
+
 def _linear_search_blocks() -> list[dict[str, object]]:
     return [
         {
@@ -342,46 +415,6 @@ def _linear_search_blocks() -> list[dict[str, object]]:
                 "algorithm": "linear-search",
                 "defaultArray": [14, 7, 29, 3, 18, 42, 11],
                 "defaultTarget": 18,
-            },
-        },
-        {
-            "pillar": "practice",
-            "content_kind": "mcq",
-            "title": "When does Linear Search stay necessary?",
-            "sequence_order": 0,
-            "body_markdown": None,
-            "payload_json": {
-                "id": "ls-q1",
-                "prompt": "Why can Linear Search find values in an unsorted array?",
-                "options": [
-                    "It divides the array in half on every step.",
-                    "It inspects elements one by one without relying on ordering.",
-                    "It sorts the array in place first.",
-                ],
-                "correctIndex": 1,
-                "explanation": (
-                    "Linear Search makes zero ordering assumptions, so it checks every index "
-                    "until it matches or exhausts the array."
-                ),
-            },
-        },
-        {
-            "pillar": "practice",
-            "content_kind": "mcq",
-            "title": "Worst-case comparisons",
-            "sequence_order": 1,
-            "body_markdown": None,
-            "payload_json": {
-                "id": "ls-q2",
-                "prompt": (
-                    "How many comparisons does Linear Search perform if a target is absent "
-                    "from an array of 8 elements?"
-                ),
-                "options": ["3", "4", "8"],
-                "correctIndex": 2,
-                "explanation": (
-                    "Every element must be inspected before concluding the target is not present."
-                ),
             },
         },
     ]
@@ -464,68 +497,93 @@ def _binary_search_blocks() -> list[dict[str, object]]:
                 "comparisonSizes": [8, 32, 128, 1024, 1000000],
             },
         },
+    ]
+
+
+def _linear_search_questions() -> list[dict[str, object]]:
+    return [
         {
-            "pillar": "practice",
-            "content_kind": "mcq",
-            "title": "Discarding the right half",
+            "code": "ls-q1",
             "sequence_order": 0,
-            "body_markdown": None,
-            "payload_json": {
-                "id": "bs-q1",
-                "prompt": "If arr[mid] is greater than target, how should the window update?",
-                "options": [
-                    "Set low = mid + 1",
-                    "Set high = mid - 1",
-                    "Set high = mid + 1",
-                ],
-                "correctIndex": 1,
-                "explanation": (
-                    "Since the array is sorted ascending, every element at index >= mid is "
-                    "greater than target, so the next window is [low, mid - 1]."
-                ),
-            },
+            "difficulty": "introductory",
+            "prompt": "Why can Linear Search find values in an unsorted array?",
+            "options": [
+                "It divides the array in half on every step.",
+                "It inspects elements one by one without relying on ordering.",
+                "It sorts the array in place first.",
+            ],
+            "correct_option_index": 1,
+            "explanation": (
+                "Linear Search makes zero ordering assumptions, so it checks every index "
+                "until it matches or exhausts the array."
+            ),
         },
         {
-            "pillar": "practice",
-            "content_kind": "mcq",
-            "title": "Precondition check",
+            "code": "ls-q2",
             "sequence_order": 1,
-            "body_markdown": None,
-            "payload_json": {
-                "id": "bs-q2",
-                "prompt": "What happens if Binary Search runs on an unsorted array?",
-                "options": [
-                    "It still guarantees the right answer in O(log n).",
-                    "It may discard the half that actually contains the target.",
-                    "It automatically falls back to Linear Search.",
-                ],
-                "correctIndex": 1,
-                "explanation": (
-                    "Eliminating half the window is only valid when ordering guarantees all "
-                    "smaller values lie left of mid and all larger values lie right of mid."
-                ),
-            },
+            "difficulty": "introductory",
+            "prompt": (
+                "How many comparisons does Linear Search perform if a target is absent "
+                "from an array of 8 elements?"
+            ),
+            "options": ["3", "4", "8"],
+            "correct_option_index": 2,
+            "explanation": (
+                "Every element must be inspected before concluding the target is not present."
+            ),
+        },
+    ]
+
+
+def _binary_search_questions() -> list[dict[str, object]]:
+    return [
+        {
+            "code": "bs-q1",
+            "sequence_order": 0,
+            "difficulty": "foundational",
+            "prompt": "If arr[mid] is greater than target, how should the window update?",
+            "options": [
+                "Set low = mid + 1",
+                "Set high = mid - 1",
+                "Set high = mid + 1",
+            ],
+            "correct_option_index": 1,
+            "explanation": (
+                "Since the array is sorted ascending, every element at index >= mid is "
+                "greater than target, so the next window is [low, mid - 1]."
+            ),
         },
         {
-            "pillar": "practice",
-            "content_kind": "mcq",
-            "title": "Termination condition",
+            "code": "bs-q2",
+            "sequence_order": 1,
+            "difficulty": "foundational",
+            "prompt": "What happens if Binary Search runs on an unsorted array?",
+            "options": [
+                "It still guarantees the right answer in O(log n).",
+                "It may discard the half that actually contains the target.",
+                "It automatically falls back to Linear Search.",
+            ],
+            "correct_option_index": 1,
+            "explanation": (
+                "Eliminating half the window is only valid when ordering guarantees all "
+                "smaller values lie left of mid and all larger values lie right of mid."
+            ),
+        },
+        {
+            "code": "bs-q3",
             "sequence_order": 2,
-            "body_markdown": None,
-            "payload_json": {
-                "id": "bs-q3",
-                "prompt": "When does Binary Search stop and conclude the target is absent?",
-                "options": [
-                    "When low == high",
-                    "When low > high",
-                    "When mid == 0",
-                ],
-                "correctIndex": 1,
-                "explanation": (
-                    "When low == high, one unchecked element remains. Only after low crosses "
-                    "past high (low > high) is the search window empty."
-                ),
-            },
+            "difficulty": "foundational",
+            "prompt": "When does Binary Search stop and conclude the target is absent?",
+            "options": [
+                "When low == high",
+                "When low > high",
+                "When mid == 0",
+            ],
+            "correct_option_index": 1,
+            "explanation": (
+                "When low == high, one unchecked element remains. Only after low crosses "
+                "past high (low > high) is the search window empty."
+            ),
         },
     ]
 
