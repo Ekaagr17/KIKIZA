@@ -138,13 +138,12 @@ export function resolveWorkspaceTabs(
     } else if (id === "experiment" && input.hasExperiment) {
       tabs.push({ id, label: TAB_LABELS[id] });
     } else if (id === "praxis_live") {
-      if (input.hasPraxisLive) {
-        tabs.push({ id, label: TAB_LABELS[id] });
-      } else if (
+      if (
+        input.hasPraxisLive ||
         input.archetype === "algorithm_code" ||
         input.archetype === "lab_practical"
       ) {
-        tabs.push({ id, label: TAB_LABELS[id], planned: true });
+        tabs.push({ id, label: TAB_LABELS[id] });
       }
     } else if (id === "practice" && input.questionCount > 0) {
       tabs.push({ id, label: TAB_LABELS[id], count: input.questionCount });

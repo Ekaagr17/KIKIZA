@@ -49,3 +49,12 @@ export type StudentProgressSummaryResponse =
   components["schemas"]["StudentProgressSummaryResponse"];
 export type SingleTopicProgressResponse =
   components["schemas"]["SingleTopicProgressResponse"];
+
+export type CreateExecutionJobRequest =
+  components["schemas"]["CreateExecutionJobRequest"];
+export type ExecutionJobAccepted =
+  components["schemas"]["ExecutionJobAccepted"];
+export type ExecutionJobDetail = components["schemas"]["ExecutionJobDetail"];
+export type ExecutionLanguage = ExecutionJobDetail["language"];
+export type ExecutionMode = ExecutionJobDetail["mode"];
+export type ExecutionStatus = ExecutionJobDetail["status"];

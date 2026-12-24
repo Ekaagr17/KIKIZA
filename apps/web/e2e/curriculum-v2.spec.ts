@@ -64,9 +64,10 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
     "aria-selected",
     "true",
   );
-  // algorithm_code shows planned PRAXIS LIVE tab + Revise tab.
+  // algorithm_code shows PRAXIS LIVE workbench tab + Revise tab.
   await page.getByRole("tab", { name: /PRAXIS LIVE/i }).click();
-  await expect(page.getByText(/Planned · Phase 4A \/ 4B/i)).toBeVisible();
+  await expect(page.getByTestId("praxis-live-workbench")).toBeVisible();
+  await expect(page.getByTestId("code-editor")).toBeVisible();
   await page.getByRole("tab", { name: /Revise/i }).click();
   await expect(page.getByText("Binary Search checklist")).toBeVisible();
 

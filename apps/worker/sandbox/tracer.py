@@ -24,6 +24,8 @@ USER_FILENAME = "<student.py>"
 TRACE_SCHEMA_VERSION = 1
 
 _TOOL_ID = sys.monitoring.DEBUGGER_ID
+# PEP 667 (Python 3.13+): function frame.f_locals returns sealed FrameLocalsProxy (not dict).
+_FRAME_LOCALS_PROXY_TYPE = type((lambda: sys._getframe().f_locals)())
 _SKIP_NAMES = frozenset(
     {
         "__builtins__",
@@ -288,13 +290,19 @@ class ExecutionTracer:
             if cur.f_code.co_filename == USER_FILENAME:
                 locals_out: dict[str, Any] = {}
                 raw_locals = cur.f_locals
-                if type(raw_locals) is dict:
-                    for idx, (k, v) in enumerate(dict.items(raw_locals)):
-                        if idx >= self.limits.max_container_items:
-                            break
-                        if type(k) is not str or k in _SKIP_NAMES or k.startswith("__"):
-                            continue
-                        locals_out[_safe_str(k, 64)] = self._serializer.encode(v, 0)
+                raw_type = type(raw_locals)
+                if raw_type is dict:
+                    local_items: Any = dict.items(raw_locals)
+                elif raw_type is _FRAME_LOCALS_PROXY_TYPE:
+                    local_items = _FRAME_LOCALS_PROXY_TYPE.items(raw_locals)
+                else:
+                    local_items = ()
+                for idx, (k, v) in enumerate(local_items):
+                    if idx >= self.limits.max_container_items:
+                        break
+                    if type(k) is not str or k in _SKIP_NAMES or k.startswith("__"):
+                        continue
+                    locals_out[_safe_str(k, 64)] = self._serializer.encode(v, 0)
                 frames.append(
                     {
                         "name": _safe_str(cur.f_code.co_name, 64),

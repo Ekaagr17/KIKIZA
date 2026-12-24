@@ -28,9 +28,13 @@ n = double(b)
     assert res["language"] == "python"
     assert res["error"] is None
 
-    # Find step inside double() where call depth == 2.
+    # Find step inside double() where call depth == 2 and verify PEP 667 function locals!
     deep_steps = [s for s in res["steps"] if s["depth"] >= 2]
     assert len(deep_steps) > 0
+    assert any(
+        "xs" in s["frames"][-1]["locals"] and s["frames"][-1]["name"] == "double"
+        for s in deep_steps
+    )
     assert any(
         s["event"] == "return" and s.get("return_value") == {"kind": "int", "value": 3}
         for s in res["steps"]

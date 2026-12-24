@@ -8,6 +8,7 @@ import type {
   TopicDetailResponse,
 } from "@praxis/contracts";
 import { useAuth } from "@/components/AuthProvider";
+import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbench";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
 import {
@@ -641,30 +642,7 @@ export function TopicWorkspace({
           aria-labelledby="tab-praxis_live"
           className="lesson-panel"
         >
-          <div className="planned-panel">
-            <p className="eyebrow">Planned · Phase 4A / 4B</p>
-            <h2 className="lesson-heading">
-              PRAXIS LIVE (Isolated Python Execution &amp; Trace-Replay)
-            </h2>
-            <p className="muted-note">
-              This topic uses the <strong>{archetypeLabel}</strong> archetype,
-              which reserves a dedicated coding &amp; step-by-step debugging
-              workspace. Arbitrary code execution is intentionally deferred to
-              the isolated worker phase (separate coordinator + container
-              sandbox, SSE streaming per ADR-0010, authenticated students only).
-            </p>
-            {simConfig && (
-              <div className="lesson-cta">
-                <button
-                  type="button"
-                  className="action-button action-primary"
-                  onClick={() => setActiveTab("visualize")}
-                >
-                  Explore interactive visualizer in the meantime →
-                </button>
-              </div>
-            )}
-          </div>
+          <PraxisLiveWorkbench topic={topic} />
         </div>
       )}
 

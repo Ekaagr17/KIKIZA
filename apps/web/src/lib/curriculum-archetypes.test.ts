@@ -8,7 +8,7 @@ import {
 } from "./curriculum-archetypes.ts";
 
 describe("resolveWorkspaceTabs", () => {
-  it("exposes planned PRAXIS LIVE slot on algorithm_code and hides empty optional tabs", () => {
+  it("exposes live PRAXIS LIVE tab on algorithm_code and hides empty optional tabs", () => {
     const tabs = resolveWorkspaceTabs({
       archetype: "algorithm_code",
       learnCount: 3,
@@ -23,7 +23,7 @@ describe("resolveWorkspaceTabs", () => {
       tabs.map((t) => t.id),
       ["learn", "visualize", "experiment", "praxis_live", "practice", "revise"],
     );
-    assert.equal(tabs.find((t) => t.id === "praxis_live")?.planned, true);
+    assert.equal(tabs.find((t) => t.id === "praxis_live")?.planned, undefined);
     assert.equal(chooseDefaultTab("binary-search", tabs), "visualize");
     assert.equal(chooseDefaultTab("linear-search", tabs), "learn");
   });

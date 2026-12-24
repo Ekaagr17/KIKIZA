@@ -413,7 +413,6 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
         }
     ).encode("utf-8")
 
-    start = time.monotonic()
     timed_out = False
     stdout_chunks: list[bytes] = []
     stderr_chunks: list[bytes] = []
@@ -421,6 +420,7 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
     stderr_overflow = [False]
     exit_code: int | None = None
     trace: dict[str, Any] | None = None
+    start = time.monotonic()
 
     try:
         created = subprocess.run(  # noqa: S603
@@ -439,6 +439,8 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
                 },
             )
 
+        # Measure execution wall-clock strictly from container start (excludes docker create).
+        start = time.monotonic()
         proc = subprocess.Popen(  # noqa: S603
             [_docker_bin(), "start", "-a", "-i", container_name],
             stdin=subprocess.PIPE,
