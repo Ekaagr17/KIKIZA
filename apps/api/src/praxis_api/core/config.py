@@ -54,6 +54,19 @@ class Settings(BaseSettings):
     praxis_rl_practice_check_ip_max: int = Field(default=60, ge=1, le=1000)
     praxis_rl_practice_check_window_seconds: int = Field(default=60, ge=10, le=3600)
 
+    # PRAXIS LIVE execution safety gates (DISABLED by default — plain Docker runc is dev-only!).
+    praxis_execution_enabled: bool = False
+    praxis_hardened_runtime_confirmed: bool = False
+    praxis_worker_token: str | None = None
+    praxis_exec_rate_limit_per_min: int = Field(default=10, ge=1, le=120)
+    praxis_exec_max_active_per_user: int = Field(default=2, ge=1, le=10)
+    praxis_exec_max_sse_per_user: int = Field(default=4, ge=1, le=20)
+    praxis_exec_lease_seconds: int = Field(default=20, ge=5, le=120)
+    praxis_exec_max_attempts: int = Field(default=2, ge=1, le=2)
+    praxis_exec_worker_heartbeat_ttl_seconds: int = Field(default=30, ge=5, le=300)
+    praxis_exec_sse_heartbeat_seconds: float = Field(default=15.0, ge=1.0, le=60.0)
+    praxis_exec_sse_max_seconds: float = Field(default=60.0, ge=5.0, le=300.0)
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.praxis_cors_origins.split(",") if origin.strip()]
@@ -95,6 +108,12 @@ class Settings(BaseSettings):
                         "in production"
                     )
                     raise ValueError(msg)
+            if self.praxis_execution_enabled and not self.praxis_hardened_runtime_confirmed:
+                msg = (
+                    "PRAXIS_EXECUTION_ENABLED cannot be true in production without "
+                    "PRAXIS_HARDENED_RUNTIME_CONFIRMED=true (plain Docker runc is dev-only)"
+                )
+                raise ValueError(msg)
         return self
 
 

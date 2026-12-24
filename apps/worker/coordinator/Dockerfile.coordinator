@@ -1,0 +1,11 @@
+# Separate trusted worker coordinator image (local development only).
+# In production, run on an isolated disposable Linux execution host/VM with
+# gVisor (runsc), Firecracker, or Kata Containers — NOT plain Docker runc.
+FROM python:3.14-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /coordinator
+COPY coordinator.py /coordinator/coordinator.py
+CMD ["python3", "/coordinator/coordinator.py"]

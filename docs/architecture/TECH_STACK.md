@@ -19,7 +19,7 @@
 | **Password Hashing** | **`argon2-cffi` (Argon2id)** | Off-loop bounded-concurrency password hashing (`64 MiB`, `t=3`, `p=4`, semaphore cap `4`) | Pinned in 2B (`25.1.0`, wheels `26.2.0`) |
 | **Primary Database** | **PostgreSQL** | Relational data, JSONB metadata, evidence log | Approved (ADR-0006, `18.7`) |
 | **PostgreSQL Driver** | **`psycopg` (v3)** | Unified sync/async driver (`postgresql+psycopg://` required; `psycopg[binary] 3.3.10`) | Pinned in 1C |
-| **Execution Worker** | **Separate Linux worker (Python first)** | Isolated PRAXIS LIVE code execution & tracing; C/C++ later | Approved (ADR-0004, ADR-0005) |
+| **Execution Worker** | **Separate Linux worker (Python first)** | Isolated PRAXIS LIVE coordinator + ephemeral Python 3.14 sandbox (`praxis-sandbox-python:dev`, PEP 669 `sys.monitoring` safe tracer); plain Docker `runc` is **dev-only** — public execution disabled pending gVisor/Firecracker/Kata evaluation | Foundation in 4A (ADR-0004, ADR-0005, ADR-0010) |
 | **Local Dev Environment** | **Docker Desktop (WSL2 backend)** | Local Postgres, Linux sandbox parity, Compose | Approved (ADR-0007, `4.103.0`) |
 | **Cache / Queue** | **Deferred (`Redis` later only if justified)** | Start with Postgres-backed jobs initially | Deferred |
 

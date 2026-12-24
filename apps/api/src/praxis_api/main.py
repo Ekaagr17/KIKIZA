@@ -14,8 +14,10 @@ from praxis_api.api.v1.router import api_v1_router
 from praxis_api.core.config import Settings, get_settings
 from praxis_api.core.errors import register_exception_handlers
 from praxis_api.core.logging import configure_logging
-from praxis_api.db.session import dispose_engine, init_engine
+from praxis_api.db.session import dispose_engine, get_session_factory, init_engine
 from praxis_api.modules.auth.security import PasswordService
+from praxis_api.modules.execution.events import ExecutionEventBroker
+from praxis_api.modules.execution.internal_router import internal_router as worker_internal_router
 
 logger = logging.getLogger("praxis_api")
 
@@ -38,9 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         logger.info("Starting PRAXIS API v%s (env=%s)", __version__, cfg.praxis_env)
         init_engine(cfg)
+        _app.state.session_factory = get_session_factory()
+        if cfg.praxis_execution_enabled:
+            broker.start()
         try:
             yield
         finally:
+            await broker.stop()
             await dispose_engine()
             logger.info("PRAXIS API stopped")
 
@@ -57,8 +63,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url="/redoc",
         lifespan=lifespan,
     )
+    broker = ExecutionEventBroker(cfg.database_url)
     app.state.settings = cfg
     app.state.password_service = PasswordService(cfg)
+    app.state.execution_broker = broker
+    app.state.session_factory = get_session_factory()
 
     app.add_middleware(
         CORSMiddleware,
@@ -80,12 +89,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        if request.url.path.startswith(("/api/v1/auth/", "/api/v1/me/")):
+        if (
+            request.url.path.startswith(
+                ("/api/v1/auth/", "/api/v1/me/", "/api/v1/execution/", "/internal/v1/worker/")
+            )
+            and "cache-control" not in response.headers
+        ):
             response.headers["Cache-Control"] = "no-store"
         return response
 
     register_exception_handlers(app)
     app.include_router(api_v1_router)
+    app.include_router(worker_internal_router)
     return app
 
 

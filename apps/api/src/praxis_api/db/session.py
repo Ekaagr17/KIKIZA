@@ -49,6 +49,10 @@ async def dispose_engine() -> None:
         _session_factory = None
 
 
+def get_session_factory() -> async_sessionmaker[AsyncSession] | None:
+    return _session_factory
+
+
 async def get_db_session() -> AsyncGenerator[AsyncSession]:
     """FastAPI dependency yielding an AsyncSession once DATABASE_URL is configured."""
     if _session_factory is None:

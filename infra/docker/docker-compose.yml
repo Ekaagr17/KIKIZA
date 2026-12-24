@@ -23,6 +23,30 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # Opt-in local-dev execution coordinator ONLY (plain Docker runc — NOT for production).
+  # Never started by `npm run db:up`. FastAPI and sandbox containers NEVER receive docker.sock.
+  worker-exec:
+    profiles: ["worker-exec"]
+    build:
+      context: ../../apps/worker/coordinator
+      dockerfile: Dockerfile.coordinator
+    container_name: praxis-worker-exec-dev
+    restart: unless-stopped
+    environment:
+      PRAXIS_INTERNAL_API_URL: ${PRAXIS_INTERNAL_API_URL:-http://host.docker.internal:8000}
+      # Validated fail-closed (>= 32 chars) inside coordinator.py on startup.
+      # Using `:-` avoids breaking default PG-only `npm run db:up` during Compose interpolation.
+      PRAXIS_WORKER_TOKEN: ${PRAXIS_WORKER_TOKEN:-}
+      PRAXIS_SANDBOX_IMAGE: ${PRAXIS_SANDBOX_IMAGE:-praxis-sandbox-python:dev}
+      PRAXIS_WORKER_ID: ${PRAXIS_WORKER_ID:-worker-dev-1}
+    volumes:
+      # Host-security boundary: ONLY the trusted coordinator mounts the container runtime socket.
+      - /var/run/docker.sock:/var/run/docker.sock
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
 volumes:
   praxis_postgres_data:
     name: praxis_postgres_data

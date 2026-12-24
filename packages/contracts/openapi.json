@@ -264,6 +264,55 @@
         "title": "ContentBlockResponse",
         "type": "object"
       },
+      "CreateExecutionJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "const": "python",
+            "default": "python",
+            "title": "Language",
+            "type": "string"
+          },
+          "mode": {
+            "default": "trace",
+            "enum": [
+              "run",
+              "trace"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "source_code": {
+            "maxLength": 32768,
+            "minLength": 1,
+            "title": "Source Code",
+            "type": "string"
+          },
+          "stdin_text": {
+            "default": "",
+            "maxLength": 16384,
+            "title": "Stdin Text",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          }
+        },
+        "required": [
+          "source_code"
+        ],
+        "title": "CreateExecutionJobRequest",
+        "type": "object"
+      },
       "CurriculumVersionSummary": {
         "properties": {
           "approved_at": {
@@ -415,6 +464,171 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExecutionJobAccepted": {
+        "properties": {
+          "events_url": {
+            "title": "Events Url",
+            "type": "string"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "timed_out",
+              "memory_limit_exceeded",
+              "output_truncated",
+              "trace_truncated",
+              "tracer_error",
+              "sandbox_error",
+              "worker_unavailable",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "events_url"
+        ],
+        "title": "ExecutionJobAccepted",
+        "type": "object"
+      },
+      "ExecutionJobDetail": {
+        "properties": {
+          "cancel_requested": {
+            "title": "Cancel Requested",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "error_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "const": "python",
+            "title": "Language",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "run",
+              "trace",
+              "submit_tests"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "timed_out",
+              "memory_limit_exceeded",
+              "output_truncated",
+              "trace_truncated",
+              "tracer_error",
+              "sandbox_error",
+              "worker_unavailable",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stderr": {
+            "title": "Stderr",
+            "type": "string"
+          },
+          "stderr_truncated": {
+            "title": "Stderr Truncated",
+            "type": "boolean"
+          },
+          "stdout": {
+            "title": "Stdout",
+            "type": "string"
+          },
+          "stdout_truncated": {
+            "title": "Stdout Truncated",
+            "type": "boolean"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "mode",
+          "status",
+          "stdout",
+          "stderr",
+          "stdout_truncated",
+          "stderr_truncated",
+          "cancel_requested",
+          "created_at"
+        ],
+        "title": "ExecutionJobDetail",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1804,6 +2018,236 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WorkerClaimRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "runtime_kind": {
+            "default": "docker-runc-dev",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Runtime Kind",
+            "type": "string"
+          },
+          "worker_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id"
+        ],
+        "title": "WorkerClaimRequest",
+        "type": "object"
+      },
+      "WorkerClaimResponse": {
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerJobPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "WorkerClaimResponse",
+        "type": "object"
+      },
+      "WorkerJobPayload": {
+        "description": "Sent to worker coordinator \u2014 NEVER contains expected_output or user_id.",
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "language": {
+            "const": "python",
+            "title": "Language",
+            "type": "string"
+          },
+          "lease_token": {
+            "title": "Lease Token",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/WorkerLimits"
+          },
+          "mode": {
+            "enum": [
+              "run",
+              "trace",
+              "submit_tests"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "source_code": {
+            "title": "Source Code",
+            "type": "string"
+          },
+          "stdin_text": {
+            "title": "Stdin Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "lease_token",
+          "language",
+          "mode",
+          "source_code",
+          "stdin_text",
+          "limits"
+        ],
+        "title": "WorkerJobPayload",
+        "type": "object"
+      },
+      "WorkerLimits": {
+        "properties": {
+          "cpus": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.1,
+            "maximum": 2.0,
+            "title": "Cpus",
+            "type": "number"
+          },
+          "hard_timeout_seconds": {
+            "default": 3.0,
+            "exclusiveMinimum": 0.2,
+            "maximum": 6.0,
+            "title": "Hard Timeout Seconds",
+            "type": "number"
+          },
+          "max_steps": {
+            "default": 500,
+            "maximum": 500.0,
+            "minimum": 10.0,
+            "title": "Max Steps",
+            "type": "integer"
+          },
+          "max_trace_bytes": {
+            "default": 524288,
+            "maximum": 524288.0,
+            "minimum": 1024.0,
+            "title": "Max Trace Bytes",
+            "type": "integer"
+          },
+          "max_wall_seconds": {
+            "default": 2.5,
+            "exclusiveMinimum": 0.1,
+            "maximum": 5.0,
+            "title": "Max Wall Seconds",
+            "type": "number"
+          },
+          "memory_limit_mib": {
+            "default": 128,
+            "maximum": 256.0,
+            "minimum": 32.0,
+            "title": "Memory Limit Mib",
+            "type": "integer"
+          },
+          "pids_limit": {
+            "default": 32,
+            "maximum": 64.0,
+            "minimum": 8.0,
+            "title": "Pids Limit",
+            "type": "integer"
+          }
+        },
+        "title": "WorkerLimits",
+        "type": "object"
+      },
+      "WorkerResultRequest": {
+        "additionalProperties": false,
+        "description": "Validated strictly as UNTRUSTED data from the worker coordinator.",
+        "properties": {
+          "duration_ms": {
+            "default": 0,
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "error_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "lease_token": {
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "Lease Token",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "timed_out",
+              "memory_limit_exceeded",
+              "output_truncated",
+              "trace_truncated",
+              "tracer_error",
+              "sandbox_error",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stderr": {
+            "default": "",
+            "maxLength": 66560,
+            "title": "Stderr",
+            "type": "string"
+          },
+          "stderr_truncated": {
+            "default": false,
+            "title": "Stderr Truncated",
+            "type": "boolean"
+          },
+          "stdout": {
+            "default": "",
+            "maxLength": 66560,
+            "title": "Stdout",
+            "type": "string"
+          },
+          "stdout_truncated": {
+            "default": false,
+            "title": "Stdout Truncated",
+            "type": "boolean"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          }
+        },
+        "required": [
+          "lease_token",
+          "status"
+        ],
+        "title": "WorkerResultRequest",
+        "type": "object"
       }
     }
   },
@@ -2282,6 +2726,334 @@
         "summary": "Register a new student account",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/execution/jobs": {
+      "post": {
+        "operationId": "create_execution_job_api_v1_execution_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExecutionJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionJobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate or concurrency limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Execution disabled"
+          }
+        },
+        "summary": "Submit a Python execution/trace job (authenticated students only)",
+        "tags": [
+          "execution"
+        ]
+      }
+    },
+    "/api/v1/execution/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_execution_job_api_v1_execution_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionJobDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Fetch final or current state of a student-owned execution job",
+        "tags": [
+          "execution"
+        ]
+      }
+    },
+    "/api/v1/execution/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancel_execution_job_api_v1_execution_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionJobDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Request cancellation of a student-owned execution job",
+        "tags": [
+          "execution"
+        ]
+      }
+    },
+    "/api/v1/execution/jobs/{job_id}/events": {
+      "get": {
+        "operationId": "stream_execution_job_events_api_v1_execution_jobs__job_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many concurrent SSE streams"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Stream durable SSE status & trace updates for a student-owned execution job",
+        "tags": [
+          "execution"
         ]
       }
     },
@@ -3129,6 +3901,144 @@
         "summary": "List published practice questions for a topic (answers omitted)",
         "tags": [
           "practice"
+        ]
+      }
+    },
+    "/internal/v1/worker/claim": {
+      "post": {
+        "operationId": "claim_job_internal_v1_worker_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerClaimResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid worker token"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Worker channel not configured"
+          }
+        },
+        "summary": "Atomically claim next queued execution job (internal worker only)",
+        "tags": [
+          "internal-worker"
+        ]
+      }
+    },
+    "/internal/v1/worker/jobs/{job_id}/result": {
+      "post": {
+        "operationId": "submit_result_internal_v1_worker_jobs__job_id__result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Submit Result Internal V1 Worker Jobs  Job Id  Result Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid worker token"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid or expired lease"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Untrusted payload rejected"
+          }
+        },
+        "summary": "Submit bounded execution result from worker (treated as untrusted data)",
+        "tags": [
+          "internal-worker"
         ]
       }
     }

@@ -1,0 +1,23 @@
+# Ephemeral untrusted Python 3.14 sandbox image (LOCAL DEVELOPMENT ONLY).
+# Plain Docker (runc) is NOT sufficient for production arbitrary-code execution;
+# production requires gVisor (runsc), Firecracker, or Kata Containers.
+FROM python:3.14-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONNOUSERSITE=1 \
+    HOME=/tmp
+
+WORKDIR /sandbox
+COPY tracer.py runner.py /sandbox/
+# /praxis-trace is the mountpoint for an ephemeral per-job named volume used ONLY in
+# mode="trace". Docker inherits this ownership (65532:65532, 0700) into fresh volumes.
+RUN mkdir -p /praxis-trace && \
+    chown 65532:65532 /praxis-trace && \
+    chmod 0700 /praxis-trace && \
+    chmod 0444 /sandbox/tracer.py /sandbox/runner.py && \
+    chmod 0555 /sandbox
+
+# Run strictly as unprivileged UID/GID 65532 (nobody/nogroup style).
+USER 65532:65532
+ENTRYPOINT ["python3", "-I", "/sandbox/runner.py"]

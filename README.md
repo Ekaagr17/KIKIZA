@@ -2,8 +2,8 @@
 
 **PRAXIS** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
 
-> **Project Status: Milestone 2C.1 — Curriculum Schema v2, YAML Packs & Validation Pipeline (implemented, uncommitted awaiting review)**
-> Builds on committed Milestone 2B (`16b892c`). Adds subtopics (`parent_topic_id`), `topic_archetype`, `subject_kind`, `subject_prerequisites`, `curriculum_review_events`, widened `praxis_live`/`assess` pillars & question types, declarative YAML curriculum packs, a clearly labelled synthetic 8-semester demo pack (`curriculum/packs/demo-v1/`), validation/import/report CLIs, and `ADR-0010` (SSE streaming for PRAXIS LIVE). Zero official UPES syllabus content loaded; `curriculum/source/` remains unread and gitignored.
+> **Project Status: Milestone 4A — PRAXIS LIVE Security Foundation (implemented, uncommitted awaiting owner review; public execution DISABLED)**
+> Builds on committed Milestone 2C.2 (`e797c54`). Adds the threat model (`docs/security/THREAT_MODEL_PRAXIS_LIVE.md`), Python 3.14 PEP 669 (`sys.monitoring`) safe tracer (`apps/worker/sandbox/`), isolated plain-Docker **local-dev-only** sandbox & separate trusted coordinator (`apps/worker/coordinator/`), migration `0004_praxis_live` (`execution_jobs`, durable `execution_job_events` SSE replay log, `worker_heartbeats`, `coding_exercises`, `coding_test_cases`, append-only `code_submissions`), internal worker API (`/internal/v1/worker/*`), and authenticated SSE streaming (`ADR-0010`). **Execution is disabled by default (`PRAXIS_EXECUTION_ENABLED=false`) and blocked in production unless `PRAXIS_HARDENED_RUNTIME_CONFIRMED=true` after gVisor/Firecracker/Kata evaluation.** Zero official UPES syllabus content loaded; `curriculum/source/` remains unread and gitignored.
 
 ---
 
@@ -74,11 +74,12 @@ See [TECH_STACK.md](docs/architecture/TECH_STACK.md) for verified runtime versio
 PRAXIS/
 ├── apps/
 │   ├── api/                  # Python 3.14 + FastAPI modular monolith, SQLAlchemy 2.x, Alembic
-│   └── web/                  # Next.js 16 (App Router, TypeScript strict) editorial shell & E2E
+│   ├── web/                  # Next.js 16 (App Router, TypeScript strict) editorial shell & E2E
+│   └── worker/               # Separate PRAXIS LIVE coordinator & local-dev Python 3.14 sandbox
 ├── packages/
 │   └── contracts/            # OpenAPI 3.1 JSON + generated TypeScript types
 ├── infra/
-│   └── docker/               # Local PostgreSQL 18 Docker Compose (loopback-only, no Redis)
+│   └── docker/               # Local PostgreSQL 18 Compose (+ opt-in `worker-exec` dev profile)
 ├── .github/workflows/ci.yml  # Baseline CI (lint, typecheck, contracts, tests, build, E2E)
 ├── docs/                     # Product, architecture, design, ADRs, phase tracker
 ├── curriculum/source/        # Local, gitignored, protected source material
@@ -89,9 +90,11 @@ PRAXIS/
 └── README.md                 # Project overview
 ```
 
-## Local Development Commands (Milestone 2B)
+## Local Development Commands (Milestone 4A)
 
 Ensure Node.js **`26.15.1`** (`.nvmrc`; `engine-strict=true` blocks older versions on `npm install`), `uv` with Python **`3.14.10`** (`.python-version`), and Docker Desktop (WSL2) are active.
+
+> **Security notice:** `PRAXIS_EXECUTION_ENABLED` defaults to `false`. Plain Docker (`runc`) in `apps/worker/` is **local development only** and must never be exposed publicly without hardened runtime evaluation (gVisor, Firecracker, or Kata) and independent security review. Never mount `/var/run/docker.sock` on FastAPI or sandbox containers.
 
 ```powershell
 # 1. Start PostgreSQL 18 (after copying infra/docker/.env.example -> infra/docker/.env)
@@ -146,6 +149,7 @@ Local source handbooks placed in `curriculum/source/` are **excluded from Git vi
 - [Roadmap](docs/product/ROADMAP.md)
 - [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
 - [Technology Stack & Versions](docs/architecture/TECH_STACK.md)
+- [PRAXIS LIVE Threat Model](docs/security/THREAT_MODEL_PRAXIS_LIVE.md)
 - [Architecture Decision Records](docs/architecture/decisions/)
 - [Design Requirements](docs/design/DESIGN_REQUIREMENTS.md)
 - [Phase Tracker](docs/project/PHASE_TRACKER.md)
