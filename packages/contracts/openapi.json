@@ -1182,6 +1182,87 @@
         "title": "SubjectSummary",
         "type": "object"
       },
+      "SubtopicSummary": {
+        "properties": {
+          "difficulty": {
+            "enum": [
+              "introductory",
+              "foundational",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Minutes"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "sequence_order": {
+            "minimum": 0.0,
+            "title": "Sequence Order",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_archetype": {
+            "default": "concept_theory",
+            "enum": [
+              "concept_theory",
+              "algorithm_code",
+              "math_derivation",
+              "systems_hardware",
+              "lab_practical",
+              "elective_survey"
+            ],
+            "title": "Topic Archetype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "sequence_order",
+          "difficulty",
+          "is_demo"
+        ],
+        "title": "SubtopicSummary",
+        "type": "object"
+      },
       "TopicDetailResponse": {
         "properties": {
           "content_blocks": {
@@ -1242,6 +1323,17 @@
               }
             ],
             "title": "Parent Topic Slug"
+          },
+          "parent_topic_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Topic Title"
           },
           "prerequisites": {
             "items": {
@@ -1503,6 +1595,13 @@
             "minimum": 0.0,
             "title": "Subtopic Count",
             "type": "integer"
+          },
+          "subtopics": {
+            "items": {
+              "$ref": "#/components/schemas/SubtopicSummary"
+            },
+            "title": "Subtopics",
+            "type": "array"
           },
           "summary": {
             "anyOf": [

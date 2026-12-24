@@ -72,6 +72,18 @@ class SubjectListResponse(BaseModel):
     offset: int = Field(ge=0)
 
 
+class SubtopicSummary(BaseModel):
+    id: uuid.UUID
+    slug: str
+    title: str
+    summary: str | None = None
+    sequence_order: int = Field(ge=0)
+    estimated_minutes: int | None = None
+    difficulty: DifficultyLevel
+    topic_archetype: TopicArchetype = "concept_theory"
+    is_demo: bool
+
+
 class TopicSummary(BaseModel):
     id: uuid.UUID
     parent_topic_id: uuid.UUID | None = None
@@ -83,6 +95,7 @@ class TopicSummary(BaseModel):
     difficulty: DifficultyLevel
     topic_archetype: TopicArchetype = "concept_theory"
     subtopic_count: int = Field(default=0, ge=0)
+    subtopics: list[SubtopicSummary] = Field(default_factory=list)
     is_demo: bool
     prerequisite_slugs: list[str] = Field(default_factory=list)
 
@@ -161,6 +174,7 @@ class TopicDetailResponse(BaseModel):
     difficulty: DifficultyLevel
     topic_archetype: TopicArchetype = "concept_theory"
     parent_topic_slug: str | None = None
+    parent_topic_title: str | None = None
     is_demo: bool
     subject_slug: str
     subject_title: str

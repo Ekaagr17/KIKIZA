@@ -16,6 +16,7 @@ export type SubjectKind = SubjectSummary["subject_kind"];
 export type SubjectListResponse = components["schemas"]["SubjectListResponse"];
 export type SubjectPrerequisiteRef =
   components["schemas"]["SubjectPrerequisiteRef"];
+export type SubtopicSummary = components["schemas"]["SubtopicSummary"];
 export type TopicSummary = components["schemas"]["TopicSummary"];
 export type TopicArchetype = TopicSummary["topic_archetype"];
 export type UnitDetail = components["schemas"]["UnitDetail"];

@@ -303,9 +303,17 @@ def test_import_demo_pack_idempotency_and_api_v2_fields(clean_curriculum: str) -
                 assert len(bs_body["subtopics"]) == 1
                 assert bs_body["subtopics"][0]["slug"] == "binary-search-midpoint-bounds"
 
+                cs = await client.get("/api/v1/subjects/cs-foundations-demo")
+                assert cs.status_code == 200
+                cs_topics = cs.json()["units"][0]["topics"]
+                bs_summary = next(t for t in cs_topics if t["slug"] == "binary-search")
+                assert bs_summary["subtopic_count"] == 1
+                assert bs_summary["subtopics"][0]["slug"] == "binary-search-midpoint-bounds"
+
                 sub = await client.get("/api/v1/topics/binary-search-midpoint-bounds")
                 assert sub.status_code == 200
                 assert sub.json()["parent_topic_slug"] == "binary-search"
+                assert sub.json()["parent_topic_title"] == "Binary Search"
         finally:
             await db_session.dispose_engine()
 

@@ -308,23 +308,32 @@ async def list_subtopics_for_topic(
     return list((await session.execute(stmt)).scalars().all())
 
 
-async def count_subtopics_by_parent(
+async def list_subtopics_by_parents(
     session: AsyncSession, parent_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, int]:
+) -> dict[uuid.UUID, list[Topic]]:
+    """Return approved subtopics grouped by parent_topic_id in sequence order."""
     if not parent_ids:
         return {}
     stmt = (
-        select(Topic.parent_topic_id, func.count(Topic.id))
+        select(Topic)
         .where(Topic.parent_topic_id.in_(parent_ids), Topic.status == "approved")
-        .group_by(Topic.parent_topic_id)
+        .order_by(Topic.parent_topic_id.asc(), Topic.sequence_order.asc())
     )
-    rows = (await session.execute(stmt)).all()
-    return {row[0]: int(row[1]) for row in rows if row[0] is not None}
+    grouped: dict[uuid.UUID, list[Topic]] = {}
+    for row in (await session.execute(stmt)).scalars().all():
+        if row.parent_topic_id is not None:
+            grouped.setdefault(row.parent_topic_id, []).append(row)
+    return grouped
 
 
-async def get_topic_slug_by_id(session: AsyncSession, topic_id: uuid.UUID) -> str | None:
-    stmt = select(Topic.slug).where(Topic.id == topic_id, Topic.status == "approved").limit(1)
-    return (await session.execute(stmt)).scalar_one_or_none()
+async def get_topic_ref_by_id(session: AsyncSession, topic_id: uuid.UUID) -> tuple[str, str] | None:
+    stmt = (
+        select(Topic.slug, Topic.title)
+        .where(Topic.id == topic_id, Topic.status == "approved")
+        .limit(1)
+    )
+    row = (await session.execute(stmt)).first()
+    return (str(row[0]), str(row[1])) if row is not None else None
 
 
 async def add_subject_prerequisite_edge_checked(

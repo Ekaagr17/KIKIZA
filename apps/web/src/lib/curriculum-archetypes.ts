@@ -1,0 +1,170 @@
+/**
+ * Archetype metadata and tab resolution rules matching the backend curriculum pack spec.
+ * Pure module decoupled from React so tab visibility and labels are unit-testable.
+ */
+
+export type TopicArchetype =
+  | "concept_theory"
+  | "algorithm_code"
+  | "math_derivation"
+  | "systems_hardware"
+  | "lab_practical"
+  | "elective_survey";
+
+export type SubjectKind =
+  "core" | "lab" | "elective" | "project" | "seminar" | "mandatory_non_credit";
+
+export type WorkspaceTabId =
+  | "learn"
+  | "visualize"
+  | "experiment"
+  | "praxis_live"
+  | "practice"
+  | "assess"
+  | "revise";
+
+export const ARCHETYPE_LABELS: Record<TopicArchetype, string> = {
+  concept_theory: "Concept & Theory",
+  algorithm_code: "Algorithm & Code",
+  math_derivation: "Math & Derivation",
+  systems_hardware: "Systems & Hardware",
+  lab_practical: "Lab Practical",
+  elective_survey: "Elective Survey",
+};
+
+export const SUBJECT_KIND_LABELS: Record<SubjectKind, string> = {
+  core: "Core",
+  lab: "Lab",
+  elective: "Elective",
+  project: "Project",
+  seminar: "Seminar",
+  mandatory_non_credit: "Non-Credit",
+};
+
+const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
+  algorithm_code: [
+    "learn",
+    "visualize",
+    "experiment",
+    "praxis_live",
+    "practice",
+    "assess",
+    "revise",
+  ],
+  concept_theory: [
+    "learn",
+    "visualize",
+    "experiment",
+    "practice",
+    "assess",
+    "revise",
+  ],
+  math_derivation: [
+    "learn",
+    "visualize",
+    "experiment",
+    "practice",
+    "assess",
+    "revise",
+  ],
+  systems_hardware: [
+    "learn",
+    "visualize",
+    "experiment",
+    "practice",
+    "assess",
+    "revise",
+  ],
+  lab_practical: [
+    "learn",
+    "praxis_live",
+    "experiment",
+    "practice",
+    "assess",
+    "revise",
+  ],
+  elective_survey: ["learn", "visualize", "practice", "assess", "revise"],
+};
+
+const TAB_LABELS: Record<WorkspaceTabId, string> = {
+  learn: "Learn",
+  visualize: "Visualize",
+  experiment: "Experiment",
+  praxis_live: "PRAXIS LIVE",
+  practice: "Practice",
+  assess: "Assess",
+  revise: "Revise",
+};
+
+export interface ResolvedWorkspaceTab {
+  id: WorkspaceTabId;
+  label: string;
+  count?: number;
+  planned?: boolean;
+}
+
+export interface TabAvailabilityInput {
+  archetype: TopicArchetype;
+  learnCount: number;
+  hasVisualize: boolean;
+  hasExperiment: boolean;
+  hasPraxisLive: boolean;
+  questionCount: number;
+  hasAssess: boolean;
+  reviseCount: number;
+}
+
+/**
+ * Resolve visible learning tabs tailored to the topic archetype without forcing every
+ * subject into the exact same rigid template.
+ *
+ * - PRAXIS LIVE appears as a clearly labelled planned slot ONLY on code/lab archetypes
+ *   until Phase 4A/4B execution workers land.
+ * - Visualize, Experiment, Assess, and Revise appear when content exists (always keeping
+ *   Learn visible).
+ */
+export function resolveWorkspaceTabs(
+  input: TabAvailabilityInput,
+): ResolvedWorkspaceTab[] {
+  const order =
+    ARCHETYPE_TAB_ORDER[input.archetype] ?? ARCHETYPE_TAB_ORDER.concept_theory;
+  const tabs: ResolvedWorkspaceTab[] = [];
+
+  for (const id of order) {
+    if (id === "learn") {
+      tabs.push({ id, label: TAB_LABELS[id], count: input.learnCount });
+    } else if (id === "visualize" && input.hasVisualize) {
+      tabs.push({ id, label: TAB_LABELS[id] });
+    } else if (id === "experiment" && input.hasExperiment) {
+      tabs.push({ id, label: TAB_LABELS[id] });
+    } else if (id === "praxis_live") {
+      if (input.hasPraxisLive) {
+        tabs.push({ id, label: TAB_LABELS[id] });
+      } else if (
+        input.archetype === "algorithm_code" ||
+        input.archetype === "lab_practical"
+      ) {
+        tabs.push({ id, label: TAB_LABELS[id], planned: true });
+      }
+    } else if (id === "practice" && input.questionCount > 0) {
+      tabs.push({ id, label: TAB_LABELS[id], count: input.questionCount });
+    } else if (id === "assess" && input.hasAssess) {
+      tabs.push({ id, label: TAB_LABELS[id] });
+    } else if (id === "revise" && input.reviseCount > 0) {
+      tabs.push({ id, label: TAB_LABELS[id], count: input.reviseCount });
+    }
+  }
+
+  return tabs;
+}
+
+export function chooseDefaultTab(
+  topicSlug: string,
+  tabs: readonly ResolvedWorkspaceTab[],
+): WorkspaceTabId {
+  // Keep Binary Search opening directly on its interactive visualizer centrepiece.
+  if (topicSlug === "binary-search" && tabs.some((t) => t.id === "visualize")) {
+    return "visualize";
+  }
+  return tabs[0]?.id ?? "learn";
+}

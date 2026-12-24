@@ -18,12 +18,16 @@ import {
   updateTopicProgress,
 } from "@/lib/api";
 import {
+  ARCHETYPE_LABELS,
+  chooseDefaultTab,
+  resolveWorkspaceTabs,
+  type WorkspaceTabId,
+} from "@/lib/curriculum-archetypes";
+import {
   generateBinarySearchTrace,
   worstCaseComparisons,
   type SearchAlgorithm,
 } from "@/lib/simulations/searching";
-
-type TabId = "learn" | "visualize" | "experiment" | "practice";
 
 const STORAGE_PREFIX = "praxis-demo-progress:";
 
@@ -88,6 +92,9 @@ export function TopicWorkspace({
       learn: [],
       visualize: [],
       experiment: [],
+      praxis_live: [],
+      assess: [],
+      revise: [],
     };
     for (const block of topic.content_blocks) {
       byPillar[block.pillar]?.push(block);
@@ -95,19 +102,24 @@ export function TopicWorkspace({
     return byPillar;
   }, [topic.content_blocks]);
 
-  const availableTabs: { id: TabId; label: string; count?: number }[] = [
-    { id: "learn", label: "Learn", count: grouped.learn?.length },
-    { id: "visualize", label: "Visualize" },
-    ...(grouped.experiment && grouped.experiment.length > 0
-      ? [{ id: "experiment" as const, label: "Experiment" }]
-      : []),
-    { id: "practice", label: "Practice", count: questions.length },
-  ];
+  const availableTabs = useMemo(
+    () =>
+      resolveWorkspaceTabs({
+        archetype: topic.topic_archetype,
+        learnCount: grouped.learn?.length ?? 0,
+        hasVisualize: (grouped.visualize?.length ?? 0) > 0,
+        hasExperiment: (grouped.experiment?.length ?? 0) > 0,
+        hasPraxisLive: (grouped.praxis_live?.length ?? 0) > 0,
+        questionCount: questions.length,
+        hasAssess: (grouped.assess?.length ?? 0) > 0,
+        reviseCount: grouped.revise?.length ?? 0,
+      }),
+    [topic.topic_archetype, grouped, questions.length],
+  );
 
-  // Open Binary Search directly on Visualize so the interactive explorer is front and centre.
-  const initialTab: TabId =
-    topic.slug === "binary-search" ? "visualize" : "learn";
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  // Binary Search still opens directly on its interactive visualizer centrepiece.
+  const initialTab = chooseDefaultTab(topic.slug, availableTabs);
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>(initialTab);
 
   // Separate states: local demo completion vs. server-persisted account progress.
   const [completedLocal, setCompletedLocal] = useState<boolean>(false);
@@ -124,7 +136,6 @@ export function TopicWorkspace({
   );
   const [practiceError, setPracticeError] = useState<string | null>(null);
 
-  // Experiment predict-next-step state
   const [prediction, setPrediction] = useState<
     "left" | "right" | "found" | null
   >(null);
@@ -232,6 +243,7 @@ export function TopicWorkspace({
   const simBlock = grouped.visualize?.[0];
   const simConfig = simBlock ? parseSimConfig(simBlock) : null;
   const expBlock = grouped.experiment?.[0];
+  const subtopics = topic.subtopics ?? [];
 
   const expData = useMemo(() => {
     if (!expBlock) return null;
@@ -263,6 +275,8 @@ export function TopicWorkspace({
   }, [expBlock]);
 
   const isCompleted = user ? serverCompleted : completedLocal;
+  const archetypeLabel =
+    ARCHETYPE_LABELS[topic.topic_archetype] ?? topic.topic_archetype;
 
   return (
     <div className="workspace-container">
@@ -274,6 +288,14 @@ export function TopicWorkspace({
         </Link>
         <span aria-hidden="true">/</span>
         <span>Unit {topic.unit_number}</span>
+        {topic.parent_topic_slug && (
+          <>
+            <span aria-hidden="true">/</span>
+            <Link href={`/learn/topics/${topic.parent_topic_slug}`}>
+              {topic.parent_topic_title ?? topic.parent_topic_slug}
+            </Link>
+          </>
+        )}
       </nav>
 
       <header className="topic-header">
@@ -281,10 +303,12 @@ export function TopicWorkspace({
           <p className="eyebrow">
             Semester {topic.semester_number} · Unit {topic.unit_number}:{" "}
             {topic.unit_title}
+            {topic.parent_topic_slug ? " · Subtopic" : ""}
           </p>
           <h1 className="topic-title">{topic.title}</h1>
           {topic.summary && <p className="topic-summary">{topic.summary}</p>}
           <div className="topic-meta-row">
+            <span className="meta-pill meta-pill-subtle">{archetypeLabel}</span>
             <span className="meta-pill">{topic.difficulty}</span>
             {topic.estimated_minutes !== null && (
               <span className="meta-pill mono">
@@ -310,6 +334,17 @@ export function TopicWorkspace({
                   <span className="muted-inline">({pre.relation_type})</span>
                 </span>
               ))}
+            </p>
+          )}
+          {topic.parent_topic_slug && (
+            <p className="prereq-line">
+              Part of:{" "}
+              <Link
+                href={`/learn/topics/${topic.parent_topic_slug}`}
+                className="inline-link"
+              >
+                ← {topic.parent_topic_title ?? topic.parent_topic_slug}
+              </Link>
             </p>
           )}
         </div>
@@ -356,6 +391,27 @@ export function TopicWorkspace({
         </div>
       </header>
 
+      {subtopics.length > 0 && (
+        <nav
+          className="subtopic-nav-panel"
+          aria-label="Subtopics in this topic"
+        >
+          <span className="viz-metric-label">Subtopics</span>
+          <ul className="prereq-chip-list">
+            {subtopics.map((sub) => (
+              <li key={sub.id}>
+                <Link
+                  href={`/learn/topics/${sub.slug}`}
+                  className="prereq-link-chip"
+                >
+                  {sub.title} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       <div
         className="tab-bar"
         role="tablist"
@@ -378,6 +434,7 @@ export function TopicWorkspace({
               {typeof tab.count === "number" && (
                 <span className="tab-count">{tab.count}</span>
               )}
+              {tab.planned && <span className="tab-planned">Soon</span>}
             </button>
           );
         })}
@@ -577,6 +634,40 @@ export function TopicWorkspace({
         </div>
       )}
 
+      {activeTab === "praxis_live" && (
+        <div
+          role="tabpanel"
+          id="panel-praxis_live"
+          aria-labelledby="tab-praxis_live"
+          className="lesson-panel"
+        >
+          <div className="planned-panel">
+            <p className="eyebrow">Planned · Phase 4A / 4B</p>
+            <h2 className="lesson-heading">
+              PRAXIS LIVE (Isolated Python Execution &amp; Trace-Replay)
+            </h2>
+            <p className="muted-note">
+              This topic uses the <strong>{archetypeLabel}</strong> archetype,
+              which reserves a dedicated coding &amp; step-by-step debugging
+              workspace. Arbitrary code execution is intentionally deferred to
+              the isolated worker phase (separate coordinator + container
+              sandbox, SSE streaming per ADR-0010, authenticated students only).
+            </p>
+            {simConfig && (
+              <div className="lesson-cta">
+                <button
+                  type="button"
+                  className="action-button action-primary"
+                  onClick={() => setActiveTab("visualize")}
+                >
+                  Explore interactive visualizer in the meantime →
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {activeTab === "practice" && (
         <div
           role="tabpanel"
@@ -668,6 +759,52 @@ export function TopicWorkspace({
                 </article>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "assess" && (
+        <div
+          role="tabpanel"
+          id="panel-assess"
+          aria-labelledby="tab-assess"
+          className="lesson-panel"
+        >
+          <div className="lesson-article">
+            {(grouped.assess ?? []).map((block) => (
+              <article key={block.id} className="lesson-block">
+                <p className="eyebrow">
+                  {block.content_kind.replace("_", " ")}
+                </p>
+                <h2 className="lesson-heading">{block.title}</h2>
+                {block.body_markdown && (
+                  <SimpleProse markdown={block.body_markdown} />
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "revise" && (
+        <div
+          role="tabpanel"
+          id="panel-revise"
+          aria-labelledby="tab-revise"
+          className="lesson-panel"
+        >
+          <div className="lesson-article">
+            {(grouped.revise ?? []).map((block) => (
+              <article key={block.id} className="lesson-block">
+                <p className="eyebrow">
+                  {block.content_kind.replace("_", " ")}
+                </p>
+                <h2 className="lesson-heading">{block.title}</h2>
+                {block.body_markdown && (
+                  <SimpleProse markdown={block.body_markdown} />
+                )}
+              </article>
+            ))}
           </div>
         </div>
       )}

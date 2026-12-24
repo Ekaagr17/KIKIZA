@@ -796,6 +796,37 @@ export interface components {
             /** Unit Count */
             unit_count: number;
         };
+        /** SubtopicSummary */
+        SubtopicSummary: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+            /** Estimated Minutes */
+            estimated_minutes?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Sequence Order */
+            sequence_order: number;
+            /** Slug */
+            slug: string;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic Archetype
+             * @default concept_theory
+             * @enum {string}
+             */
+            topic_archetype: "concept_theory" | "algorithm_code" | "math_derivation" | "systems_hardware" | "lab_practical" | "elective_survey";
+        };
         /** TopicDetailResponse */
         TopicDetailResponse: {
             /** Content Blocks */
@@ -818,6 +849,8 @@ export interface components {
             next_topic_slug?: string | null;
             /** Parent Topic Slug */
             parent_topic_slug?: string | null;
+            /** Parent Topic Title */
+            parent_topic_title?: string | null;
             /** Prerequisites */
             prerequisites: components["schemas"]["PrerequisiteRef"][];
             /** Prev Topic Slug */
@@ -919,6 +952,8 @@ export interface components {
              * @default 0
              */
             subtopic_count: number;
+            /** Subtopics */
+            subtopics?: components["schemas"]["SubtopicSummary"][];
             /** Summary */
             summary?: string | null;
             /** Title */
