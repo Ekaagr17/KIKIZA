@@ -18,6 +18,7 @@ from praxis_api.modules.revision.schemas import (
     CreateRevisionCardRequest,
     ReviewCardRequest,
     ReviewCardResponse,
+    ReviewHistoryResponse,
     RevisionCardListResponse,
     RevisionCardResponse,
     TutorQuestionRequest,
@@ -104,6 +105,20 @@ async def review_revision_card(
         )
     except service.RevisionNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get(
+    "/revision/reviews",
+    response_model=ReviewHistoryResponse,
+    responses={401: {"model": ErrorResponse, "description": "Authentication required"}},
+    summary="List immutable SM-2 review history for the signed-in student",
+)
+async def list_revision_reviews(
+    session: DbSession,
+    ctx: Annotated[AuthenticatedContext, Depends(require_current_user)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+) -> ReviewHistoryResponse:
+    return await service.list_review_history(session, user_id=ctx.user.id, limit=limit)
 
 
 @router.post(

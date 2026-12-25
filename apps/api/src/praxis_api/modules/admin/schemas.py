@@ -2,8 +2,11 @@
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+
+TopicReviewStatus = Literal["draft", "needs_review", "verified", "approved", "superseded"]
 
 
 class AdminOverviewResponse(BaseModel):
@@ -47,3 +50,47 @@ class AdminWorkerStatusResponse(BaseModel):
     workers: list[AdminWorkerStatusItem]
     queued_jobs: int
     running_jobs: int
+
+
+class AdminUserItem(BaseModel):
+    id: uuid.UUID
+    email: str
+    display_name: str
+    role: str
+    is_active: bool
+    created_at: datetime
+
+
+class AdminUserListResponse(BaseModel):
+    items: list[AdminUserItem]
+    total: int
+
+
+class AdminUpdateUserStatusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    is_active: bool
+
+
+class AdminCurriculumTopicItem(BaseModel):
+    id: uuid.UUID
+    slug: str
+    title: str
+    subject_slug: str
+    subject_title: str
+    semester_number: int
+    status: str
+    is_demo: bool
+    updated_at: datetime
+
+
+class AdminCurriculumTopicListResponse(BaseModel):
+    items: list[AdminCurriculumTopicItem]
+    total: int
+
+
+class AdminUpdateTopicStatusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    to_status: TopicReviewStatus
+    note: str | None = Field(default=None, max_length=500)

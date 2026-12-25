@@ -103,3 +103,105 @@ async def list_user_attempts(
     )
     rows = (await session.execute(stmt)).all()
     return [(row[0], row[1], row[2]) for row in rows], total
+
+
+async def list_practice_catalog(
+    session: AsyncSession,
+    *,
+    curriculum_version_id: uuid.UUID,
+    difficulty: str | None = None,
+    topic_slug: str | None = None,
+    subject_slug: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[list[tuple[PracticeQuestion, Topic, Subject, Semester]], int]:
+    """Return published non-AI-draft MCQ catalog filtered by difficulty/topic/subject."""
+    from praxis_api.modules.curriculum.models import Unit
+
+    filters = [
+        PracticeQuestion.status == "published",
+        PracticeQuestion.origin_kind != "ai_draft",
+        Semester.curriculum_version_id == curriculum_version_id,
+        Topic.status == "approved",
+        Unit.status == "approved",
+        Subject.status == "approved",
+    ]
+    if difficulty is not None:
+        filters.append(PracticeQuestion.difficulty == difficulty)
+    if topic_slug is not None:
+        filters.append(Topic.slug == topic_slug)
+    if subject_slug is not None:
+        filters.append(Subject.slug == subject_slug)
+
+    count_stmt = (
+        select(func.count(PracticeQuestion.id))
+        .join(Topic, Topic.id == PracticeQuestion.topic_id)
+        .join(Unit, Unit.id == Topic.unit_id)
+        .join(Subject, Subject.id == Unit.subject_id)
+        .join(Semester, Semester.id == Subject.semester_id)
+        .where(*filters)
+    )
+    total = int((await session.execute(count_stmt)).scalar_one())
+
+    stmt = (
+        select(PracticeQuestion, Topic, Subject, Semester)
+        .join(Topic, Topic.id == PracticeQuestion.topic_id)
+        .join(Unit, Unit.id == Topic.unit_id)
+        .join(Subject, Subject.id == Unit.subject_id)
+        .join(Semester, Semester.id == Subject.semester_id)
+        .where(*filters)
+        .order_by(
+            Semester.semester_number.asc(),
+            Subject.sequence_order.asc(),
+            Topic.sequence_order.asc(),
+            PracticeQuestion.sequence_order.asc(),
+        )
+        .limit(limit)
+        .offset(offset)
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(r[0], r[1], r[2], r[3]) for r in rows], total
+
+
+async def list_user_mistakes(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+) -> list[tuple[PracticeQuestion, Topic, Subject, int, object]]:
+    """Return questions where the signed-in student's latest attempt was incorrect."""
+    from praxis_api.modules.curriculum.models import Unit
+
+    stmt = (
+        select(QuestionAttempt, PracticeQuestion, Topic, Subject)
+        .join(PracticeQuestion, PracticeQuestion.id == QuestionAttempt.question_id)
+        .join(Topic, Topic.id == PracticeQuestion.topic_id)
+        .join(Unit, Unit.id == Topic.unit_id)
+        .join(Subject, Subject.id == Unit.subject_id)
+        .where(
+            QuestionAttempt.user_id == user_id,
+            PracticeQuestion.status == "published",
+            PracticeQuestion.origin_kind != "ai_draft",
+        )
+        .order_by(QuestionAttempt.submitted_at.desc(), QuestionAttempt.id.desc())
+    )
+    rows = (await session.execute(stmt)).all()
+
+    latest_by_question: dict[uuid.UUID, tuple[PracticeQuestion, Topic, Subject, bool, object]] = {}
+    wrong_counts: dict[uuid.UUID, int] = {}
+    for attempt, question, topic, subject in rows:
+        if not attempt.is_correct:
+            wrong_counts[question.id] = wrong_counts.get(question.id, 0) + 1
+        if question.id not in latest_by_question:
+            latest_by_question[question.id] = (
+                question,
+                topic,
+                subject,
+                attempt.is_correct,
+                attempt.submitted_at,
+            )
+
+    mistakes: list[tuple[PracticeQuestion, Topic, Subject, int, object]] = []
+    for q_id, (question, topic, subject, latest_correct, latest_at) in latest_by_question.items():
+        if not latest_correct:
+            mistakes.append((question, topic, subject, wrong_counts.get(q_id, 1), latest_at))
+    return mistakes

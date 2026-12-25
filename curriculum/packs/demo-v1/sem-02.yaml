@@ -1,12 +1,12 @@
 semester_number: 2
 title: Semester 2
-summary: Synthetic structural slot — awaiting authorized Semester 2 syllabus.
+summary: Synthetic demonstration content covering Recursion & Call Stack and Stacks & Queues (not official syllabus material).
 sequence_order: 1
 subjects:
   - code: DEMO-201
     slug: demo-slot-sem-2-core
-    title: Synthetic Structural Slot — Semester 2 (Demo)
-    summary: Placeholder core subject demonstrating math_derivation archetype and cross-semester prerequisite.
+    title: Data Structures & Recursion Foundations (Demo)
+    summary: Synthetic demonstration core subject covering recursive call stacks, linear ADTs, and cross-semester prerequisites.
     credits: null
     category: demonstration
     subject_kind: core
@@ -17,15 +17,16 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites:
       - code: DEMO-101
         relation_type: required
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 2)
-        summary: Empty structural unit ready to be replaced by authorized content.
+        title: Recursion & Linear Structures (Demo)
+        summary: Connect call-stack mechanics to explicit stack and queue data structures.
         sequence_order: 0
-        estimated_hours: 1.0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem2-1
@@ -34,25 +35,156 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem2-math-derivation-slot
-            title: Synthetic Math Derivation Slot
-            summary: Placeholder verifying math_derivation archetype.
+            title: Recursion & Call Stack (Demo)
+            summary: Trace base cases, stack frames, and simple recurrences to analyze recursive runtime and memory.
             sequence_order: 0
-            estimated_minutes: 5
+            estimated_minutes: 18
             difficulty: foundational
             topic_archetype: math_derivation
+            canonical_key: algo.recursion.call_stack
             status: approved
             provenance:
               section_ref: topic-sem2-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
-                content_kind: worked_derivation
-                title: Placeholder derivation block
+                content_kind: explanation
+                title: How the call stack executes recursion
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder demonstrating `math_derivation` archetype. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  Every recursive function call pushes a new **stack frame** onto the runtime call stack holding its parameters, local variables, and return address.
+
+                  A sound recursive definition always needs two parts: a **base case** that returns directly without recursing, and a **recursive step** that moves strictly closer to the base case. Without a reachable base case, frames accumulate until the program hits a stack overflow.
+              - pillar: learn
+                content_kind: worked_derivation
+                title: Recurrence relations for factorial and naive Fibonacci
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Factorial `fact(n)`:** Performs one recursive call of size `n - 1` and `O(1)` work per call, so `T(n) = T(n - 1) + O(1) = O(n)` time and `O(n)` call-stack space.
+                  - **Naive Fibonacci `fib(n)`:** Spawns two subcalls (`n - 1` and `n - 2`), recomputing the same subproblems repeatedly. Its call tree grows exponentially (`O(2^n)` time), while the maximum stack depth stays `O(n)`.
+
+                  A worked trace of `fact(3)` pushes `fact(3) -> fact(2) -> fact(1) -> fact(0)`, then unwinds returning `1 -> 1 -> 2 -> 6`.
+              - pillar: revise
+                content_kind: summary
+                title: Recursion key takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Always verify the base case stops recursion, measure **time** by total nodes in the recursion tree, and measure **auxiliary stack space** by the tree's maximum depth.
+            questions:
+              - code: rec-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: What is the auxiliary call-stack space complexity of computing fact(n) recursively for n >= 1?
+                options:
+                  - O(1) because only a single integer is returned
+                  - O(n) because n frames remain active before the base case unwinds
+                  - O(n^2) because each frame copies all previous frames
+                  - O(log n) because n shrinks by one each step
+                correct_option_index: 1
+                explanation: Each call waits on fact(n - 1) before returning, so the call stack holds a linear chain of O(n) active frames at peak depth.
+              - code: rec-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why is naive recursive Fibonacci fib(n) = fib(n-1) + fib(n-2) slow while using only O(n) stack space?
+                options:
+                  - Each call sorts the call stack before returning
+                  - It creates exponentially many overlapping calls, yet only one root-to-leaf path is active on the stack at a time
+                  - Python stores all previous return values permanently on the heap
+                  - Its recurrence relation is T(n) = T(n/2) + O(n)
+                correct_option_index: 1
+                explanation: Stack frames are freed as soon as a branch returns, keeping peak depth O(n). The O(2^n) runtime comes from visiting the same subproblems over and over across branches.
+            subtopics: []
+
+          - slug: stacks-and-queues
+            title: Stacks & Queues (Demo)
+            summary: Compare LIFO stacks and FIFO queues, array versus linked implementations, and balanced parentheses checking.
+            sequence_order: 1
+            estimated_minutes: 20
+            difficulty: foundational
+            topic_archetype: algorithm_code
+            canonical_key: ds.linear.stacks_queues
+            status: approved
+            provenance:
+              section_ref: topic-sem2-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites:
+              - slug: linear-search
+                relation_type: recommended
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: LIFO vs FIFO ordering discipline
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  A **stack** enforces Last-In, First-Out (**LIFO**): `push` and `pop` happen at the same end (`top`). Think of browser back history or matching nested brackets.
+
+                  A **queue** enforces First-In, First-Out (**FIFO**): `enqueue` adds at the `rear` while `dequeue` removes from the `front`. Queues power task schedulers and breadth-first traversal.
+              - pillar: learn
+                content_kind: example
+                title: Array vs linked implementations and balanced parentheses
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Dynamic array stack:** `push` and `pop` at the end take `O(1)` amortized time with strong cache locality.
+                  - **Circular buffer queue:** Tracks `head` and `tail` modulo capacity so `enqueue` and `dequeue` avoid `O(n)` element shifting.
+                  - **Linked-list stack/queue:** Strict worst-case `O(1)` per operation (with `head` and `tail` pointers for queues), at the cost of extra pointer memory per node.
+
+                  To check **balanced parentheses** like `([{}])`, push every opening bracket onto a stack. On each closing bracket, pop and verify it matches the most recent opener. The expression is balanced if no mismatch occurs and the stack is empty at the end.
+              - pillar: revise
+                content_kind: summary
+                title: Stacks & Queues quick check
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Use a **stack** when the most recent item must be handled first (LIFO); use a **queue** (circular buffer or linked list) for fair arrival order (FIFO) in `O(1)` per operation.
+            questions:
+              - code: sq-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: introductory
+                origin_kind: demo
+                status: published
+                prompt: Which data structure naturally verifies whether nested brackets like "{[()]}" are balanced?
+                options:
+                  - Queue (FIFO) because the first opener closes first
+                  - Stack (LIFO) because the most recently opened bracket must close first
+                  - Unsorted array scanned randomly
+                  - Binary heap keyed by bracket ASCII code
+                correct_option_index: 1
+                explanation: Nested delimiters close in exact reverse order of opening, which matches a stack's Last-In, First-Out discipline in O(n) time.
+              - code: sq-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: Why does a naive array-backed queue degrade dequeue to O(n), and how does a circular buffer fix it?
+                options:
+                  - It shifts all remaining elements left on dequeue; a circular buffer advances a head index modulo capacity in O(1)
+                  - It re-sorts the array after every insertion; a circular buffer uses hashing
+                  - It allocates a new array on every pop; a circular buffer forbids popping
+                  - It stores elements backwards; a circular buffer switches the queue into a stack
+                correct_option_index: 0
+                explanation: Removing index 0 from a plain array forces n - 1 elements to shift left. Wrapping head and tail pointers modulo array capacity keeps both enqueue and dequeue O(1).
             subtopics: []

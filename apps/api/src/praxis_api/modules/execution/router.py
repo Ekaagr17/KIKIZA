@@ -20,10 +20,17 @@ from praxis_api.modules.auth.dependencies import (
     require_csrf_user,
     require_current_user,
 )
-from praxis_api.modules.execution import repository, service
+from praxis_api.modules.execution import exercises, repository, service
 from praxis_api.modules.execution.events import ExecutionEventBroker
 from praxis_api.modules.execution.models import TERMINAL_JOB_STATUSES
 from praxis_api.modules.execution.schemas import (
+    CodingExerciseDetail,
+    CodingExerciseGradeRequest,
+    CodingExerciseListResponse,
+    CodingExerciseSubmitAccepted,
+    CodingExerciseSubmitRequest,
+    CodingSubmissionListResponse,
+    CodingSubmissionResponse,
     CreateExecutionJobRequest,
     ExecutionJobAccepted,
     ExecutionJobDetail,
@@ -240,4 +247,150 @@ async def stream_execution_job_events(
             "Connection": "keep-alive",
             "X-Accel-Buffering": "no",
         },
+    )
+
+
+@router.get(
+    "/exercises",
+    response_model=CodingExerciseListResponse,
+    summary="List published coding exercises (hidden test cases never exposed)",
+)
+async def list_coding_exercises(
+    request: Request,
+    session: DbSession,
+    topic_slug: str | None = None,
+) -> CodingExerciseListResponse:
+    return await exercises.list_published_exercises(
+        session, settings=get_app_settings(request), topic_slug=topic_slug
+    )
+
+
+@router.get(
+    "/exercises/{exercise_id}",
+    response_model=CodingExerciseDetail,
+    responses={404: {"model": ErrorResponse, "description": "Exercise not found"}},
+    summary="Get coding exercise instructions, starter code, and visible sample tests",
+)
+async def get_coding_exercise(
+    exercise_id: uuid.UUID,
+    request: Request,
+    session: DbSession,
+) -> CodingExerciseDetail:
+    try:
+        return await exercises.get_published_exercise_detail(
+            session, exercise_id=exercise_id, settings=get_app_settings(request)
+        )
+    except service.ExecutionNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post(
+    "/exercises/{exercise_id}/submit",
+    response_model=CodingExerciseSubmitAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "Exercise not found"},
+        429: {"model": ErrorResponse, "description": "Concurrency/rate limit exceeded"},
+        503: {"model": ErrorResponse, "description": "Execution disabled"},
+    },
+    summary="Submit student code against visible and hidden test cases (fail-closed)",
+)
+async def submit_coding_exercise(
+    exercise_id: uuid.UUID,
+    payload: CodingExerciseSubmitRequest,
+    request: Request,
+    session: DbSession,
+    ctx: Annotated[AuthenticatedContext, Depends(require_csrf_user)],
+) -> CodingExerciseSubmitAccepted:
+    settings = get_app_settings(request)
+    try:
+        await auth_service.enforce_rate_limit(
+            session,
+            scope="exec_user",
+            identifier=str(ctx.user.id),
+            max_attempts=settings.praxis_exec_rate_limit_per_min,
+            window_seconds=60,
+        )
+        accepted = await exercises.submit_exercise_tests(
+            session,
+            user_id=ctx.user.id,
+            exercise_id=exercise_id,
+            source_code=payload.source_code,
+            settings=settings,
+        )
+    except auth_service.RateLimitExceededError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(exc),
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
+    except service.ExecutionDisabledError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+    except service.ExecutionNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except service.ExecutionConcurrencyLimitError as exc:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
+    except exercises.CodingGradingValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+    broker = _get_broker(request)
+    for jid in accepted.job_ids:
+        broker.notify_local(jid)
+    return accepted
+
+
+@router.post(
+    "/exercises/{exercise_id}/grade",
+    response_model=CodingSubmissionResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "Exercise or job not found"},
+        409: {"model": ErrorResponse, "description": "Jobs still running"},
+        422: {"model": ErrorResponse, "description": "Job list mismatch"},
+    },
+    summary="Grade completed submit_tests jobs strictly on raw stdout (F-06)",
+)
+async def grade_coding_exercise(
+    exercise_id: uuid.UUID,
+    payload: CodingExerciseGradeRequest,
+    session: DbSession,
+    ctx: Annotated[AuthenticatedContext, Depends(require_csrf_user)],
+) -> CodingSubmissionResponse:
+    try:
+        return await exercises.grade_exercise_submission(
+            session,
+            user_id=ctx.user.id,
+            exercise_id=exercise_id,
+            job_ids=payload.job_ids,
+        )
+    except service.ExecutionNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except exercises.CodingGradingPendingError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except exercises.CodingGradingValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+
+@router.get(
+    "/exercises/{exercise_id}/submissions",
+    response_model=CodingSubmissionListResponse,
+    responses={401: {"model": ErrorResponse, "description": "Authentication required"}},
+    summary="List signed-in student's redacted coding submission history",
+)
+async def list_coding_submissions(
+    exercise_id: uuid.UUID,
+    session: DbSession,
+    ctx: Annotated[AuthenticatedContext, Depends(require_current_user)],
+) -> CodingSubmissionListResponse:
+    return await exercises.list_my_exercise_submissions(
+        session, user_id=ctx.user.id, exercise_id=exercise_id
     )

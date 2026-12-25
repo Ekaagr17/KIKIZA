@@ -216,3 +216,25 @@ async def upsert_card_state_and_log_review(
     session.add(review)
     await session.flush()
     return state, review
+
+
+async def list_user_review_history(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    limit: int = 30,
+) -> list[tuple[RevisionReview, RevisionCard, Topic]]:
+    """Return immutable SM-2 review history strictly scoped to ``user_id``."""
+    stmt = (
+        select(RevisionReview, RevisionCard, Topic)
+        .join(RevisionCard, RevisionCard.id == RevisionReview.card_id)
+        .join(Topic, Topic.id == RevisionCard.topic_id)
+        .where(
+            RevisionReview.user_id == user_id,
+            _visibility_predicate(user_id),
+        )
+        .order_by(RevisionReview.reviewed_at.desc(), RevisionReview.id.desc())
+        .limit(limit)
+    )
+    rows = (await session.execute(stmt)).all()
+    return [(row[0], row[1], row[2]) for row in rows]

@@ -77,6 +77,23 @@ class ReviewCardResponse(BaseModel):
     state: RevisionCardStateResponse
 
 
+class ReviewHistoryItem(BaseModel):
+    review_id: uuid.UUID
+    card_id: uuid.UUID
+    topic_slug: str
+    topic_title: str
+    front_text: str
+    quality: int = Field(ge=0, le=5)
+    previous_interval_days: int = Field(ge=0)
+    new_interval_days: int = Field(ge=1)
+    reviewed_at: datetime
+
+
+class ReviewHistoryResponse(BaseModel):
+    items: list[ReviewHistoryItem]
+    total: int = Field(ge=0)
+
+
 class TutorQuestionRequest(BaseModel):
     """Grounded Socratic tutor question scoped to a single approved topic."""
 

@@ -1,12 +1,12 @@
 semester_number: 6
 title: Semester 6
-summary: Synthetic structural slot — awaiting authorized Semester 6 syllabus.
+summary: Synthetic demonstration content covering Dynamic Programming (Memoization vs Tabulation) and Indexing & B-Trees (not official syllabus material).
 sequence_order: 5
 subjects:
   - code: DEMO-601
     slug: demo-slot-sem-6-mnc
-    title: Synthetic Structural Slot — Semester 6 Non-Credit (Demo)
-    summary: Placeholder verifying subject_kind='mandatory_non_credit'.
+    title: Algorithmic Efficiency & Database Indexing (Demo)
+    summary: Synthetic demonstration non-credit slot covering dynamic programming patterns and B-tree storage indexes.
     credits: 0
     category: demonstration
     subject_kind: mandatory_non_credit
@@ -17,11 +17,14 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites: []
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 6)
+        title: Optimization & Storage Indexes (Demo)
+        summary: Trade memory for time with DP tables and understand why databases favor B+ trees over binary trees on disk.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem6-1
@@ -30,24 +33,152 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem6-mnc-slot
-            title: Synthetic Non-Credit Orientation Slot
-            summary: Placeholder verifying mandatory_non_credit subject kind.
+            title: "Dynamic Programming: Memoization vs Tabulation (Demo)"
+            summary: Recognize optimal substructure and overlapping subproblems, then choose between top-down memoization and bottom-up tabulation.
             sequence_order: 0
-            difficulty: foundational
+            estimated_minutes: 20
+            difficulty: intermediate
             topic_archetype: concept_theory
+            canonical_key: algo.dp.memo_vs_tab
             status: approved
             provenance:
               section_ref: topic-sem6-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
-                content_kind: checklist
-                title: Placeholder non-credit checklist
+                content_kind: explanation
+                title: When Dynamic Programming applies
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder verifying `mandatory_non_credit` subject kind. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  Dynamic Programming (DP) solves problems exhibiting two properties:
+                  - **Optimal substructure:** An optimal solution to a problem can be built from optimal solutions to its subproblems.
+                  - **Overlapping subproblems:** A naive recursion computes the exact same subproblem state many times.
+
+                  By caching each state's result once, exponential recursion collapses to polynomial time proportional to `(number of states) x (transition work)`.
+              - pillar: learn
+                content_kind: example
+                title: Top-down memoization vs bottom-up tabulation
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Computing `fib(n)`:
+                  - **Top-down memoization:** Write the natural recursive formula and store computed values in a dict/array. Computes **only reachable states**, but incurs function-call overhead and `O(n)` recursion-stack depth.
+                  - **Bottom-up tabulation:** Iterate from base cases (`dp[0] = 0, dp[1] = 1`) upward in topological dependency order. Avoids recursion-stack overflow and often lets you **compress space** (e.g., keeping only the last two variables reduces Fibonacci space to `O(1)`).
+              - pillar: revise
+                content_kind: summary
+                title: DP selection checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Use **memoization** when transition order is sparse or tricky to iterate; use **tabulation** when all states are needed, stack depth is risky, or rolling-array space optimization matters.
+            questions:
+              - code: dp-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Which two structural properties make a problem a strong candidate for Dynamic Programming?
+                options:
+                  - Unsorted input and constant auxiliary memory
+                  - Optimal substructure and overlapping subproblems
+                  - Negative edge weights and cyclic dependencies
+                  - Uniform hashing and FIFO ordering
+                correct_option_index: 1
+                explanation: Optimal substructure lets you combine subproblem answers cleanly, and overlapping subproblems ensure caching actually eliminates redundant recomputation.
+              - code: dp-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: advanced
+                origin_kind: demo
+                status: published
+                prompt: What is a practical advantage of bottom-up tabulation over top-down memoization for Fibonacci or 1D DP?
+                options:
+                  - It solves problems without overlapping subproblems in O(1)
+                  - It eliminates recursion-stack overhead and often enables rolling-variable space reduction
+                  - It never requires defining base cases
+                  - It guarantees only reachable states are visited even in sparse DAGs
+                correct_option_index: 1
+                explanation: Iterative tabulation avoids deep call stacks that can trigger stack overflow and makes it straightforward to discard older DP rows or values to shrink memory.
+            subtopics: []
+
+          - slug: indexing-and-btrees
+            title: Indexing & B-Trees Overview (Demo)
+            summary: Learn why databases use high-fan-out B+ trees to minimize disk page reads and speed up range queries.
+            sequence_order: 1
+            estimated_minutes: 18
+            difficulty: intermediate
+            topic_archetype: systems_hardware
+            canonical_key: db.storage.btrees
+            status: approved
+            provenance:
+              section_ref: topic-sem6-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Why B+ trees beat binary trees for storage
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Memory reads take nanoseconds, while disk/SSD page reads are orders of magnitude slower and fetch fixed-size pages (often `4 KB` to `16 KB`). A binary tree has only 2 children per node, creating tall trees with many random page reads.
+
+                  A **B+ tree** packs hundreds of sorted keys and child pointers into each page-sized node (**high fan-out** `B`). Millions of rows fit in just 3–4 levels, keeping point lookups to a handful of page reads (`O(log_B n)`).
+              - pillar: learn
+                content_kind: example
+                title: Range scans and write amplification
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Range queries (`BETWEEN 100 AND 500`):** In a B+ tree, all data pointers live in **leaf pages** linked sequentially. Once you descend to `100`, scanning forward to `500` walks adjacent leaves without re-traversing internal nodes.
+                  - **Index trade-off:** Every extra index speeds up matching reads (`SELECT`) but slows down writes (`INSERT`, `UPDATE`, `DELETE`) because each affected index tree must be updated and occasionally split or rebalanced.
+              - pillar: revise
+                content_kind: summary
+                title: Indexing key takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: High fan-out keeps B+ tree height tiny (`O(log_B n)`). Linked leaf nodes accelerate range scans, while excessive indexes add write and storage overhead.
+            questions:
+              - code: btree-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why do relational databases prefer B+ trees over standard binary search trees for disk-backed indexes?
+                options:
+                  - B+ trees allow unsorted keys inside internal nodes
+                  - High fan-out packs many keys per disk page, shrinking tree height and page I/O
+                  - B+ trees never require updating on INSERT
+                  - Binary search trees cannot store integer primary keys
+                correct_option_index: 1
+                explanation: High branching factor aligned with disk page size keeps height logarithmic in a large base B, drastically reducing the number of expensive page reads per lookup.
+              - code: btree-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: What is the primary trade-off of adding five secondary indexes to a write-heavy table?
+                options:
+                  - Queries become impossible without disabling foreign keys
+                  - Every insert, update, or delete must maintain additional index structures, raising write cost and disk usage
+                  - Primary key uniqueness is lost
+                  - Range scans switch to hash collisions
+                correct_option_index: 1
+                explanation: Indexes accelerate targeted reads at the cost of extra storage and write amplification because modifications must keep all relevant index trees consistent.
             subtopics: []

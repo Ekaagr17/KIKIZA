@@ -58,3 +58,94 @@ export type ExecutionJobDetail = components["schemas"]["ExecutionJobDetail"];
 export type ExecutionLanguage = ExecutionJobDetail["language"];
 export type ExecutionMode = ExecutionJobDetail["mode"];
 export type ExecutionStatus = ExecutionJobDetail["status"];
+
+export type GamificationProfileResponse =
+  components["schemas"]["GamificationProfileResponse"];
+export type GamificationPreferencesRequest =
+  components["schemas"]["GamificationPreferencesRequest"];
+export type AchievementItem = components["schemas"]["AchievementItem"];
+export type AchievementsListResponse =
+  components["schemas"]["AchievementsListResponse"];
+export type ChallengeItem = components["schemas"]["ChallengeItem"];
+export type ChallengesListResponse =
+  components["schemas"]["ChallengesListResponse"];
+export type LeaderboardEntry = components["schemas"]["LeaderboardEntry"];
+export type LeaderboardResponse = components["schemas"]["LeaderboardResponse"];
+
+export type AssessmentSummary = components["schemas"]["AssessmentSummary"];
+export type AssessmentListResponse =
+  components["schemas"]["AssessmentListResponse"];
+export type AssessmentQuestionPublic =
+  components["schemas"]["AssessmentQuestionPublic"];
+export type AssessmentDetailResponse =
+  components["schemas"]["AssessmentDetailResponse"];
+export type AssessmentSessionStartResponse =
+  components["schemas"]["AssessmentSessionStartResponse"];
+export type AssessmentSessionSummary =
+  components["schemas"]["AssessmentSessionSummary"];
+export type AssessmentSessionListResponse =
+  components["schemas"]["AssessmentSessionListResponse"];
+export type AssessmentQuestionResult =
+  components["schemas"]["AssessmentQuestionResult"];
+export type AssessmentSessionDetailResponse =
+  components["schemas"]["AssessmentSessionDetailResponse"];
+export type AssessmentAnswerSubmission =
+  components["schemas"]["AssessmentAnswerSubmission"];
+export type AssessmentSubmitResponse =
+  components["schemas"]["AssessmentSubmitResponse"];
+
+export type RevisionCardStateResponse =
+  components["schemas"]["RevisionCardStateResponse"];
+export type RevisionCardResponse =
+  components["schemas"]["RevisionCardResponse"];
+export type RevisionCardListResponse =
+  components["schemas"]["RevisionCardListResponse"];
+export type ReviewCardResponse = components["schemas"]["ReviewCardResponse"];
+export type ReviewHistoryItem = components["schemas"]["ReviewHistoryItem"];
+export type ReviewHistoryResponse =
+  components["schemas"]["ReviewHistoryResponse"];
+export type TutorCitationResponse =
+  components["schemas"]["TutorCitationResponse"];
+export type TutorQuestionResponse =
+  components["schemas"]["TutorQuestionResponse"];
+
+export type AdminOverviewResponse =
+  components["schemas"]["AdminOverviewResponse"];
+export type AdminCurriculumReviewItem =
+  components["schemas"]["AdminCurriculumReviewItem"];
+export type AdminCurriculumReviewListResponse =
+  components["schemas"]["AdminCurriculumReviewListResponse"];
+export type AdminWorkerStatusItem =
+  components["schemas"]["AdminWorkerStatusItem"];
+export type AdminWorkerStatusResponse =
+  components["schemas"]["AdminWorkerStatusResponse"];
+export type AdminUserItem = components["schemas"]["AdminUserItem"];
+export type AdminUserListResponse =
+  components["schemas"]["AdminUserListResponse"];
+export type AdminCurriculumTopicItem =
+  components["schemas"]["AdminCurriculumTopicItem"];
+export type AdminCurriculumTopicListResponse =
+  components["schemas"]["AdminCurriculumTopicListResponse"];
+
+export type PracticeCatalogItem = components["schemas"]["PracticeCatalogItem"];
+export type PracticeCatalogResponse =
+  components["schemas"]["PracticeCatalogResponse"];
+export type MistakeItem = components["schemas"]["MistakeItem"];
+export type MistakeBankResponse = components["schemas"]["MistakeBankResponse"];
+
+export type CodingSampleTestPublic =
+  components["schemas"]["CodingSampleTestPublic"];
+export type CodingExerciseSummary =
+  components["schemas"]["CodingExerciseSummary"];
+export type CodingExerciseListResponse =
+  components["schemas"]["CodingExerciseListResponse"];
+export type CodingExerciseDetail =
+  components["schemas"]["CodingExerciseDetail"];
+export type CodingExerciseSubmitAccepted =
+  components["schemas"]["CodingExerciseSubmitAccepted"];
+export type CodingTestResultPublic =
+  components["schemas"]["CodingTestResultPublic"];
+export type CodingSubmissionResponse =
+  components["schemas"]["CodingSubmissionResponse"];
+export type CodingSubmissionListResponse =
+  components["schemas"]["CodingSubmissionListResponse"];

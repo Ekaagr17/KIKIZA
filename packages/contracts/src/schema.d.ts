@@ -18,6 +18,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/curriculum/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List curriculum topics for content governance (admin only) */
+        get: operations["admin_list_curriculum_topics_api_v1_admin_curriculum_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/topics/{topic_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Transition topic review status with append-only audit log (admin + CSRF only) */
+        patch: operations["admin_update_topic_status_api_v1_admin_curriculum_topics__topic_id__status_patch"];
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -33,6 +67,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List registered accounts for admin user management (admin only) */
+        get: operations["admin_list_users_api_v1_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Activate or deactivate a user account (admin + CSRF only) */
+        patch: operations["admin_update_user_status_api_v1_admin_users__user_id__status_patch"];
         trace?: never;
     };
     "/api/v1/admin/workers": {
@@ -274,6 +342,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/execution/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published coding exercises (hidden test cases never exposed) */
+        get: operations["list_coding_exercises_api_v1_execution_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/execution/exercises/{exercise_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get coding exercise instructions, starter code, and visible sample tests */
+        get: operations["get_coding_exercise_api_v1_execution_exercises__exercise_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/execution/exercises/{exercise_id}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grade completed submit_tests jobs strictly on raw stdout (F-06) */
+        post: operations["grade_coding_exercise_api_v1_execution_exercises__exercise_id__grade_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/execution/exercises/{exercise_id}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List signed-in student's redacted coding submission history */
+        get: operations["list_coding_submissions_api_v1_execution_exercises__exercise_id__submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/execution/exercises/{exercise_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit student code against visible and hidden test cases (fail-closed) */
+        post: operations["submit_coding_exercise_api_v1_execution_exercises__exercise_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/execution/jobs": {
         parameters: {
             query?: never;
@@ -484,6 +637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/mistakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List questions whose latest attempt by the signed-in student was incorrect */
+        get: operations["list_my_mistakes_api_v1_me_mistakes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/progress": {
         parameters: {
             query?: never;
@@ -530,6 +700,23 @@ export interface paths {
         put?: never;
         /** Statelessly check an answer for unauthenticated local demo mode */
         post: operations["check_demo_practice_answer_api_v1_practice_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filterable published practice question bank (answers omitted) */
+        get: operations["list_practice_catalog_api_v1_practice_questions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -597,6 +784,23 @@ export interface paths {
         };
         /** List revision flashcards currently due for review (including unreviewed cards) */
         get: operations["list_due_revision_cards_api_v1_revision_due_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable SM-2 review history for the signed-in student */
+        get: operations["list_revision_reviews_api_v1_revision_reviews_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -794,6 +998,40 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** AdminCurriculumTopicItem */
+        AdminCurriculumTopicItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Semester Number */
+            semester_number: number;
+            /** Slug */
+            slug: string;
+            /** Status */
+            status: string;
+            /** Subject Slug */
+            subject_slug: string;
+            /** Subject Title */
+            subject_title: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AdminCurriculumTopicListResponse */
+        AdminCurriculumTopicListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminCurriculumTopicItem"][];
+            /** Total */
+            total: number;
+        };
         /** AdminOverviewResponse */
         AdminOverviewResponse: {
             /** Active Users */
@@ -814,6 +1052,49 @@ export interface components {
             total_topics: number;
             /** Total Users */
             total_users: number;
+        };
+        /** AdminUpdateTopicStatusRequest */
+        AdminUpdateTopicStatusRequest: {
+            /** Note */
+            note?: string | null;
+            /**
+             * To Status
+             * @enum {string}
+             */
+            to_status: "draft" | "needs_review" | "verified" | "approved" | "superseded";
+        };
+        /** AdminUpdateUserStatusRequest */
+        AdminUpdateUserStatusRequest: {
+            /** Is Active */
+            is_active: boolean;
+        };
+        /** AdminUserItem */
+        AdminUserItem: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Role */
+            role: string;
+        };
+        /** AdminUserListResponse */
+        AdminUserListResponse: {
+            /** Items */
+            items: components["schemas"]["AdminUserItem"][];
+            /** Total */
+            total: number;
         };
         /** AdminWorkerStatusItem */
         AdminWorkerStatusItem: {
@@ -1308,6 +1589,194 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** CodingExerciseDetail */
+        CodingExerciseDetail: {
+            /**
+             * Comparison Mode
+             * @enum {string}
+             */
+            comparison_mode: "exact" | "trimmed_lines";
+            /** Execution Enabled */
+            execution_enabled: boolean;
+            /** Hidden Test Count */
+            hidden_test_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Language
+             * @constant
+             */
+            language: "python";
+            /** Memory Limit Mib */
+            memory_limit_mib: number;
+            /** Prompt */
+            prompt: string;
+            /** Sample Tests */
+            sample_tests: components["schemas"]["CodingSampleTestPublic"][];
+            /** Starter Code */
+            starter_code: string;
+            /** Time Limit Ms */
+            time_limit_ms: number;
+            /** Title */
+            title: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Slug */
+            topic_slug: string;
+            /** Topic Title */
+            topic_title: string;
+            /** Trace Step Limit */
+            trace_step_limit: number;
+        };
+        /** CodingExerciseGradeRequest */
+        CodingExerciseGradeRequest: {
+            /** Job Ids */
+            job_ids: string[];
+        };
+        /** CodingExerciseListResponse */
+        CodingExerciseListResponse: {
+            /** Execution Enabled */
+            execution_enabled: boolean;
+            /** Items */
+            items: components["schemas"]["CodingExerciseSummary"][];
+            /** Total */
+            total: number;
+        };
+        /** CodingExerciseSubmitAccepted */
+        CodingExerciseSubmitAccepted: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /** Hidden Tests */
+            hidden_tests: number;
+            /** Job Ids */
+            job_ids: string[];
+            /** Total Tests */
+            total_tests: number;
+            /** Visible Tests */
+            visible_tests: number;
+        };
+        /** CodingExerciseSubmitRequest */
+        CodingExerciseSubmitRequest: {
+            /** Source Code */
+            source_code: string;
+        };
+        /** CodingExerciseSummary */
+        CodingExerciseSummary: {
+            /**
+             * Comparison Mode
+             * @enum {string}
+             */
+            comparison_mode: "exact" | "trimmed_lines";
+            /** Hidden Test Count */
+            hidden_test_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Language
+             * @constant
+             */
+            language: "python";
+            /** Memory Limit Mib */
+            memory_limit_mib: number;
+            /** Sample Test Count */
+            sample_test_count: number;
+            /** Time Limit Ms */
+            time_limit_ms: number;
+            /** Title */
+            title: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Slug */
+            topic_slug: string;
+            /** Topic Title */
+            topic_title: string;
+        };
+        /**
+         * CodingSampleTestPublic
+         * @description Visible sample test case — hidden test inputs and expected outputs are NEVER exposed.
+         */
+        CodingSampleTestPublic: {
+            /** Expected Output */
+            expected_output: string;
+            /** Label */
+            label: string;
+            /** Sequence Order */
+            sequence_order: number;
+            /** Stdin Text */
+            stdin_text: string;
+        };
+        /** CodingSubmissionListResponse */
+        CodingSubmissionListResponse: {
+            /** Items */
+            items: components["schemas"]["CodingSubmissionResponse"][];
+            /** Total */
+            total: number;
+        };
+        /** CodingSubmissionResponse */
+        CodingSubmissionResponse: {
+            /** All Passed */
+            all_passed: boolean;
+            /**
+             * Execution Job Id
+             * Format: uuid
+             */
+            execution_job_id: string;
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /** Passed Count */
+            passed_count: number;
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Test Results */
+            test_results: components["schemas"]["CodingTestResultPublic"][];
+            /** Total Count */
+            total_count: number;
+        };
+        /** CodingTestResultPublic */
+        CodingTestResultPublic: {
+            /** Actual Stdout */
+            actual_stdout?: string | null;
+            /** Expected Output */
+            expected_output?: string | null;
+            /** Hint On Fail */
+            hint_on_fail?: string | null;
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Label */
+            label: string;
+            /** Passed */
+            passed: boolean;
+        };
         /** ContentBlockResponse */
         ContentBlockResponse: {
             /** Body Markdown */
@@ -1609,6 +2078,107 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MistakeBankResponse */
+        MistakeBankResponse: {
+            /** Items */
+            items: components["schemas"]["MistakeItem"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * MistakeItem
+         * @description Question whose most recent attempt by the signed-in student was incorrect.
+         */
+        MistakeItem: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+            /**
+             * Last Submitted At
+             * Format: date-time
+             */
+            last_submitted_at: string;
+            /** Options */
+            options: string[];
+            /** Prompt */
+            prompt: string;
+            /** Question Code */
+            question_code: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Subject Slug */
+            subject_slug: string;
+            /** Subject Title */
+            subject_title: string;
+            /** Topic Slug */
+            topic_slug: string;
+            /** Topic Title */
+            topic_title: string;
+            /** Wrong Attempts Count */
+            wrong_attempts_count: number;
+        };
+        /**
+         * PracticeCatalogItem
+         * @description Answer-hidden question item enriched with topic/subject context for Practice Hub.
+         */
+        PracticeCatalogItem: {
+            /** Code */
+            code: string;
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Options */
+            options: string[];
+            /** Prompt */
+            prompt: string;
+            /**
+             * Question Type
+             * @constant
+             */
+            question_type: "mcq";
+            /** Semester Number */
+            semester_number: number;
+            /** Sequence Order */
+            sequence_order: number;
+            /** Subject Slug */
+            subject_slug: string;
+            /** Subject Title */
+            subject_title: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Slug */
+            topic_slug: string;
+            /** Topic Title */
+            topic_title: string;
+        };
+        /** PracticeCatalogResponse */
+        PracticeCatalogResponse: {
+            /** Items */
+            items: components["schemas"]["PracticeCatalogItem"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** PracticeQuestionListResponse */
         PracticeQuestionListResponse: {
             /** Items */
@@ -1727,6 +2297,43 @@ export interface components {
              */
             reviewed_at: string;
             state: components["schemas"]["RevisionCardStateResponse"];
+        };
+        /** ReviewHistoryItem */
+        ReviewHistoryItem: {
+            /**
+             * Card Id
+             * Format: uuid
+             */
+            card_id: string;
+            /** Front Text */
+            front_text: string;
+            /** New Interval Days */
+            new_interval_days: number;
+            /** Previous Interval Days */
+            previous_interval_days: number;
+            /** Quality */
+            quality: number;
+            /**
+             * Review Id
+             * Format: uuid
+             */
+            review_id: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Topic Slug */
+            topic_slug: string;
+            /** Topic Title */
+            topic_title: string;
+        };
+        /** ReviewHistoryResponse */
+        ReviewHistoryResponse: {
+            /** Items */
+            items: components["schemas"]["ReviewHistoryItem"][];
+            /** Total */
+            total: number;
         };
         /** RevisionCardListResponse */
         RevisionCardListResponse: {
@@ -2441,6 +3048,137 @@ export interface operations {
             };
         };
     };
+    admin_list_curriculum_topics_api_v1_admin_curriculum_topics_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "needs_review" | "verified" | "approved" | "superseded") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCurriculumTopicListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_update_topic_status_api_v1_admin_curriculum_topics__topic_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdateTopicStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCurriculumReviewItem"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Admin role or CSRF check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Topic not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     admin_overview_api_v1_admin_overview_get: {
         parameters: {
             query?: never;
@@ -2475,6 +3213,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_list_users_api_v1_admin_users_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_update_user_status_api_v1_admin_users__user_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdateUserStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserItem"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Admin role or CSRF check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Cannot deactivate self */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Unexpected internal error */
@@ -3347,6 +4224,313 @@ export interface operations {
             };
         };
     };
+    list_coding_exercises_api_v1_execution_exercises_get: {
+        parameters: {
+            query?: {
+                topic_slug?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingExerciseListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_coding_exercise_api_v1_execution_exercises__exercise_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingExerciseDetail"];
+                };
+            };
+            /** @description Exercise not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    grade_coding_exercise_api_v1_execution_exercises__exercise_id__grade_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodingExerciseGradeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingSubmissionResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CSRF check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exercise or job not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Jobs still running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Job list mismatch */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_coding_submissions_api_v1_execution_exercises__exercise_id__submissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingSubmissionListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_coding_exercise_api_v1_execution_exercises__exercise_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodingExerciseSubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodingExerciseSubmitAccepted"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CSRF check failed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Exercise not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Concurrency/rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Execution disabled */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     create_execution_job_api_v1_execution_jobs_post: {
         parameters: {
             query?: never;
@@ -3958,6 +5142,44 @@ export interface operations {
             };
         };
     };
+    list_my_mistakes_api_v1_me_mistakes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeBankResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_progress_api_v1_me_progress_get: {
         parameters: {
             query?: never;
@@ -4181,6 +5403,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_practice_catalog_api_v1_practice_questions_get: {
+        parameters: {
+            query?: {
+                difficulty?: ("introductory" | "foundational" | "intermediate" | "advanced") | null;
+                topic_slug?: string | null;
+                subject_slug?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeCatalogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Unexpected internal error */
@@ -4472,6 +5738,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevisionCardListResponse"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_revision_reviews_api_v1_revision_reviews_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewHistoryResponse"];
                 };
             };
             /** @description Authentication required */

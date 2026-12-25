@@ -1,12 +1,12 @@
 semester_number: 7
 title: Semester 7
-summary: Synthetic structural slot — awaiting authorized Semester 7 syllabus.
+summary: Synthetic demonstration content covering Distributed Consensus Intuition and Threat Modeling & Least Privilege (not official syllabus material).
 sequence_order: 6
 subjects:
   - code: DEMO-701
     slug: demo-slot-sem-7-seminar
-    title: Synthetic Structural Slot — Semester 7 Seminar (Demo)
-    summary: Placeholder verifying subject_kind='seminar'.
+    title: Distributed Systems & Security Seminar (Demo)
+    summary: Synthetic demonstration seminar covering leader/quorum consensus intuition and defensive threat modeling.
     credits: null
     category: demonstration
     subject_kind: seminar
@@ -17,11 +17,14 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites: []
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 7)
+        title: Reliability & Security Engineering (Demo)
+        summary: Reason about partial failures across replicas and design systems that fail closed under attack.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem7-1
@@ -30,24 +33,156 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem7-seminar-slot
-            title: Synthetic Seminar Slot
-            summary: Placeholder verifying seminar subject kind.
+            title: Distributed Consensus Intuition (Demo)
+            summary: Understand leader election, quorum intersections, and why odd replica counts prevent split-brain writes.
             sequence_order: 0
+            estimated_minutes: 20
             difficulty: advanced
             topic_archetype: elective_survey
+            canonical_key: dist.consensus.quorum
             status: approved
             provenance:
               section_ref: topic-sem7-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
-                content_kind: rubric_note
-                title: Placeholder seminar rubric note
+                content_kind: explanation
+                title: Leaders, quorums, and split-brain prevention
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder verifying `seminar` subject kind. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  In a replicated system, nodes can crash or get separated by a network partition. If two isolated subsets both accept conflicting writes, the cluster suffers **split-brain**.
+
+                  Consensus protocols (such as Raft or Paxos) prevent split-brain by requiring every leader election and write commit to gather a **majority quorum**: strictly more than `N / 2` nodes (`floor(N / 2) + 1`).
+              - pillar: learn
+                content_kind: math
+                title: Quorum intersection property
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  For `N = 5` replicas, a majority quorum is `Q = 3`. Because any two majorities satisfy `Q1 + Q2 = 3 + 3 = 6 > 5`, **every two quorums share at least one node**.
+
+                  That overlapping node carries knowledge of the latest committed entry or election term, guaranteeing at most one leader can hold a majority in a given term.
+                  - `N = 3`: tolerates `1` node failure (`Q = 2`).
+                  - `N = 5`: tolerates `2` node failures (`Q = 3`).
+                  - `N = 4`: still only tolerates `1` failure (`Q = 3`), so odd cluster sizes are standard.
+              - pillar: revise
+                content_kind: summary
+                title: Consensus key takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: A majority quorum (`floor(N/2) + 1`) ensures any two quorums overlap by at least one node, preventing conflicting leaders during network partitions at the cost of halting writes on a minority side.
+            questions:
+              - code: cons-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: In a 5-node consensus cluster using strict majority quorums, how many simultaneous node failures can the cluster tolerate while still committing writes?
+                options:
+                  - "1"
+                  - "2"
+                  - "3"
+                  - "4"
+                correct_option_index: 1
+                explanation: Majority quorum is floor(5/2) + 1 = 3 healthy nodes. Therefore up to 5 - 3 = 2 nodes can be unreachable while the remaining 3 still form a quorum.
+              - code: cons-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: advanced
+                origin_kind: demo
+                status: published
+                prompt: Why must any two write/election quorums overlap by at least one replica (Q1 + Q2 > N)?
+                options:
+                  - To double network bandwidth between replicas
+                  - To guarantee at least one node in the new quorum has seen the previous committed state or term, preventing split-brain
+                  - To avoid storing logs on disk
+                  - To eliminate all read latency globally
+                correct_option_index: 1
+                explanation: By the pigeonhole principle, overlapping majorities ensure no isolated minority partition can elect a conflicting leader or overlook previously committed writes.
+            subtopics: []
+
+          - slug: threat-modeling-and-least-privilege
+            title: Threat Modeling & Least Privilege (Demo)
+            summary: Map trust boundaries, apply fail-closed authorization, and shrink blast radius using least privilege.
+            sequence_order: 1
+            estimated_minutes: 18
+            difficulty: advanced
+            topic_archetype: concept_theory
+            canonical_key: sec.design.threat_modeling
+            status: approved
+            provenance:
+              section_ref: topic-sem7-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Trust boundaries and least privilege
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  **Threat modeling** starts by drawing the system's data flows and marking **trust boundaries** — every place where input crosses from a less-trusted zone (browser, external API, untrusted code sandbox) into a more-trusted component (API server, database, coordinator).
+
+                  The **principle of least privilege** grants every user, service account, and container only the minimum permissions needed for its specific task — never default admin or unrestricted host access.
+              - pillar: learn
+                content_kind: example
+                title: Fail-closed authorization and negative testing
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  When checking permissions on a protected route (e.g., reading a student's submission):
+                  - Derive identity strictly from the verified server session, **not** from client-supplied `user_id` fields.
+                  - Scope every database query by owner/tenant/role.
+                  - **Fail closed:** if a role claim is missing, expired, or unexpected, deny access (`401`/`403`) rather than allowing fallback access.
+                  - Write **negative authorization tests** proving User A receives `403` or `404` when requesting User B's records or admin endpoints.
+              - pillar: revise
+                content_kind: summary
+                title: Security design checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Enumerate trust boundaries first, enforce least privilege on every component, derive identity server-side, fail closed on ambiguity, and verify boundaries with negative tests.
+            questions:
+              - code: sec-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: What does "fail closed" mean when an authorization check encounters a missing or malformed role claim?
+                options:
+                  - Grant temporary read access and log a warning
+                  - Deny the request by default instead of permitting access
+                  - Trust the role field sent in the JSON request body
+                  - Retry the request bypassing middleware
+                correct_option_index: 1
+                explanation: Failing closed ensures unexpected errors, missing tokens, or unknown roles result in denial rather than accidental privilege escalation.
+              - code: sec-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: advanced
+                origin_kind: demo
+                status: published
+                prompt: Why should a backend API ignore a client-supplied "user_id" field when updating a student's own profile or recording an attempt?
+                options:
+                  - UUIDs cannot be parsed from JSON safely
+                  - An attacker could tamper with the field to impersonate another user (horizontal privilege escalation / IDOR)
+                  - It makes SQL indexes unusable
+                  - Cookies cannot coexist with JSON bodies
+                correct_option_index: 1
+                explanation: Client payloads are untrusted. Deriving the acting user strictly from the verified server-side session prevents insecure direct object reference (IDOR) tampering.
             subtopics: []

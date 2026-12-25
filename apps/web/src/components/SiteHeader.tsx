@@ -5,7 +5,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 
 interface SiteHeaderProps {
-  active?: "overview" | "learn" | "progress" | "account" | "auth";
+  active?:
+    | "overview"
+    | "dashboard"
+    | "learn"
+    | "practice"
+    | "assessments"
+    | "revision"
+    | "progress"
+    | "admin"
+    | "account"
+    | "auth";
 }
 
 export function SiteHeader({ active }: SiteHeaderProps) {
@@ -39,16 +49,50 @@ export function SiteHeader({ active }: SiteHeaderProps) {
           >
             Semesters
           </Link>
+          <Link
+            href="/practice"
+            className={
+              active === "practice" ? "nav-link nav-active" : "nav-link"
+            }
+          >
+            Practice
+          </Link>
+          <Link
+            href="/assessments"
+            className={
+              active === "assessments" ? "nav-link nav-active" : "nav-link"
+            }
+          >
+            Assessments
+          </Link>
           {!isLoading && user ? (
             <>
               <Link
-                href="/progress"
+                href="/dashboard"
                 className={
-                  active === "progress" ? "nav-link nav-active" : "nav-link"
+                  active === "dashboard" ? "nav-link nav-active" : "nav-link"
                 }
               >
-                Progress
+                Dashboard
               </Link>
+              <Link
+                href="/revision"
+                className={
+                  active === "revision" ? "nav-link nav-active" : "nav-link"
+                }
+              >
+                Revision
+              </Link>
+              {user.role === "admin" && (
+                <Link
+                  href="/admin"
+                  className={
+                    active === "admin" ? "nav-link nav-active" : "nav-link"
+                  }
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 href="/account"
                 className={

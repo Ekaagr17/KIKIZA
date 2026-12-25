@@ -8,7 +8,9 @@ import type {
   TopicDetailResponse,
 } from "@praxis/contracts";
 import { useAuth } from "@/components/AuthProvider";
+import { CodingExercisePanel } from "@/components/praxis-live/CodingExercisePanel";
 import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbench";
+import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
 import {
@@ -451,7 +453,7 @@ export function TopicWorkspace({
           {grouped.learn && grouped.learn.length > 0 ? (
             <div className="lesson-article">
               {grouped.learn.map((block) => (
-                <article key={block.id} className="lesson-block">
+                <article key={block.id} id={block.id} className="lesson-block">
                   <p className="eyebrow">
                     {block.content_kind.replace("_", " ")}
                   </p>
@@ -643,6 +645,9 @@ export function TopicWorkspace({
           className="lesson-panel"
         >
           <PraxisLiveWorkbench topic={topic} />
+          <div style={{ marginTop: "2rem" }}>
+            <CodingExercisePanel topicSlug={topic.slug} />
+          </div>
         </div>
       )}
 
@@ -750,7 +755,7 @@ export function TopicWorkspace({
         >
           <div className="lesson-article">
             {(grouped.assess ?? []).map((block) => (
-              <article key={block.id} className="lesson-block">
+              <article key={block.id} id={block.id} className="lesson-block">
                 <p className="eyebrow">
                   {block.content_kind.replace("_", " ")}
                 </p>
@@ -773,7 +778,7 @@ export function TopicWorkspace({
         >
           <div className="lesson-article">
             {(grouped.revise ?? []).map((block) => (
-              <article key={block.id} className="lesson-block">
+              <article key={block.id} id={block.id} className="lesson-block">
                 <p className="eyebrow">
                   {block.content_kind.replace("_", " ")}
                 </p>
@@ -786,6 +791,10 @@ export function TopicWorkspace({
           </div>
         </div>
       )}
+
+      <section style={{ marginTop: "2.5rem" }} aria-label="Contextual AI tutor">
+        <AiTutorPanel topicSlug={topic.slug} topicTitle={topic.title} />
+      </section>
 
       <footer className="topic-footer">
         <div className="topic-nav-links">

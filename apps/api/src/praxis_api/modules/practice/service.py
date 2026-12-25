@@ -15,6 +15,10 @@ from praxis_api.modules.practice.schemas import (
     AttemptSubmitResponse,
     DemoCheckResponse,
     DifficultyLevel,
+    MistakeBankResponse,
+    MistakeItem,
+    PracticeCatalogItem,
+    PracticeCatalogResponse,
     PracticeQuestionListResponse,
     PracticeQuestionPublic,
 )
@@ -192,3 +196,75 @@ async def get_my_attempts(
         limit=bounded_limit,
         offset=bounded_offset,
     )
+
+
+async def get_practice_catalog(
+    session: AsyncSession,
+    *,
+    difficulty: str | None = None,
+    topic_slug: str | None = None,
+    subject_slug: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> PracticeCatalogResponse:
+    bounded_limit = max(1, min(limit, 100))
+    bounded_offset = max(0, offset)
+    version = await curriculum_repo.get_active_curriculum_version(session)
+    if version is None:
+        return PracticeCatalogResponse(
+            items=[], total=0, limit=bounded_limit, offset=bounded_offset
+        )
+    rows, total = await repository.list_practice_catalog(
+        session,
+        curriculum_version_id=version.id,
+        difficulty=difficulty,
+        topic_slug=topic_slug,
+        subject_slug=subject_slug,
+        limit=bounded_limit,
+        offset=bounded_offset,
+    )
+    items = [
+        PracticeCatalogItem(
+            id=q.id,
+            topic_id=q.topic_id,
+            topic_slug=topic.slug,
+            topic_title=topic.title,
+            subject_slug=subject.slug,
+            subject_title=subject.title,
+            semester_number=sem.semester_number,
+            code=q.code,
+            question_type="mcq",
+            prompt=q.prompt,
+            options=_validate_string_options(q.options_json),
+            difficulty=cast(DifficultyLevel, q.difficulty),
+            sequence_order=q.sequence_order,
+            is_demo=q.is_demo,
+        )
+        for q, topic, subject, sem in rows
+    ]
+    return PracticeCatalogResponse(
+        items=items, total=total, limit=bounded_limit, offset=bounded_offset
+    )
+
+
+async def get_my_mistakes(session: AsyncSession, *, user_id: uuid.UUID) -> MistakeBankResponse:
+    from datetime import datetime
+
+    rows = await repository.list_user_mistakes(session, user_id=user_id)
+    items = [
+        MistakeItem(
+            question_id=q.id,
+            question_code=q.code,
+            prompt=q.prompt,
+            options=_validate_string_options(q.options_json),
+            difficulty=cast(DifficultyLevel, q.difficulty),
+            topic_slug=topic.slug,
+            topic_title=topic.title,
+            subject_slug=subject.slug,
+            subject_title=subject.title,
+            wrong_attempts_count=wrong_count,
+            last_submitted_at=cast(datetime, submitted_at),
+        )
+        for q, topic, subject, wrong_count, submitted_at in rows
+    ]
+    return MistakeBankResponse(items=items, total=len(items))

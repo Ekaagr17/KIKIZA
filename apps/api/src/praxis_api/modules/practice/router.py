@@ -24,6 +24,9 @@ from praxis_api.modules.practice.schemas import (
     AttemptSubmitResponse,
     DemoCheckRequest,
     DemoCheckResponse,
+    DifficultyLevel,
+    MistakeBankResponse,
+    PracticeCatalogResponse,
     PracticeQuestionListResponse,
 )
 
@@ -143,3 +146,39 @@ async def list_my_attempts(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get(
+    "/practice/questions",
+    response_model=PracticeCatalogResponse,
+    summary="Filterable published practice question bank (answers omitted)",
+)
+async def list_practice_catalog(
+    session: DbSession,
+    difficulty: Annotated[DifficultyLevel | None, Query()] = None,
+    topic_slug: Annotated[str | None, Query(max_length=120)] = None,
+    subject_slug: Annotated[str | None, Query(max_length=120)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> PracticeCatalogResponse:
+    return await service.get_practice_catalog(
+        session,
+        difficulty=difficulty,
+        topic_slug=topic_slug,
+        subject_slug=subject_slug,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get(
+    "/me/mistakes",
+    response_model=MistakeBankResponse,
+    responses={401: {"model": ErrorResponse, "description": "Authentication required"}},
+    summary="List questions whose latest attempt by the signed-in student was incorrect",
+)
+async def list_my_mistakes(
+    session: DbSession,
+    ctx: Annotated[AuthenticatedContext, Depends(require_current_user)],
+) -> MistakeBankResponse:
+    return await service.get_my_mistakes(session, user_id=ctx.user.id)

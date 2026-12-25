@@ -19,6 +19,8 @@ from praxis_api.modules.revision.schemas import (
     CardStatus,
     CreateRevisionCardRequest,
     ReviewCardResponse,
+    ReviewHistoryItem,
+    ReviewHistoryResponse,
     RevisionCardListResponse,
     RevisionCardResponse,
     RevisionCardStateResponse,
@@ -208,6 +210,31 @@ async def review_card(
         reviewed_at=review.reviewed_at,
         state=mapped_state,
     )
+
+
+async def list_review_history(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    limit: int = 30,
+) -> ReviewHistoryResponse:
+    bounded = max(1, min(limit, 100))
+    rows = await repository.list_user_review_history(session, user_id=user_id, limit=bounded)
+    items = [
+        ReviewHistoryItem(
+            review_id=review.id,
+            card_id=card.id,
+            topic_slug=topic.slug,
+            topic_title=topic.title,
+            front_text=card.front_text,
+            quality=review.quality,
+            previous_interval_days=review.previous_interval_days,
+            new_interval_days=review.new_interval_days,
+            reviewed_at=review.reviewed_at,
+        )
+        for review, card, topic in rows
+    ]
+    return ReviewHistoryResponse(items=items, total=len(items))
 
 
 async def ask_grounded_tutor(

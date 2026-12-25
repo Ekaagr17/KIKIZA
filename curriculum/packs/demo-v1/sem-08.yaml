@@ -1,12 +1,12 @@
 semester_number: 8
 title: Semester 8
-summary: Synthetic structural slot — awaiting authorized Semester 8 syllabus.
+summary: Synthetic demonstration content covering Capstone Testing & Release Readiness and Performance Profiling & Caching (not official syllabus material).
 sequence_order: 7
 subjects:
   - code: DEMO-801
     slug: demo-slot-sem-8-project
-    title: Synthetic Structural Slot — Semester 8 Project (Demo)
-    summary: Placeholder verifying subject_kind='project' capstone slot.
+    title: Capstone Engineering & Performance Readiness (Demo)
+    summary: Synthetic demonstration project slot covering layered verification, rollback safety, and latency profiling.
     credits: null
     category: demonstration
     subject_kind: project
@@ -17,13 +17,16 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites:
       - code: DEMO-401
         relation_type: recommended
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 8)
+        title: Release Quality & Performance (Demo)
+        summary: Combine layered testing, measurable latency budgets, and safe caching strategies before shipping software.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem8-1
@@ -32,24 +35,158 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem8-capstone-slot
-            title: Synthetic Capstone Project Slot
-            summary: Placeholder verifying project subject kind.
+            title: Capstone Testing & Release Readiness (Demo)
+            summary: Apply layered test verification, schema/contract checks, and safe rollback plans before releasing.
             sequence_order: 0
+            estimated_minutes: 18
             difficulty: advanced
             topic_archetype: lab_practical
+            canonical_key: se.testing.release_readiness
             status: approved
             provenance:
               section_ref: topic-sem8-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
-                content_kind: checklist
-                title: Placeholder capstone milestone checklist
+                content_kind: explanation
+                title: Layered verification beyond "it runs on my laptop"
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder verifying `project` subject kind. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  Reliable releases verify behavior at multiple layers:
+                  - **Unit tests:** Fast checks for pure domain logic, invariants, and edge cases.
+                  - **Contract tests:** Confirm API request/response schemas match frontend clients.
+                  - **Integration & negative auth tests:** Exercise real database constraints, migrations, and cross-user access denials.
+                  - **End-to-end smoke checks:** Confirm critical user journeys render and recover cleanly from errors.
+              - pillar: learn
+                content_kind: checklist
+                title: Pre-release readiness checklist
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Before cutting a release:
+                  - Database migrations are reversible or backward-compatible (expand-then-contract).
+                  - Secrets, API keys, and debug flags are verified outside source control.
+                  - Health checks, structured error logs, and rollback commands are documented and tested.
+              - pillar: revise
+                content_kind: summary
+                title: Release readiness takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Layer unit, contract, integration, and negative security tests, keep migrations backward-compatible, and verify a rollback path before shipping.
+            questions:
+              - code: rel-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: Which testing layer is specifically best suited for confirming that a frontend client and backend API agree on JSON response shapes?
+                options:
+                  - CSS visual regression test
+                  - Contract / schema validation test
+                  - Pure unit test with mocked dictionaries only
+                  - Manual screenshot review
+                correct_option_index: 1
+                explanation: Contract tests validate shared OpenAPI/JSON schemas so breaking field renames or type mismatches are caught before deployment.
+              - code: rel-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why is the expand-then-contract pattern recommended for production database schema changes?
+                options:
+                  - It lets you delete tables before deploying new application code
+                  - It keeps old and new application versions compatible during rollout and rollback
+                  - It removes the need for automated backups
+                  - It forces every query to bypass indexes
+                correct_option_index: 1
+                explanation: Adding new nullable columns first (expand), migrating code, and removing obsolete columns later (contract) avoids downtime and makes rollbacks safe.
+            subtopics: []
+
+          - slug: performance-profiling-and-caching
+            title: Performance Profiling & Caching Trade-offs (Demo)
+            summary: Read tail-latency percentiles (p50/p95/p99), avoid premature optimization, and handle cache invalidation risks.
+            sequence_order: 1
+            estimated_minutes: 20
+            difficulty: advanced
+            topic_archetype: systems_hardware
+            canonical_key: perf.profiling.caching
+            status: approved
+            provenance:
+              section_ref: topic-sem8-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Measure first using tail-latency percentiles
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Average latency hides painful user experiences. Track percentiles instead:
+                  - **p50 (median):** Half of requests complete faster than this value.
+                  - **p95 / p99 (tail latency):** Captures the slowest 5% and 1% of requests — often caused by lock contention, N+1 database queries, garbage-collection pauses, or cold caches.
+
+                  Always **profile under realistic load** before adding complexity; optimizing the wrong function wastes engineering time and can introduce bugs.
+              - pillar: learn
+                content_kind: example
+                title: Cache-aside trade-offs and thundering herd
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  In the **cache-aside** pattern, an app checks the cache first; on a miss, it queries the database, writes the result into cache with a **TTL** (time-to-live), and returns it.
+
+                  Common hazards:
+                  - **Stale reads:** Cached entries can lag behind writes unless invalidated or given short TTLs.
+                  - **Cache stampede (thundering herd):** When a hot key expires under heavy traffic, hundreds of requests miss simultaneously and slam the database. Mitigate with request coalescing, jittered TTLs, or background refresh.
+              - pillar: revise
+                content_kind: summary
+                title: Performance & caching takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Measure p50/p95/p99 before optimizing. Caching trades **freshness and operational complexity** for read latency — always plan TTLs, invalidation, and stampede protection.
+            questions:
+              - code: perf-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why do engineers monitor p95 and p99 latency in addition to average latency?
+                options:
+                  - Average latency cannot be computed for HTTP requests
+                  - Averages mask slow outlier requests that severely degrade experience for busy or affected users
+                  - p99 is always lower than p50
+                  - Percentiles eliminate the need for database indexes
+                correct_option_index: 1
+                explanation: A few very slow requests (e.g., lock waits or N+1 queries) barely move the mean when most calls are fast, whereas p95 and p99 expose tail-latency regressions immediately.
+              - code: perf-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: advanced
+                origin_kind: demo
+                status: published
+                prompt: What happens during a cache stampede (thundering herd) when a popular cached key expires?
+                options:
+                  - The cache permanently locks the key for all future reads
+                  - Many concurrent requests miss simultaneously and overload the backing database with identical rebuild queries
+                  - TTL jitter automatically doubles the database size
+                  - All HTTP responses switch to 404 Not Found
+                correct_option_index: 1
+                explanation: Without coalescing, locks, or jittered TTLs, simultaneous misses on a hot expired key send a burst of duplicate expensive queries directly to the database.
             subtopics: []

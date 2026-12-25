@@ -1,12 +1,12 @@
 semester_number: 3
 title: Semester 3
-summary: Synthetic structural slot — awaiting authorized Semester 3 syllabus.
+summary: Synthetic demonstration content covering Trees & Binary Search Trees and Hashing & Collision Resolution (not official syllabus material).
 sequence_order: 2
 subjects:
   - code: DEMO-301
     slug: demo-slot-sem-3-core
-    title: Synthetic Structural Slot — Semester 3 (Demo)
-    summary: Placeholder subject verifying concept_theory archetype.
+    title: Non-Linear Data Structures & Hashing (Demo)
+    summary: Synthetic demonstration subject exploring hierarchical trees, BST invariants, and hash tables.
     credits: null
     category: demonstration
     subject_kind: core
@@ -17,13 +17,16 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites:
       - code: DEMO-201
         relation_type: recommended
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 3)
+        title: Trees & Hash Tables (Demo)
+        summary: Master hierarchical ordering invariants and constant-time average lookup structures.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem3-1
@@ -32,24 +35,156 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem3-concept-slot
-            title: Synthetic Concept Theory Slot
-            summary: Placeholder verifying concept_theory archetype.
+            title: Trees & Binary Search Trees (Demo)
+            summary: Understand the BST ordering invariant, depth-first traversal orders, and balanced vs skewed height.
             sequence_order: 0
+            estimated_minutes: 20
             difficulty: intermediate
             topic_archetype: concept_theory
+            canonical_key: ds.trees.bst
             status: approved
             provenance:
               section_ref: topic-sem3-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
                 content_kind: explanation
-                title: Placeholder concept block
+                title: The Binary Search Tree invariant
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder demonstrating `concept_theory` archetype. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  In a **Binary Search Tree (BST)**, for every node `x`, all keys in its **left** subtree are strictly smaller than `x.key`, and all keys in its **right** subtree are strictly larger than `x.key`.
+
+                  This global subtree invariant lets search, insertion, and deletion discard one subtree per step — achieving `O(h)` time, where `h` is the tree height.
+              - pillar: learn
+                content_kind: example
+                title: Traversal orders and height trade-offs
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  For the BST rooted at `20` with left child `10` and right child `30`:
+                  - **Inorder (Left, Root, Right):** `10, 20, 30` — always emits BST keys in sorted ascending order.
+                  - **Preorder (Root, Left, Right):** `20, 10, 30` — useful for serializing tree structure.
+                  - **Postorder (Left, Right, Root):** `10, 30, 20` — useful for bottom-up cleanup or subtree aggregation.
+
+                  **Height risk:** Inserting already-sorted keys into an unbalanced BST creates a degenerate linked chain of height `h = n - 1`, degrading search from `O(log n)` to `O(n)`. Self-balancing trees (AVL, Red-Black) enforce `h = O(log n)`.
+              - pillar: revise
+                content_kind: summary
+                title: BST key takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Remember that BST checks apply to **entire subtrees**, not just immediate children. Inorder traversal produces sorted output, and balancing prevents `O(n)` worst-case height.
+            questions:
+              - code: bst-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: Which traversal visits the keys of a valid Binary Search Tree in ascending sorted order?
+                options:
+                  - Preorder (Root, Left, Right)
+                  - Inorder (Left, Root, Right)
+                  - Postorder (Left, Right, Root)
+                  - Level-order (Breadth-first)
+                correct_option_index: 1
+                explanation: Because every key in the left subtree is smaller than the root and every key in the right subtree is larger, visiting Left -> Root -> Right yields keys in strictly sorted order.
+              - code: bst-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: What happens to lookup time if keys 1, 2, 3, ..., n are inserted sequentially into an unbalanced BST?
+                options:
+                  - It stays O(log n) because the BST invariant automatically balances the tree
+                  - It degrades to O(n) because every node attaches to the right, forming a skewed chain
+                  - It improves to O(1) because keys are sorted
+                  - It fails to satisfy the BST property after the second insertion
+                correct_option_index: 1
+                explanation: Without rotations or rebalancing, sorted insertions create height h = n - 1, so lookups traverse up to n nodes linearly.
+            subtopics: []
+
+          - slug: hashing-and-collision-resolution
+            title: Hashing & Collision Resolution (Demo)
+            summary: Map keys to bucket indices using hash functions, monitor load factor, and resolve collisions cleanly.
+            sequence_order: 1
+            estimated_minutes: 20
+            difficulty: intermediate
+            topic_archetype: algorithm_code
+            canonical_key: ds.hashing.collisions
+            status: approved
+            provenance:
+              section_ref: topic-sem3-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites:
+              - slug: demo-sem3-concept-slot
+                relation_type: recommended
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Hash functions and load factor
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  A hash table maps an arbitrary key `k` to an array slot `h(k) mod m` in expected `O(1)` time. Because the key universe is larger than table size `m`, two distinct keys can map to the same slot — a **collision**.
+
+                  Performance depends on the **load factor** `alpha = n / m` (stored entries divided by bucket count). When `alpha` grows too high, resizing and rehashing into a larger table restores short probe sequences.
+              - pillar: learn
+                content_kind: math
+                title: Separate chaining vs open addressing
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Separate chaining:** Each bucket stores a secondary list (or bucket chain) of colliding entries. Average lookup takes `O(1 + alpha)`.
+                  - **Open addressing (linear probing):** All entries live directly in the table array. On collision at index `i`, probe `(i + 1) mod m`, `(i + 2) mod m`, and so on. This improves cache locality, but contiguous runs cause **primary clustering**, and deletions require tombstones so lookups do not stop prematurely.
+                  - **Adversarial worst case:** If all `n` keys hash to the same bucket, lookup degrades to `O(n)`.
+              - pillar: revise
+                content_kind: summary
+                title: Hashing checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Hash tables give **expected** `O(1)` lookup when `alpha` stays bounded via resizing and the hash function distributes keys uniformly. Always plan for collisions and worst-case `O(n)` behavior.
+            questions:
+              - code: hash-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: In a hash table with n = 15 entries and m = 10 buckets using separate chaining, what is the load factor alpha?
+                options:
+                  - "0.67"
+                  - "1.5"
+                  - "5"
+                  - "150"
+                correct_option_index: 1
+                explanation: Load factor is defined as alpha = n / m = 15 / 10 = 1.5, representing the average number of entries per bucket.
+              - code: hash-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why can deleting a key in linear probing by simply clearing its slot to EMPTY break subsequent lookups?
+                options:
+                  - It doubles the hash table's load factor immediately
+                  - Searches stop at the first EMPTY slot, potentially stranding keys that probed past the deleted slot
+                  - Hash functions become non-deterministic after deletion
+                  - Empty slots cannot be overwritten by future insertions
+                correct_option_index: 1
+                explanation: Linear probing stops searching once it encounters an untouched EMPTY slot. Marking deletions with a tombstone lets searches continue probing while allowing future inserts to reuse the slot.
             subtopics: []

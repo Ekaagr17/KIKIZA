@@ -1,12 +1,12 @@
 semester_number: 5
 title: Semester 5
-summary: Synthetic structural slot — awaiting authorized Semester 5 syllabus.
+summary: Synthetic demonstration content covering SQL Joins & Normalization and TCP Handshake & Flow Control (not official syllabus material).
 sequence_order: 4
 subjects:
   - code: DEMO-501
     slug: demo-slot-sem-5-elective
-    title: Synthetic Structural Slot — Semester 5 Elective (Demo)
-    summary: Placeholder verifying subject_kind='elective' and elective_survey archetype.
+    title: Databases & Networking Elective Survey (Demo)
+    summary: Synthetic demonstration elective subject introducing relational modeling and reliable transport fundamentals.
     credits: null
     category: demonstration
     subject_kind: elective
@@ -17,11 +17,14 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites: []
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 5)
+        title: Relational Data & Transport Protocols (Demo)
+        summary: Survey core SQL join/normalization ideas alongside TCP connection setup and flow control.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem5-1
@@ -30,24 +33,156 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem5-elective-slot
-            title: Synthetic Elective Survey Slot
-            summary: Placeholder verifying elective_survey archetype.
+            title: SQL Joins & Normalization Fundamentals (Demo)
+            summary: Distinguish INNER vs LEFT JOIN results and apply 1NF, 2NF, and 3NF to prevent data anomalies.
             sequence_order: 0
+            estimated_minutes: 18
             difficulty: intermediate
             topic_archetype: elective_survey
+            canonical_key: db.sql.joins_normalization
             status: approved
             provenance:
               section_ref: topic-sem5-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
                 content_kind: explanation
-                title: Placeholder elective overview
+                title: INNER JOIN vs LEFT JOIN semantics
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder demonstrating `elective_survey` archetype. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  Relational queries recombine normalized tables using join predicates (typically foreign key = primary key):
+                  - **INNER JOIN:** Emits only rows that have a matching row in **both** tables.
+                  - **LEFT (OUTER) JOIN:** Keeps **every** row from the left table and fills unmatched right-side columns with `NULL`.
+
+                  Use `LEFT JOIN` carefully with `WHERE` filters: filtering a right-table column to a non-null value in `WHERE` silently turns a `LEFT JOIN` into an `INNER JOIN`.
+              - pillar: learn
+                content_kind: example
+                title: Normal forms and anomaly prevention (1NF -> 3NF)
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Normalization eliminates redundant storage that causes **insert, update, and delete anomalies**:
+                  - **1NF:** Atomic cell values (no comma-separated lists or repeating column groups).
+                  - **2NF:** Every non-key attribute depends on the **entire** primary key (no partial dependencies on part of a composite key).
+                  - **3NF:** Every non-key attribute depends **directly** on a candidate key (no transitive dependencies like `student_id -> dept_id -> dept_building`).
+              - pillar: revise
+                content_kind: summary
+                title: SQL & Normalization takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: "`LEFT JOIN` preserves unmatched left rows with `NULL`s. Through 3NF, every non-key column depends on the key, the whole key, and nothing but the key."
+            questions:
+              - code: sql-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: You want to list every student along with their submitted attempt count, including students with zero attempts. Which join preserves students with no matching rows?
+                options:
+                  - INNER JOIN
+                  - LEFT JOIN from students to attempts
+                  - CROSS JOIN without a predicate
+                  - RIGHT JOIN from students to attempts
+                correct_option_index: 1
+                explanation: LEFT JOIN retains every row from the left table (students) and pairs unmatched students with NULL right-side values so they are not dropped.
+              - code: sql-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: A table has primary key (student_id) plus columns (dept_id, dept_building), where dept_building depends only on dept_id. Which anomaly-prone dependency violates 3NF?
+                options:
+                  - Atomic attribute dependency
+                  - Transitive dependency from a non-key column to another non-key column
+                  - Foreign key referential integrity
+                  - Self-join recursion
+                correct_option_index: 1
+                explanation: Because student_id -> dept_id -> dept_building is transitive, changing a department's building requires updating every student row in that department. Splitting departments into their own table satisfies 3NF.
+            subtopics: []
+
+          - slug: tcp-handshake-and-flow-control
+            title: TCP Handshake & Flow Control (Demo)
+            summary: Walk through the 3-way handshake, sequence/ACK numbers, and sliding-window receiver protection.
+            sequence_order: 1
+            estimated_minutes: 18
+            difficulty: intermediate
+            topic_archetype: systems_hardware
+            canonical_key: net.tcp.handshake_flow
+            status: approved
+            provenance:
+              section_ref: topic-sem5-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: The TCP three-way handshake
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Before application bytes flow over TCP, both endpoints synchronize initial sequence numbers (**ISNs**) and confirm bidirectional reachability:
+                  1. **Client -> Server (`SYN`, `seq=x`):** Client proposes its starting sequence number.
+                  2. **Server -> Client (`SYN-ACK`, `seq=y`, `ack=x+1`):** Server acknowledges the client's ISN and proposes its own.
+                  3. **Client -> Server (`ACK`, `ack=y+1`):** Client confirms the server's ISN. Connection is now `ESTABLISHED`.
+              - pillar: learn
+                content_kind: example
+                title: Flow control vs congestion control
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Flow control (end-to-end):** The receiver advertises its remaining buffer space in the TCP header's **receive window (`rwnd`)** so a fast sender does not overwhelm a slow receiver.
+                  - **Congestion control (network-wide):** The sender maintains a **congestion window (`cwnd`)** to avoid saturating intermediate routers.
+
+                  At any moment, unacknowledged bytes in flight cannot exceed `min(cwnd, rwnd)`.
+              - pillar: revise
+                content_kind: summary
+                title: TCP transport takeaway
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: TCP opens reliably with `SYN -> SYN-ACK -> ACK`, uses cumulative byte ACKs for ordering/loss recovery, and bounds bytes in flight by `min(cwnd, rwnd)`.
+            questions:
+              - code: tcp-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: What is the correct message sequence of the standard TCP three-way handshake?
+                options:
+                  - ACK -> SYN -> FIN
+                  - SYN -> SYN-ACK -> ACK
+                  - GET -> 200 OK -> ACK
+                  - SYN -> ACK -> SYN-FIN
+                correct_option_index: 1
+                explanation: The client sends SYN, the server replies with SYN-ACK, and the client completes the handshake with ACK so both sides confirm sequence numbers and reachability.
+              - code: tcp-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: What problem does TCP's advertised receive window (rwnd) directly solve?
+                options:
+                  - Encrypting packet payloads from eavesdroppers
+                  - Preventing a fast sender from overflowing the receiver's socket buffer
+                  - Assigning IP addresses dynamically to new laptops
+                  - Resolving DNS hostnames into IPv4 addresses
+                correct_option_index: 1
+                explanation: The receive window implements end-to-end flow control by telling the sender how many bytes of buffer space the receiver can currently accept.
             subtopics: []

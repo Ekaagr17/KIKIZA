@@ -134,3 +134,104 @@ class WorkerResultRequest(BaseModel):
     duration_ms: int = Field(default=0, ge=0, le=60_000)
     error_summary: dict[str, object] | None = None
     trace: dict[str, object] | None = None
+
+
+class CodingSampleTestPublic(BaseModel):
+    """Visible sample test case — hidden test inputs and expected outputs are NEVER exposed."""
+
+    label: str
+    stdin_text: str
+    expected_output: str
+    sequence_order: int = Field(ge=0)
+
+
+class CodingExerciseSummary(BaseModel):
+    id: uuid.UUID
+    topic_id: uuid.UUID
+    topic_slug: str
+    topic_title: str
+    language: ExecutionLanguage
+    title: str
+    comparison_mode: Literal["exact", "trimmed_lines"]
+    time_limit_ms: int
+    memory_limit_mib: int
+    sample_test_count: int = Field(ge=0)
+    hidden_test_count: int = Field(ge=0)
+    is_demo: bool
+
+
+class CodingExerciseListResponse(BaseModel):
+    items: list[CodingExerciseSummary]
+    total: int = Field(ge=0)
+    execution_enabled: bool
+
+
+class CodingExerciseDetail(BaseModel):
+    id: uuid.UUID
+    topic_id: uuid.UUID
+    topic_slug: str
+    topic_title: str
+    language: ExecutionLanguage
+    title: str
+    prompt: str
+    starter_code: str
+    comparison_mode: Literal["exact", "trimmed_lines"]
+    time_limit_ms: int
+    memory_limit_mib: int
+    trace_step_limit: int
+    sample_tests: list[CodingSampleTestPublic]
+    hidden_test_count: int = Field(ge=0)
+    execution_enabled: bool
+    is_demo: bool
+
+
+class CodingExerciseSubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_code: str = Field(min_length=1, max_length=MAX_SOURCE_BYTES)
+
+    @field_validator("source_code")
+    @classmethod
+    def check_submit_source_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_SOURCE_BYTES:
+            raise ValueError("Source code exceeds 32 KiB limit")
+        return value
+
+
+class CodingExerciseSubmitAccepted(BaseModel):
+    exercise_id: uuid.UUID
+    job_ids: list[uuid.UUID]
+    total_tests: int = Field(ge=0)
+    visible_tests: int = Field(ge=0)
+    hidden_tests: int = Field(ge=0)
+
+
+class CodingExerciseGradeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_ids: list[uuid.UUID] = Field(min_length=1, max_length=25)
+
+
+class CodingTestResultPublic(BaseModel):
+    label: str
+    is_hidden: bool
+    passed: bool
+    actual_stdout: str | None = None
+    expected_output: str | None = None
+    hint_on_fail: str | None = None
+
+
+class CodingSubmissionResponse(BaseModel):
+    submission_id: uuid.UUID
+    exercise_id: uuid.UUID
+    execution_job_id: uuid.UUID
+    passed_count: int = Field(ge=0)
+    total_count: int = Field(ge=0)
+    all_passed: bool
+    test_results: list[CodingTestResultPublic]
+    submitted_at: datetime
+
+
+class CodingSubmissionListResponse(BaseModel):
+    items: list[CodingSubmissionResponse]
+    total: int = Field(ge=0)

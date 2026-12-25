@@ -78,3 +78,50 @@ class AttemptHistoryResponse(BaseModel):
     total: int = Field(ge=0)
     limit: int = Field(ge=1, le=100)
     offset: int = Field(ge=0)
+
+
+class PracticeCatalogItem(BaseModel):
+    """Answer-hidden question item enriched with topic/subject context for Practice Hub."""
+
+    id: uuid.UUID
+    topic_id: uuid.UUID
+    topic_slug: str
+    topic_title: str
+    subject_slug: str
+    subject_title: str
+    semester_number: int = Field(ge=1, le=8)
+    code: str
+    question_type: Literal["mcq"]
+    prompt: str
+    options: list[str]
+    difficulty: DifficultyLevel
+    sequence_order: int = Field(ge=0)
+    is_demo: bool
+
+
+class PracticeCatalogResponse(BaseModel):
+    items: list[PracticeCatalogItem]
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1, le=100)
+    offset: int = Field(ge=0)
+
+
+class MistakeItem(BaseModel):
+    """Question whose most recent attempt by the signed-in student was incorrect."""
+
+    question_id: uuid.UUID
+    question_code: str
+    prompt: str
+    options: list[str]
+    difficulty: DifficultyLevel
+    topic_slug: str
+    topic_title: str
+    subject_slug: str
+    subject_title: str
+    wrong_attempts_count: int = Field(ge=1)
+    last_submitted_at: datetime
+
+
+class MistakeBankResponse(BaseModel):
+    items: list[MistakeItem]
+    total: int = Field(ge=0)

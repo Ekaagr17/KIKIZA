@@ -1,5 +1,6 @@
 """Strictly RBAC-gated admin routes (`role == 'admin'`)."""
 
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -9,13 +10,21 @@ from praxis_api.core.errors import ErrorResponse
 from praxis_api.db.session import get_db_session
 from praxis_api.modules.admin import service
 from praxis_api.modules.admin.schemas import (
+    AdminCurriculumReviewItem,
     AdminCurriculumReviewListResponse,
+    AdminCurriculumTopicListResponse,
     AdminOverviewResponse,
+    AdminUpdateTopicStatusRequest,
+    AdminUpdateUserStatusRequest,
+    AdminUserItem,
+    AdminUserListResponse,
     AdminWorkerStatusResponse,
+    TopicReviewStatus,
 )
 from praxis_api.modules.auth.dependencies import (
     AuthenticatedContext,
     get_app_settings,
+    require_csrf_user,
     require_current_user,
 )
 
@@ -28,6 +37,18 @@ def require_admin_user(
     ctx: Annotated[AuthenticatedContext, Depends(require_current_user)],
 ) -> AuthenticatedContext:
     """Fail closed with HTTP 403 for any non-admin role (students never see admin data)."""
+    if ctx.user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required",
+        )
+    return ctx
+
+
+def require_admin_csrf_user(
+    ctx: Annotated[AuthenticatedContext, Depends(require_csrf_user)],
+) -> AuthenticatedContext:
+    """Fail closed with HTTP 403 for non-admin mutations and missing CSRF tokens."""
     if ctx.user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -86,3 +107,100 @@ async def admin_workers(
     _admin: Annotated[AuthenticatedContext, Depends(require_admin_user)],
 ) -> AdminWorkerStatusResponse:
     return await service.get_worker_status(session, settings=get_app_settings(request))
+
+
+@router.get(
+    "/users",
+    response_model=AdminUserListResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role required"},
+    },
+    summary="List registered accounts for admin user management (admin only)",
+)
+async def admin_list_users(
+    session: DbSession,
+    _admin: Annotated[AuthenticatedContext, Depends(require_admin_user)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> AdminUserListResponse:
+    return await service.list_users(session, limit=limit, offset=offset)
+
+
+@router.patch(
+    "/users/{user_id}/status",
+    response_model=AdminUserItem,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role or CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "User not found"},
+        409: {"model": ErrorResponse, "description": "Cannot deactivate self"},
+    },
+    summary="Activate or deactivate a user account (admin + CSRF only)",
+)
+async def admin_update_user_status(
+    user_id: uuid.UUID,
+    payload: AdminUpdateUserStatusRequest,
+    session: DbSession,
+    admin: Annotated[AuthenticatedContext, Depends(require_admin_csrf_user)],
+) -> AdminUserItem:
+    try:
+        return await service.set_user_active_status(
+            session,
+            acting_admin_id=admin.user.id,
+            target_user_id=user_id,
+            is_active=payload.is_active,
+        )
+    except service.AdminNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except service.AdminConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.get(
+    "/curriculum/topics",
+    response_model=AdminCurriculumTopicListResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role required"},
+    },
+    summary="List curriculum topics for content governance (admin only)",
+)
+async def admin_list_curriculum_topics(
+    session: DbSession,
+    _admin: Annotated[AuthenticatedContext, Depends(require_admin_user)],
+    status_filter: Annotated[TopicReviewStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> AdminCurriculumTopicListResponse:
+    return await service.list_curriculum_topics(
+        session, status_filter=status_filter, limit=limit, offset=offset
+    )
+
+
+@router.patch(
+    "/curriculum/topics/{topic_id}/status",
+    response_model=AdminCurriculumReviewItem,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role or CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "Topic not found"},
+    },
+    summary="Transition topic review status with append-only audit log (admin + CSRF only)",
+)
+async def admin_update_topic_status(
+    topic_id: uuid.UUID,
+    payload: AdminUpdateTopicStatusRequest,
+    session: DbSession,
+    admin: Annotated[AuthenticatedContext, Depends(require_admin_csrf_user)],
+) -> AdminCurriculumReviewItem:
+    try:
+        return await service.update_topic_status_with_audit(
+            session,
+            topic_id=topic_id,
+            to_status=payload.to_status,
+            note=payload.note,
+            reviewer_label=f"admin:{admin.user.display_name}",
+        )
+    except service.AdminNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

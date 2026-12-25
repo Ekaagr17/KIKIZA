@@ -1,12 +1,12 @@
 semester_number: 4
 title: Semester 4
-summary: Synthetic structural slot — awaiting authorized Semester 4 syllabus.
+summary: Synthetic demonstration content covering Process Scheduling Concepts and Shortest Paths / Dijkstra Basics (not official syllabus material).
 sequence_order: 3
 subjects:
   - code: DEMO-401
     slug: demo-slot-sem-4-systems
-    title: Synthetic Structural Slot — Semester 4 (Demo)
-    summary: Placeholder subject verifying systems_hardware archetype.
+    title: Operating Systems & Graph Algorithms (Demo)
+    summary: Synthetic demonstration core subject contrasting CPU scheduling trade-offs and greedy shortest-path algorithms.
     credits: null
     category: demonstration
     subject_kind: core
@@ -17,13 +17,16 @@ subjects:
       import_method: seed_demo
       verification_status: verified
       reviewed_by: demo-seed
+      notes: Synthetic demonstration subject. Zero official syllabus content.
     prerequisites:
       - code: DEMO-301
         relation_type: required
     units:
       - unit_number: 1
-        title: Structural Placeholder Unit (Sem 4)
+        title: Scheduling & Graph Paths (Demo)
+        summary: Analyze fairness vs latency in CPU scheduling and greedy relaxation in weighted graphs.
         sequence_order: 0
+        estimated_hours: 3.0
         status: approved
         provenance:
           section_ref: unit-sem4-1
@@ -32,24 +35,158 @@ subjects:
           reviewed_by: demo-seed
         topics:
           - slug: demo-sem4-systems-slot
-            title: Synthetic Systems & Hardware Slot
-            summary: Placeholder verifying systems_hardware archetype.
+            title: Process Scheduling Concepts (Demo)
+            summary: Compare FCFS and Round Robin scheduling on waiting time, responsiveness, and context-switch overhead.
             sequence_order: 0
+            estimated_minutes: 18
             difficulty: intermediate
             topic_archetype: systems_hardware
+            canonical_key: os.scheduling.fcfs_rr
             status: approved
             provenance:
               section_ref: topic-sem4-1
               import_method: seed_demo
               verification_status: verified
               reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites: []
             content_blocks:
               - pillar: learn
-                content_kind: architecture_diagram
-                title: Placeholder systems diagram block
+                content_kind: explanation
+                title: FCFS vs Round Robin scheduling
                 sequence_order: 0
                 origin_kind: demo
                 status: published
-                body_markdown: Synthetic placeholder demonstrating `systems_hardware` archetype. Replace with authorized curriculum content.
-            questions: []
+                body_markdown: |-
+                  **First-Come, First-Served (FCFS)** is non-preemptive: processes run strictly in arrival order until they finish or block. It is simple and starvation-free, but suffers from the **convoy effect** when one long CPU-bound job stalls several short interactive tasks behind it.
+
+                  **Round Robin (RR)** is preemptive: each ready process receives a fixed **time quantum** `q`. If it has not finished when `q` expires, the OS performs a context switch and places it at the tail of the ready queue.
+              - pillar: learn
+                content_kind: example
+                title: Choosing the time quantum and measuring metrics
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  Two key metrics:
+                  - **Turnaround time** = `completion_time - arrival_time`
+                  - **Waiting time** = `turnaround_time - burst_time`
+
+                  Suppose processes `P1 (burst 10ms)`, `P2 (2ms)`, and `P3 (2ms)` arrive at `t = 0`:
+                  - Under **FCFS**, `P2` waits `10ms` and `P3` waits `12ms` (average wait = `(0 + 10 + 12) / 3 = 7.3ms`).
+                  - Under **RR (`q = 2ms`)**, `P2` finishes at `t = 4ms` and `P3` at `t = 6ms`, dramatically improving interactive response time.
+
+                  If `q` is too **small**, context-switch overhead dominates CPU time. If `q` is very **large**, Round Robin degenerates into FCFS.
+              - pillar: revise
+                content_kind: summary
+                title: Scheduling trade-off summary
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: FCFS is vulnerable to the convoy effect behind long jobs. Round Robin improves fairness and responsiveness, provided the time quantum is significantly larger than context-switch cost.
+            questions:
+              - code: sched-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: foundational
+                origin_kind: demo
+                status: published
+                prompt: What happens to Round Robin scheduling if the time quantum is set far larger than every process's CPU burst?
+                options:
+                  - It minimizes context-switch overhead by starving long processes
+                  - It behaves essentially like First-Come, First-Served (FCFS)
+                  - It executes all processes strictly simultaneously on one core
+                  - It guarantees minimum average turnaround time across all workloads
+                correct_option_index: 1
+                explanation: When every job finishes within a single quantum, no preemption occurs and processes simply run to completion in arrival order, matching FCFS.
+              - code: sched-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: Why is the FCFS convoy effect particularly harmful to interactive workloads?
+                options:
+                  - Short interactive processes sit waiting behind a single long CPU-bound process, hurting response time
+                  - It forces constant context switches every millisecond
+                  - It drops packets inside the TCP handshake
+                  - It violates the binary search tree ordering property
+                correct_option_index: 0
+                explanation: Without preemption, a long-running CPU job monopolizes the processor until completion, delaying every short task queued behind it.
+            subtopics: []
+
+          - slug: shortest-paths-dijkstra
+            title: Shortest Paths & Dijkstra Basics (Demo)
+            summary: Compute single-source shortest paths on non-negative weighted graphs using greedy relaxation and a min-heap.
+            sequence_order: 1
+            estimated_minutes: 22
+            difficulty: intermediate
+            topic_archetype: algorithm_code
+            canonical_key: algo.graphs.dijkstra
+            status: approved
+            provenance:
+              section_ref: topic-sem4-2
+              import_method: seed_demo
+              verification_status: verified
+              reviewed_by: demo-seed
+              notes: Synthetic demonstration topic.
+            prerequisites:
+              - slug: demo-sem3-concept-slot
+                relation_type: recommended
+            content_blocks:
+              - pillar: learn
+                content_kind: explanation
+                title: Greedy edge relaxation
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  **Dijkstra's algorithm** computes shortest paths from a source vertex `s` to all reachable vertices in a graph whose edge weights are **non-negative** (`w(u, v) >= 0`).
+
+                  It initializes `dist[s] = 0` and all other distances to infinity. At each step, it extracts the unsettled vertex `u` with the smallest tentative distance, locks `dist[u]` as final, and **relaxes** each outgoing edge `(u, v)`: if `dist[u] + w(u, v) < dist[v]`, update `dist[v]`.
+              - pillar: learn
+                content_kind: math
+                title: Complexity and the negative-weight restriction
+                sequence_order: 1
+                origin_kind: demo
+                status: published
+                body_markdown: |-
+                  - **Complexity with binary min-heap + adjacency list:** `O((V + E) log V)` — each vertex and relaxed edge interacts with the heap in logarithmic time.
+                  - **Why negative edges break Dijkstra:** Once Dijkstra settles vertex `u`, it assumes no alternative path through another unsettled vertex `x` (with `dist[x] >= dist[u]`) can ever become cheaper than `dist[u]`. A negative edge leaving `x` can violate that invariant and yield a wrong shortest path. Use Bellman-Ford when negative edges exist.
+              - pillar: revise
+                content_kind: summary
+                title: Dijkstra checklist
+                sequence_order: 0
+                origin_kind: demo
+                status: published
+                body_markdown: Verify all edge weights are `>= 0`, use a min-priority queue for `O((V + E) log V)`, and ignore stale heap entries whose popped distance exceeds the current `dist[u]`.
+            questions:
+              - code: dijk-q1
+                question_type: mcq
+                sequence_order: 0
+                difficulty: intermediate
+                origin_kind: demo
+                status: published
+                prompt: What is the time complexity of Dijkstra's algorithm using an adjacency list and a binary min-heap?
+                options:
+                  - O(V + E)
+                  - O((V + E) log V)
+                  - O(V^3)
+                  - O(E^2 log E)
+                correct_option_index: 1
+                explanation: Each vertex extraction and edge relaxation performs binary-heap operations costing O(log V), giving O((V + E) log V) overall.
+              - code: dijk-q2
+                question_type: mcq
+                sequence_order: 1
+                difficulty: advanced
+                origin_kind: demo
+                status: published
+                prompt: Why can Dijkstra's algorithm return an incorrect shortest path when a graph contains negative edge weights?
+                options:
+                  - Min-heaps cannot store negative numbers
+                  - It permanently settles a vertex assuming later paths cannot decrease its cost, which a negative edge can violate
+                  - Negative weights always create an infinite cycle
+                  - Edge relaxation only works on unweighted graphs
+                correct_option_index: 1
+                explanation: Greedy finalization depends on monotonic non-decreasing path costs. A negative edge from a higher-distance unsettled vertex can reduce an already-settled vertex's true shortest distance.
             subtopics: []
