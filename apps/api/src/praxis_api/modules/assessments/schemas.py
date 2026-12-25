@@ -134,6 +134,7 @@ class AssessmentQuestionResult(BaseModel):
 
     question_id: uuid.UUID
     prompt: str
+    options: list[str] = Field(default_factory=list)
     selected_option_index: int | None = None
     is_correct: bool
     points_possible: int = Field(ge=1, le=20)

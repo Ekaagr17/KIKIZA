@@ -12,6 +12,7 @@ from sqlalchemy import engine_from_config, pool
 from praxis_api.core.config import get_settings
 from praxis_api.db.base import Base
 from praxis_api.modules.assessments import models as _assessments_models  # noqa: F401
+from praxis_api.modules.auth import lifecycle as _auth_lifecycle_models  # noqa: F401
 from praxis_api.modules.auth import models as _auth_models  # noqa: F401
 from praxis_api.modules.curriculum import models as _curriculum_models  # noqa: F401
 from praxis_api.modules.execution import models as _execution_models  # noqa: F401

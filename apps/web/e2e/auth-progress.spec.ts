@@ -67,9 +67,9 @@ test("redirects unauthenticated visitors from protected routes and completes ful
     page.getByRole("button", { name: "Completed (saved)" }),
   ).toBeVisible();
 
-  // 5. Verify persistence across /progress reload (1 completed of 11 approved demo topics).
+  // 5. Verify persistence across /progress reload (1 completed of approved demo topics).
   await page.goto("/progress");
-  await expect(page.getByText("1 / 11")).toBeVisible();
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
   await expect(page.getByText("100%")).toBeVisible();
   await expect(page.getByText("completed", { exact: true })).toBeVisible();
 

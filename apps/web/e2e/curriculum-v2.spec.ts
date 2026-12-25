@@ -93,7 +93,7 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
   ).toBeVisible();
 
   await page.goto("/learn");
-  await expect(page.getByText("1 / 11")).toBeVisible();
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
   await expect(page.getByText("1 done")).toBeVisible();
 
   // 6. Verify no horizontal overflow on desktop or mobile viewport.

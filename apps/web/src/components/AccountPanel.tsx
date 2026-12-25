@@ -27,6 +27,161 @@ export function AccountPanel({ initialUser }: { initialUser: UserSummary }) {
 
   const [sessionBusy, setSessionBusy] = useState(false);
 
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [verifyTokenInput, setVerifyTokenInput] = useState("");
+  const [verifyBusy, setVerifyBusy] = useState(false);
+
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  async function handleRequestVerification() {
+    if (!csrfToken) {
+      setVerifyError("Session expired. Please sign in again.");
+      return;
+    }
+    setVerifyBusy(true);
+    setVerifyError(null);
+    setVerifyMessage(null);
+    try {
+      const res = await fetch("/api/v1/auth/request-verification", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken, Accept: "application/json" },
+        credentials: "same-origin",
+      });
+      const body = (await res.json()) as {
+        message?: string;
+        dev_token?: string | null;
+        detail?: string;
+      };
+      if (!res.ok) {
+        setVerifyError(body.detail ?? `Request failed (HTTP ${res.status}).`);
+        return;
+      }
+      setVerifyMessage(
+        body.dev_token
+          ? `${body.message ?? "Verification token prepared."} (Dev token populated below.)`
+          : (body.message ?? "Verification request accepted."),
+      );
+      if (body.dev_token) setVerifyTokenInput(body.dev_token);
+    } catch {
+      setVerifyError("Network error while requesting verification.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
+
+  async function handleConfirmVerification(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    setVerifyBusy(true);
+    setVerifyError(null);
+    setVerifyMessage(null);
+    try {
+      const res = await fetch("/api/v1/auth/verify-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ token: verifyTokenInput.trim() }),
+        credentials: "same-origin",
+      });
+      const body = (await res.json()) as { message?: string; detail?: string };
+      if (!res.ok) {
+        setVerifyError(body.detail ?? `Verification failed (${res.status}).`);
+        return;
+      }
+      setVerifyTokenInput("");
+      setVerifyMessage(body.message ?? "Email verified.");
+    } catch {
+      setVerifyError("Network error while verifying email.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
+
+  async function handleExportData() {
+    setExportBusy(true);
+    setExportError(null);
+    try {
+      const res = await fetch("/api/v1/auth/me/export", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        setExportError(`Export failed (HTTP ${res.status}).`);
+        return;
+      }
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "praxis-personal-data.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError("Network error while exporting data.");
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
+  async function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!csrfToken) {
+      setDeleteError("Session expired. Please sign in again.");
+      return;
+    }
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/v1/auth/me", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken,
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ confirm_password: deletePassword }),
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        let msg = `Could not delete account (HTTP ${res.status}).`;
+        try {
+          const body = (await res.json()) as {
+            error?: { message?: string };
+            detail?: string;
+          };
+          msg = body.error?.message ?? body.detail ?? msg;
+        } catch {
+          // keep fallback
+        }
+        setDeleteError(msg);
+        return;
+      }
+      clearSession();
+      router.push("/");
+      router.refresh();
+    } catch {
+      setDeleteError("Network error while deleting account.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
+
   async function handleSaveProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setProfileError(null);
@@ -204,10 +359,116 @@ export function AccountPanel({ initialUser }: { initialUser: UserSummary }) {
           </button>
         </div>
         <p className="local-note">
-          Email verification, password recovery, and self-serve account deletion
-          are scheduled before public launch.
+          Use the controls below for email verification, personal data export,
+          and self-serve account deletion.
         </p>
       </section>
+
+      <div className="account-grid">
+        <section className="account-section" aria-labelledby="verify-heading">
+          <h2 id="verify-heading" className="section-title">
+            Email verification
+          </h2>
+          <p className="muted-note">
+            Request a single-use verification token (stored only as a SHA-256
+            hash). In production deployments without SMTP, delivery requires an
+            external mail provider.
+          </p>
+          <div className="account-actions" style={{ marginBottom: "0.75rem" }}>
+            <button
+              type="button"
+              className="action-button"
+              disabled={verifyBusy}
+              onClick={handleRequestVerification}
+            >
+              {verifyBusy ? "Working…" : "Request verification token"}
+            </button>
+          </div>
+          <form className="auth-form" onSubmit={handleConfirmVerification}>
+            <label className="auth-field">
+              <span className="viz-label">Verification token</span>
+              <input
+                type="text"
+                className="viz-input"
+                placeholder="Paste verification token"
+                required
+                value={verifyTokenInput}
+                onChange={(e) => setVerifyTokenInput(e.target.value)}
+              />
+            </label>
+            {verifyError && (
+              <div className="viz-error" role="alert">
+                <span>{verifyError}</span>
+              </div>
+            )}
+            {verifyMessage && (
+              <div className="feedback-box feedback-correct" role="status">
+                <span>{verifyMessage}</span>
+              </div>
+            )}
+            <button
+              type="submit"
+              className="action-button action-primary"
+              disabled={verifyBusy}
+            >
+              Verify email
+            </button>
+          </form>
+        </section>
+
+        <section className="account-section" aria-labelledby="data-heading">
+          <h2 id="data-heading" className="section-title">
+            Personal data &amp; deletion
+          </h2>
+          <p className="muted-note">
+            Download a JSON copy of your profile, progress, attempts,
+            assessments, XP ledger, flashcards, and submissions (never includes
+            password hashes or session tokens).
+          </p>
+          <div className="account-actions" style={{ marginBottom: "1rem" }}>
+            <button
+              type="button"
+              className="action-button"
+              disabled={exportBusy}
+              onClick={handleExportData}
+            >
+              {exportBusy ? "Exporting…" : "Export my data (JSON)"}
+            </button>
+          </div>
+          {exportError && (
+            <div className="viz-error" role="alert">
+              <span>{exportError}</span>
+            </div>
+          )}
+          <form className="auth-form" onSubmit={handleDeleteAccount}>
+            <label className="auth-field">
+              <span className="viz-label">
+                Confirm password to permanently delete account
+              </span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                className="viz-input"
+                required
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+              />
+            </label>
+            {deleteError && (
+              <div className="viz-error" role="alert">
+                <span>{deleteError}</span>
+              </div>
+            )}
+            <button
+              type="submit"
+              className="action-button"
+              disabled={deleteBusy}
+            >
+              {deleteBusy ? "Deleting…" : "Delete my account"}
+            </button>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

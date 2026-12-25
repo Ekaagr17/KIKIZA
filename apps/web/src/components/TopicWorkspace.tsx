@@ -13,6 +13,14 @@ import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbenc
 import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
+import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
+import type { VisualizerKind } from "@/lib/simulations/data-structures";
+
+const TOPIC_VISUALIZER_MAP: Record<string, VisualizerKind[]> = {
+  "stacks-and-queues": ["stack", "queue"],
+  "demo-sem3-concept-slot": ["bst"],
+  "shortest-paths-dijkstra": ["dijkstra"],
+};
 import {
   ApiError,
   checkDemoPracticeAnswer,
@@ -105,19 +113,25 @@ export function TopicWorkspace({
     return byPillar;
   }, [topic.content_blocks]);
 
+  const extraVisualizers = TOPIC_VISUALIZER_MAP[topic.slug] ?? [];
+  const [selectedDsViz, setSelectedDsViz] = useState<VisualizerKind>(
+    extraVisualizers[0] ?? "stack",
+  );
+
   const availableTabs = useMemo(
     () =>
       resolveWorkspaceTabs({
         archetype: topic.topic_archetype,
         learnCount: grouped.learn?.length ?? 0,
-        hasVisualize: (grouped.visualize?.length ?? 0) > 0,
+        hasVisualize:
+          (grouped.visualize?.length ?? 0) > 0 || extraVisualizers.length > 0,
         hasExperiment: (grouped.experiment?.length ?? 0) > 0,
         hasPraxisLive: (grouped.praxis_live?.length ?? 0) > 0,
         questionCount: questions.length,
         hasAssess: (grouped.assess?.length ?? 0) > 0,
         reviseCount: grouped.revise?.length ?? 0,
       }),
-    [topic.topic_archetype, grouped, questions.length],
+    [topic.topic_archetype, grouped, questions.length, extraVisualizers.length],
   );
 
   // Binary Search still opens directly on its interactive visualizer centrepiece.
@@ -503,6 +517,37 @@ export function TopicWorkspace({
                 defaultArray={simConfig.defaultArray}
                 defaultTarget={simConfig.defaultTarget}
               />
+            </div>
+          ) : extraVisualizers.length > 0 ? (
+            <div>
+              {extraVisualizers.length > 1 && (
+                <div
+                  className="predict-options"
+                  role="group"
+                  aria-label="Choose interactive visualizer"
+                  style={{ marginBottom: "1rem" }}
+                >
+                  {extraVisualizers.map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      className={
+                        selectedDsViz === kind
+                          ? "action-button action-selected"
+                          : "action-button"
+                      }
+                      onClick={() => setSelectedDsViz(kind)}
+                    >
+                      {kind === "stack"
+                        ? "Stack (LIFO)"
+                        : kind === "queue"
+                          ? "Queue (FIFO)"
+                          : kind.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <DataStructureVisualizer kind={selectedDsViz} />
             </div>
           ) : (
             <p className="muted-note">

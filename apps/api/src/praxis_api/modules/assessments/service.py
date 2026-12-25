@@ -230,6 +230,7 @@ async def get_my_session(
         AssessmentQuestionResult(
             question_id=q.id,
             prompt=q.prompt,
+            options=_validate_string_options(q.options_json),
             selected_option_index=(
                 responses_by_qid[q.id].selected_option_index if q.id in responses_by_qid else None
             ),
@@ -336,6 +337,7 @@ async def submit_assessment_session(
             AssessmentQuestionResult(
                 question_id=q.id,
                 prompt=q.prompt,
+                options=_validate_string_options(q.options_json),
                 selected_option_index=selected_idx,
                 is_correct=is_correct,
                 points_possible=link.points,

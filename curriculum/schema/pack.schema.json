@@ -17,7 +17,26 @@
           "type": "string"
         },
         "content_kind": {
-          "minLength": 1,
+          "enum": [
+            "explanation",
+            "analogy",
+            "math",
+            "example",
+            "exam_note",
+            "diagram_spec",
+            "simulation_ref",
+            "what_if_scenario",
+            "code_lab_ref",
+            "worked_derivation",
+            "architecture_diagram",
+            "checklist",
+            "rubric_note",
+            "cheat_sheet",
+            "mcq",
+            "predict_step",
+            "summary",
+            "flashcards"
+          ],
           "title": "Content Kind",
           "type": "string"
         },
