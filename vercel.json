@@ -1,0 +1,29 @@
+{
+  "services": {
+    "frontend": {
+      "root": "apps/web",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "backend",
+          "format": "url",
+          "env": "PRAXIS_API_INTERNAL_URL"
+        }
+      ]
+    },
+    "backend": {
+      "root": "apps/api",
+      "entrypoint": "app.py"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
+    }
+  ]
+}

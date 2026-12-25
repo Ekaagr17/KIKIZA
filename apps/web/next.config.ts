@@ -48,6 +48,14 @@ const nextConfig: NextConfig = {
     ];
   },
   rewrites() {
+    // Under Vercel Services, top-level vercel.json routes /api/v1/* directly to the
+    // backend service and injects PRAXIS_API_INTERNAL_URL as a private SSR binding.
+    if (
+      process.env.VERCEL === "1" &&
+      process.env.PRAXIS_ENABLE_NEXT_REWRITE !== "true"
+    ) {
+      return [];
+    }
     return [
       {
         source: "/api/v1/:path*",
