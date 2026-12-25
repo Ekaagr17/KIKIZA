@@ -7,6 +7,7 @@ from typing import cast
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from praxis_api.modules.curriculum import repository as curriculum_repo
+from praxis_api.modules.gamification import service as gamification_service
 from praxis_api.modules.practice import repository
 from praxis_api.modules.practice.schemas import (
     AttemptHistoryItem,
@@ -133,6 +134,15 @@ async def submit_authenticated_attempt(
         is_correct=is_correct,
     )
     await progress_repo.mark_topic_in_progress_if_unset(session, user_id=user_id, topic_id=topic.id)
+    if is_correct:
+        await gamification_service.award_xp_event(
+            session,
+            user_id=user_id,
+            source_type="practice_correct",
+            source_ref_id=str(question.id),
+            idempotency_key=f"practice_correct:{user_id}:{question.id}",
+            base_xp=15,
+        )
     await session.commit()
 
     return AttemptSubmitResponse(

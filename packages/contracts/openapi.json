@@ -1,6 +1,1088 @@
 {
   "components": {
     "schemas": {
+      "AchievementItem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "criteria_kind": {
+            "enum": [
+              "xp_total",
+              "streak_days",
+              "topics_completed",
+              "practice_correct",
+              "challenges_completed"
+            ],
+            "title": "Criteria Kind",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "threshold": {
+            "exclusiveMinimum": 0.0,
+            "title": "Threshold",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unlocked": {
+            "title": "Unlocked",
+            "type": "boolean"
+          },
+          "unlocked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlocked At"
+          },
+          "xp_reward": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Xp Reward",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "description",
+          "criteria_kind",
+          "threshold",
+          "xp_reward",
+          "unlocked"
+        ],
+        "title": "AchievementItem",
+        "type": "object"
+      },
+      "AchievementsListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_count": {
+            "minimum": 0.0,
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "unlocked_count": {
+            "minimum": 0.0,
+            "title": "Unlocked Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unlocked_count",
+          "total_count",
+          "items"
+        ],
+        "title": "AchievementsListResponse",
+        "type": "object"
+      },
+      "AdminCurriculumReviewItem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "format": "uuid",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reviewer_label": {
+            "title": "Reviewer Label",
+            "type": "string"
+          },
+          "to_status": {
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_type",
+          "entity_id",
+          "from_status",
+          "to_status",
+          "reviewer_label",
+          "note",
+          "created_at"
+        ],
+        "title": "AdminCurriculumReviewItem",
+        "type": "object"
+      },
+      "AdminCurriculumReviewListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminCurriculumReviewItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminCurriculumReviewListResponse",
+        "type": "object"
+      },
+      "AdminOverviewResponse": {
+        "properties": {
+          "active_users": {
+            "title": "Active Users",
+            "type": "integer"
+          },
+          "active_workers": {
+            "title": "Active Workers",
+            "type": "integer"
+          },
+          "execution_enabled": {
+            "title": "Execution Enabled",
+            "type": "boolean"
+          },
+          "pending_review_topics": {
+            "title": "Pending Review Topics",
+            "type": "integer"
+          },
+          "published_topics": {
+            "title": "Published Topics",
+            "type": "integer"
+          },
+          "total_execution_jobs": {
+            "title": "Total Execution Jobs",
+            "type": "integer"
+          },
+          "total_subjects": {
+            "title": "Total Subjects",
+            "type": "integer"
+          },
+          "total_topics": {
+            "title": "Total Topics",
+            "type": "integer"
+          },
+          "total_users": {
+            "title": "Total Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_users",
+          "active_users",
+          "total_subjects",
+          "total_topics",
+          "published_topics",
+          "pending_review_topics",
+          "total_execution_jobs",
+          "active_workers",
+          "execution_enabled"
+        ],
+        "title": "AdminOverviewResponse",
+        "type": "object"
+      },
+      "AdminWorkerStatusItem": {
+        "properties": {
+          "is_fresh": {
+            "title": "Is Fresh",
+            "type": "boolean"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "runtime_kind": {
+            "title": "Runtime Kind",
+            "type": "string"
+          },
+          "worker_id": {
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id",
+          "runtime_kind",
+          "last_seen_at",
+          "is_fresh"
+        ],
+        "title": "AdminWorkerStatusItem",
+        "type": "object"
+      },
+      "AdminWorkerStatusResponse": {
+        "properties": {
+          "execution_enabled": {
+            "title": "Execution Enabled",
+            "type": "boolean"
+          },
+          "hardened_runtime_confirmed": {
+            "title": "Hardened Runtime Confirmed",
+            "type": "boolean"
+          },
+          "queued_jobs": {
+            "title": "Queued Jobs",
+            "type": "integer"
+          },
+          "running_jobs": {
+            "title": "Running Jobs",
+            "type": "integer"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWorkerStatusItem"
+            },
+            "title": "Workers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "execution_enabled",
+          "hardened_runtime_confirmed",
+          "workers",
+          "queued_jobs",
+          "running_jobs"
+        ],
+        "title": "AdminWorkerStatusResponse",
+        "type": "object"
+      },
+      "AssessmentAnswerSubmission": {
+        "additionalProperties": false,
+        "description": "One submitted MCQ answer (scoring fields are strictly forbidden).",
+        "properties": {
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "selected_option_index": {
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Selected Option Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question_id",
+          "selected_option_index"
+        ],
+        "title": "AssessmentAnswerSubmission",
+        "type": "object"
+      },
+      "AssessmentDetailResponse": {
+        "description": "Public/student assessment detail with answer-hidden questions.",
+        "properties": {
+          "assessment_kind": {
+            "enum": [
+              "topic_quiz",
+              "unit_test",
+              "mock_exam"
+            ],
+            "title": "Assessment Kind",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "passing_score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing Score Pct",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentQuestionPublic"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "time_limit_minutes": {
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Time Limit Minutes",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "assessment_kind",
+          "time_limit_minutes",
+          "passing_score_pct",
+          "total_points",
+          "is_demo",
+          "questions"
+        ],
+        "title": "AssessmentDetailResponse",
+        "type": "object"
+      },
+      "AssessmentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AssessmentListResponse",
+        "type": "object"
+      },
+      "AssessmentQuestionPublic": {
+        "description": "Student-visible assessment question \u2014 NEVER includes correct_option_index or explanation.",
+        "properties": {
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "points": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Points",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question_type": {
+            "title": "Question Type",
+            "type": "string"
+          },
+          "sequence_order": {
+            "minimum": 0.0,
+            "title": "Sequence Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question_id",
+          "question_type",
+          "prompt",
+          "options",
+          "points",
+          "sequence_order",
+          "difficulty"
+        ],
+        "title": "AssessmentQuestionPublic",
+        "type": "object"
+      },
+      "AssessmentQuestionResult": {
+        "description": "Per-question feedback revealed ONLY after a session is submitted or expired.",
+        "properties": {
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "is_correct": {
+            "title": "Is Correct",
+            "type": "boolean"
+          },
+          "points_earned": {
+            "minimum": 0.0,
+            "title": "Points Earned",
+            "type": "integer"
+          },
+          "points_possible": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Points Possible",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "selected_option_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Index"
+          }
+        },
+        "required": [
+          "question_id",
+          "prompt",
+          "is_correct",
+          "points_possible",
+          "points_earned",
+          "explanation"
+        ],
+        "title": "AssessmentQuestionResult",
+        "type": "object"
+      },
+      "AssessmentSessionDetailResponse": {
+        "description": "Student-owned session detail (explanations hidden while in_progress).",
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "assessment_kind": {
+            "enum": [
+              "topic_quiz",
+              "unit_test",
+              "mock_exam"
+            ],
+            "title": "Assessment Kind",
+            "type": "string"
+          },
+          "assessment_slug": {
+            "title": "Assessment Slug",
+            "type": "string"
+          },
+          "assessment_title": {
+            "title": "Assessment Title",
+            "type": "string"
+          },
+          "earned_points": {
+            "minimum": 0.0,
+            "title": "Earned Points",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "passing_score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing Score Pct",
+            "type": "integer"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AssessmentQuestionPublic"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questions"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AssessmentQuestionResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results"
+          },
+          "score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Pct",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "assessment_id",
+          "assessment_slug",
+          "assessment_title",
+          "assessment_kind",
+          "status",
+          "started_at",
+          "expires_at",
+          "earned_points",
+          "total_points",
+          "score_pct",
+          "passing_score_pct",
+          "passed"
+        ],
+        "title": "AssessmentSessionDetailResponse",
+        "type": "object"
+      },
+      "AssessmentSessionListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentSessionSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AssessmentSessionListResponse",
+        "type": "object"
+      },
+      "AssessmentSessionStartResponse": {
+        "description": "Newly created timed session with answer-hidden questions.",
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "assessment_slug": {
+            "title": "Assessment Slug",
+            "type": "string"
+          },
+          "assessment_title": {
+            "title": "Assessment Title",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "passing_score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing Score Pct",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentQuestionPublic"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "assessment_id",
+          "assessment_slug",
+          "assessment_title",
+          "status",
+          "started_at",
+          "expires_at",
+          "total_points",
+          "passing_score_pct",
+          "questions"
+        ],
+        "title": "AssessmentSessionStartResponse",
+        "type": "object"
+      },
+      "AssessmentSessionSummary": {
+        "description": "Signed-in student's assessment session history entry.",
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "assessment_kind": {
+            "enum": [
+              "topic_quiz",
+              "unit_test",
+              "mock_exam"
+            ],
+            "title": "Assessment Kind",
+            "type": "string"
+          },
+          "assessment_slug": {
+            "title": "Assessment Slug",
+            "type": "string"
+          },
+          "assessment_title": {
+            "title": "Assessment Title",
+            "type": "string"
+          },
+          "earned_points": {
+            "minimum": 0.0,
+            "title": "Earned Points",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Pct",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "assessment_id",
+          "assessment_slug",
+          "assessment_title",
+          "assessment_kind",
+          "status",
+          "started_at",
+          "expires_at",
+          "earned_points",
+          "total_points",
+          "score_pct",
+          "passed"
+        ],
+        "title": "AssessmentSessionSummary",
+        "type": "object"
+      },
+      "AssessmentSubmitRequest": {
+        "additionalProperties": false,
+        "description": "Assessment submission payload (client-supplied scores or ownership are rejected).",
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentAnswerSubmission"
+            },
+            "maxItems": 200,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "title": "AssessmentSubmitRequest",
+        "type": "object"
+      },
+      "AssessmentSubmitResponse": {
+        "description": "Server-graded submission outcome with post-submission explanations.",
+        "properties": {
+          "assessment_slug": {
+            "title": "Assessment Slug",
+            "type": "string"
+          },
+          "earned_points": {
+            "minimum": 0.0,
+            "title": "Earned Points",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "passing_score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing Score Pct",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentQuestionResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Pct",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "assessment_slug",
+          "status",
+          "submitted_at",
+          "earned_points",
+          "total_points",
+          "score_pct",
+          "passing_score_pct",
+          "passed",
+          "results"
+        ],
+        "title": "AssessmentSubmitResponse",
+        "type": "object"
+      },
+      "AssessmentSummary": {
+        "description": "Public/student assessment catalog item \u2014 never contains answer keys.",
+        "properties": {
+          "assessment_kind": {
+            "enum": [
+              "topic_quiz",
+              "unit_test",
+              "mock_exam"
+            ],
+            "title": "Assessment Kind",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "passing_score_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing Score Pct",
+            "type": "integer"
+          },
+          "question_count": {
+            "minimum": 0.0,
+            "title": "Question Count",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "time_limit_minutes": {
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Time Limit Minutes",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "total_points": {
+            "minimum": 0.0,
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "assessment_kind",
+          "time_limit_minutes",
+          "passing_score_pct",
+          "question_count",
+          "total_points",
+          "is_demo"
+        ],
+        "title": "AssessmentSummary",
+        "type": "object"
+      },
       "AttemptHistoryItem": {
         "properties": {
           "attempt_id": {
@@ -170,6 +1252,118 @@
         "title": "AuthSessionResponse",
         "type": "object"
       },
+      "ChallengeItem": {
+        "properties": {
+          "challenge_kind": {
+            "enum": [
+              "daily",
+              "weekly"
+            ],
+            "title": "Challenge Kind",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "metric_kind": {
+            "enum": [
+              "practice_correct",
+              "topics_completed",
+              "revision_reviews",
+              "coding_passes"
+            ],
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "period_key": {
+            "title": "Period Key",
+            "type": "string"
+          },
+          "progress_count": {
+            "minimum": 0.0,
+            "title": "Progress Count",
+            "type": "integer"
+          },
+          "target_count": {
+            "exclusiveMinimum": 0.0,
+            "title": "Target Count",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "xp_reward": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Xp Reward",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "description",
+          "challenge_kind",
+          "metric_kind",
+          "period_key",
+          "target_count",
+          "progress_count",
+          "xp_reward",
+          "completed"
+        ],
+        "title": "ChallengeItem",
+        "type": "object"
+      },
+      "ChallengesListResponse": {
+        "properties": {
+          "completed_count": {
+            "minimum": 0.0,
+            "title": "Completed Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_count": {
+            "minimum": 0.0,
+            "title": "Total Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completed_count",
+          "total_count",
+          "items"
+        ],
+        "title": "ChallengesListResponse",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "additionalProperties": false,
         "properties": {
@@ -311,6 +1505,48 @@
           "source_code"
         ],
         "title": "CreateExecutionJobRequest",
+        "type": "object"
+      },
+      "CreateRevisionCardRequest": {
+        "additionalProperties": false,
+        "description": "Personal flashcard creation request (owner is derived strictly from session).",
+        "properties": {
+          "back_text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Back Text",
+            "type": "string"
+          },
+          "difficulty": {
+            "default": "foundational",
+            "enum": [
+              "introductory",
+              "foundational",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "front_text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Front Text",
+            "type": "string"
+          },
+          "topic_slug": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "front_text",
+          "back_text"
+        ],
+        "title": "CreateRevisionCardRequest",
         "type": "object"
       },
       "CurriculumVersionSummary": {
@@ -631,6 +1867,107 @@
         "title": "ExecutionJobDetail",
         "type": "object"
       },
+      "GamificationPreferencesRequest": {
+        "additionalProperties": false,
+        "description": "Privacy preferences update (XP, level, streak, and user_id are strictly server-owned).",
+        "properties": {
+          "leaderboard_opt_in": {
+            "title": "Leaderboard Opt In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "leaderboard_opt_in"
+        ],
+        "title": "GamificationPreferencesRequest",
+        "type": "object"
+      },
+      "GamificationProfileResponse": {
+        "description": "Signed-in student's XP, level progress, streak, and daily cap state.",
+        "properties": {
+          "current_level_xp": {
+            "minimum": 0.0,
+            "title": "Current Level Xp",
+            "type": "integer"
+          },
+          "current_streak": {
+            "minimum": 0.0,
+            "title": "Current Streak",
+            "type": "integer"
+          },
+          "daily_xp_cap": {
+            "minimum": 1.0,
+            "title": "Daily Xp Cap",
+            "type": "integer"
+          },
+          "last_activity_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Activity Date"
+          },
+          "leaderboard_opt_in": {
+            "title": "Leaderboard Opt In",
+            "type": "boolean"
+          },
+          "level": {
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "longest_streak": {
+            "minimum": 0.0,
+            "title": "Longest Streak",
+            "type": "integer"
+          },
+          "next_level_xp": {
+            "minimum": 1.0,
+            "title": "Next Level Xp",
+            "type": "integer"
+          },
+          "today_xp_earned": {
+            "minimum": 0.0,
+            "title": "Today Xp Earned",
+            "type": "integer"
+          },
+          "total_xp": {
+            "minimum": 0.0,
+            "title": "Total Xp",
+            "type": "integer"
+          },
+          "xp_for_next_level": {
+            "minimum": 1.0,
+            "title": "Xp For Next Level",
+            "type": "integer"
+          },
+          "xp_into_level": {
+            "minimum": 0.0,
+            "title": "Xp Into Level",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_xp",
+          "level",
+          "current_level_xp",
+          "next_level_xp",
+          "xp_into_level",
+          "xp_for_next_level",
+          "current_streak",
+          "longest_streak",
+          "leaderboard_opt_in",
+          "today_xp_earned",
+          "daily_xp_cap"
+        ],
+        "title": "GamificationProfileResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -682,6 +2019,68 @@
           "database"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "LeaderboardEntry": {
+        "additionalProperties": false,
+        "description": "Privacy-safe public leaderboard row: strictly omits email, user_id, and auth fields.",
+        "properties": {
+          "current_streak": {
+            "minimum": 0.0,
+            "title": "Current Streak",
+            "type": "integer"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "level": {
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "rank": {
+            "minimum": 1.0,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "total_xp": {
+            "minimum": 0.0,
+            "title": "Total Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "display_name",
+          "level",
+          "total_xp",
+          "current_streak"
+        ],
+        "title": "LeaderboardEntry",
+        "type": "object"
+      },
+      "LeaderboardResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "entries"
+        ],
+        "title": "LeaderboardResponse",
         "type": "object"
       },
       "LoginRequest": {
@@ -924,6 +2323,229 @@
           "password"
         ],
         "title": "RegisterRequest",
+        "type": "object"
+      },
+      "ReviewCardRequest": {
+        "additionalProperties": false,
+        "description": "SM-2 recall quality rating submitted after reviewing a flashcard.",
+        "properties": {
+          "quality": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Quality",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quality"
+        ],
+        "title": "ReviewCardRequest",
+        "type": "object"
+      },
+      "ReviewCardResponse": {
+        "properties": {
+          "card_id": {
+            "format": "uuid",
+            "title": "Card Id",
+            "type": "string"
+          },
+          "new_interval_days": {
+            "minimum": 1.0,
+            "title": "New Interval Days",
+            "type": "integer"
+          },
+          "previous_interval_days": {
+            "minimum": 0.0,
+            "title": "Previous Interval Days",
+            "type": "integer"
+          },
+          "quality": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Quality",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RevisionCardStateResponse"
+          }
+        },
+        "required": [
+          "card_id",
+          "quality",
+          "previous_interval_days",
+          "new_interval_days",
+          "reviewed_at",
+          "state"
+        ],
+        "title": "ReviewCardResponse",
+        "type": "object"
+      },
+      "RevisionCardListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionCardResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "RevisionCardListResponse",
+        "type": "object"
+      },
+      "RevisionCardResponse": {
+        "properties": {
+          "back_text": {
+            "title": "Back Text",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "introductory",
+              "foundational",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "front_text": {
+            "title": "Front Text",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_personal": {
+            "title": "Is Personal",
+            "type": "boolean"
+          },
+          "origin_kind": {
+            "enum": [
+              "authored",
+              "demo",
+              "student"
+            ],
+            "title": "Origin Kind",
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RevisionCardStateResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic_id",
+          "topic_slug",
+          "topic_title",
+          "is_personal",
+          "front_text",
+          "back_text",
+          "difficulty",
+          "origin_kind",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RevisionCardResponse",
+        "type": "object"
+      },
+      "RevisionCardStateResponse": {
+        "properties": {
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "ease_factor": {
+            "minimum": 1.3,
+            "title": "Ease Factor",
+            "type": "number"
+          },
+          "interval_days": {
+            "minimum": 1.0,
+            "title": "Interval Days",
+            "type": "integer"
+          },
+          "last_reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed At"
+          },
+          "repetitions": {
+            "minimum": 0.0,
+            "title": "Repetitions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "repetitions",
+          "interval_days",
+          "ease_factor",
+          "due_at"
+        ],
+        "title": "RevisionCardStateResponse",
         "type": "object"
       },
       "SemesterListResponse": {
@@ -1857,6 +3479,138 @@
         "title": "TopicSummary",
         "type": "object"
       },
+      "TutorCitationResponse": {
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "pillar": {
+            "title": "Pillar",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "topic_slug",
+          "pillar",
+          "title",
+          "excerpt"
+        ],
+        "title": "TutorCitationResponse",
+        "type": "object"
+      },
+      "TutorQuestionRequest": {
+        "additionalProperties": false,
+        "description": "Grounded Socratic tutor question scoped to a single approved topic.",
+        "properties": {
+          "question": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Question",
+            "type": "string"
+          },
+          "student_code": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Code"
+          },
+          "topic_slug": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "question"
+        ],
+        "title": "TutorQuestionRequest",
+        "type": "object"
+      },
+      "TutorQuestionResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/TutorCitationResponse"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "grounded": {
+            "title": "Grounded",
+            "type": "boolean"
+          },
+          "guiding_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guiding Question"
+          },
+          "injection_detected": {
+            "title": "Injection Detected",
+            "type": "boolean"
+          },
+          "mode": {
+            "const": "offline_grounded",
+            "title": "Mode",
+            "type": "string"
+          },
+          "redacted_input_applied": {
+            "title": "Redacted Input Applied",
+            "type": "boolean"
+          },
+          "refused": {
+            "title": "Refused",
+            "type": "boolean"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "topic_slug",
+          "grounded",
+          "refused",
+          "answer",
+          "citations",
+          "redacted_input_applied",
+          "injection_detected"
+        ],
+        "title": "TutorQuestionResponse",
+        "type": "object"
+      },
       "UnitDetail": {
         "properties": {
           "estimated_hours": {
@@ -2258,6 +4012,667 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/curriculum/reviews": {
+      "get": {
+        "operationId": "admin_curriculum_reviews_api_v1_admin_curriculum_reviews_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCurriculumReviewListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Inspect append-only curriculum review audit history (admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "operationId": "admin_overview_api_v1_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "High-level operational, curriculum, and worker metrics (admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/workers": {
+      "get": {
+        "operationId": "admin_workers_api_v1_admin_workers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWorkerStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Inspect execution safety gates, queue counts, and worker heartbeats (admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/ai/tutor": {
+      "post": {
+        "operationId": "ask_ai_tutor_api_v1_ai_tutor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorQuestionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Ask the grounded Socratic AI tutor (offline deterministic mode)",
+        "tags": [
+          "revision-ai"
+        ]
+      }
+    },
+    "/api/v1/assessments": {
+      "get": {
+        "operationId": "list_assessments_api_v1_assessments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List published assessments (no answer keys)",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/sessions/me": {
+      "get": {
+        "operationId": "list_my_assessment_sessions_api_v1_assessments_sessions_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List signed-in student's own assessment session history",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/sessions/{session_id}": {
+      "get": {
+        "operationId": "get_my_assessment_session_api_v1_assessments_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Session not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Fetch a student-owned assessment session (explanations hidden while in progress)",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/sessions/{session_id}/submit": {
+      "post": {
+        "operationId": "submit_my_assessment_session_api_v1_assessments_sessions__session_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSubmitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Session not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Session already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid answer payload"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Submit and grade a student-owned assessment session server-side",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/{slug}": {
+      "get": {
+        "operationId": "get_assessment_api_v1_assessments__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Assessment not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get published assessment details and answer-hidden questions",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
+    "/api/v1/assessments/{slug}/sessions": {
+      "post": {
+        "operationId": "start_assessment_api_v1_assessments__slug__sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionStartResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Assessment not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Start a timed session for a published assessment",
+        "tags": [
+          "assessments"
+        ]
+      }
+    },
     "/api/v1/auth/change-password": {
       "post": {
         "operationId": "change_password_route_api_v1_auth_change_password_post",
@@ -3057,6 +5472,265 @@
         ]
       }
     },
+    "/api/v1/gamification/achievements": {
+      "get": {
+        "operationId": "get_my_achievements_api_v1_gamification_achievements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementsListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List active achievements and unlocked status for the signed-in student",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/challenges": {
+      "get": {
+        "operationId": "get_my_challenges_api_v1_gamification_challenges_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengesListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List active daily/weekly challenges and current period progress",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/leaderboard": {
+      "get": {
+        "operationId": "get_leaderboard_api_v1_gamification_leaderboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get privacy-safe leaderboard of opted-in students only",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/me": {
+      "get": {
+        "operationId": "get_my_gamification_api_v1_gamification_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamificationProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get signed-in student's XP, level progress, streak, and opt-in preference",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
+    "/api/v1/gamification/me/preferences": {
+      "patch": {
+        "operationId": "update_my_gamification_preferences_api_v1_gamification_me_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GamificationPreferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamificationProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Update signed-in student's gamification privacy preferences",
+        "tags": [
+          "gamification"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "description": "Return service liveness metadata alongside a non-fatal DB connectivity probe.",
@@ -3598,6 +6272,320 @@
         "summary": "Submit a graded practice attempt for the signed-in student",
         "tags": [
           "practice"
+        ]
+      }
+    },
+    "/api/v1/revision/cards": {
+      "get": {
+        "operationId": "list_revision_cards_api_v1_revision_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "topic_slug",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionCardListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List shared published curriculum flashcards and the signed-in student's own cards",
+        "tags": [
+          "revision-ai"
+        ]
+      },
+      "post": {
+        "operationId": "create_revision_card_api_v1_revision_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRevisionCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionCardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Create a personal flashcard owned by the signed-in student",
+        "tags": [
+          "revision-ai"
+        ]
+      }
+    },
+    "/api/v1/revision/cards/{card_id}/review": {
+      "post": {
+        "operationId": "review_revision_card_api_v1_revision_cards__card_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewCardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Revision card not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Submit an SM-2 recall quality rating (0..5) and append an immutable review log",
+        "tags": [
+          "revision-ai"
+        ]
+      }
+    },
+    "/api/v1/revision/due": {
+      "get": {
+        "operationId": "list_due_revision_cards_api_v1_revision_due_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "topic_slug",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionCardListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List revision flashcards currently due for review (including unreviewed cards)",
+        "tags": [
+          "revision-ai"
         ]
       }
     },

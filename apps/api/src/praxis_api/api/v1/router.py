@@ -4,11 +4,15 @@ from fastapi import APIRouter
 
 from praxis_api.api.v1.health import router as health_router
 from praxis_api.core.errors import ErrorResponse
+from praxis_api.modules.admin.router import router as admin_router
+from praxis_api.modules.assessments.router import router as assessments_router
 from praxis_api.modules.auth.router import router as auth_router
 from praxis_api.modules.curriculum.router import router as curriculum_router
 from praxis_api.modules.execution.router import router as execution_router
+from praxis_api.modules.gamification.router import router as gamification_router
 from praxis_api.modules.practice.router import router as practice_router
 from praxis_api.modules.progress.router import router as progress_router
+from praxis_api.modules.revision.router import router as revision_router
 
 api_v1_router = APIRouter(
     prefix="/api/v1",
@@ -22,3 +26,7 @@ api_v1_router.include_router(auth_router)
 api_v1_router.include_router(execution_router)
 api_v1_router.include_router(practice_router)
 api_v1_router.include_router(progress_router)
+api_v1_router.include_router(gamification_router)
+api_v1_router.include_router(assessments_router)
+api_v1_router.include_router(revision_router)
+api_v1_router.include_router(admin_router)
