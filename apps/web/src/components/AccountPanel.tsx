@@ -57,9 +57,14 @@ export function AccountPanel({ initialUser }: { initialUser: UserSummary }) {
         message?: string;
         dev_token?: string | null;
         detail?: string;
+        error?: { message?: string };
       };
       if (!res.ok) {
-        setVerifyError(body.detail ?? `Request failed (HTTP ${res.status}).`);
+        setVerifyError(
+          body.error?.message ??
+            body.detail ??
+            `Request failed (HTTP ${res.status}).`,
+        );
         return;
       }
       setVerifyMessage(
@@ -92,9 +97,17 @@ export function AccountPanel({ initialUser }: { initialUser: UserSummary }) {
         body: JSON.stringify({ token: verifyTokenInput.trim() }),
         credentials: "same-origin",
       });
-      const body = (await res.json()) as { message?: string; detail?: string };
+      const body = (await res.json()) as {
+        message?: string;
+        detail?: string;
+        error?: { message?: string };
+      };
       if (!res.ok) {
-        setVerifyError(body.detail ?? `Verification failed (${res.status}).`);
+        setVerifyError(
+          body.error?.message ??
+            body.detail ??
+            `Verification failed (${res.status}).`,
+        );
         return;
       }
       setVerifyTokenInput("");

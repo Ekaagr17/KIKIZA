@@ -110,7 +110,7 @@ class SubjectPrerequisiteRef(BaseModel):
 
 class UnitDetail(BaseModel):
     id: uuid.UUID
-    unit_number: int = Field(ge=1)
+    unit_number: int = Field(ge=0)
     title: str
     summary: str | None = None
     sequence_order: int = Field(ge=0)
@@ -179,7 +179,7 @@ class TopicDetailResponse(BaseModel):
     subject_slug: str
     subject_title: str
     semester_number: int = Field(ge=1, le=8)
-    unit_number: int = Field(ge=1)
+    unit_number: int = Field(ge=0)
     unit_title: str
     prerequisites: list[PrerequisiteRef]
     subtopics: list[TopicSummary] = Field(default_factory=list)

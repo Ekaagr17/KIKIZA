@@ -6,6 +6,7 @@ from datetime import datetime
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from praxis_api.core.content_policy import allowed_content_statuses
 from praxis_api.modules.assessments.models import (
     Assessment,
     AssessmentQuestion,
@@ -35,11 +36,11 @@ async def list_published_assessments(
             PracticeQuestion,
             and_(
                 PracticeQuestion.id == AssessmentQuestion.question_id,
-                PracticeQuestion.status == "published",
+                PracticeQuestion.status.in_(allowed_content_statuses()),
                 PracticeQuestion.origin_kind != "ai_draft",
             ),
         )
-        .where(Assessment.status == "published")
+        .where(Assessment.status.in_(allowed_content_statuses()))
         .group_by(Assessment.id)
         .order_by(Assessment.assessment_kind.asc(), Assessment.slug.asc())
     )
@@ -56,7 +57,7 @@ async def get_published_assessment_by_slug(
         select(Assessment)
         .where(
             Assessment.slug == slug,
-            Assessment.status == "published",
+            Assessment.status.in_(allowed_content_statuses()),
         )
         .limit(1)
     )
@@ -74,7 +75,7 @@ async def list_assessment_questions(
         .join(PracticeQuestion, PracticeQuestion.id == AssessmentQuestion.question_id)
         .where(
             AssessmentQuestion.assessment_id == assessment_id,
-            PracticeQuestion.status == "published",
+            PracticeQuestion.status.in_(allowed_content_statuses()),
             PracticeQuestion.origin_kind != "ai_draft",
         )
         .order_by(AssessmentQuestion.sequence_order.asc())

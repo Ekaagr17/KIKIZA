@@ -12,6 +12,10 @@ from decimal import Decimal
 from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from praxis_api.core.content_policy import (
+    allowed_content_statuses,
+    allowed_hierarchy_statuses,
+)
 from praxis_api.modules.curriculum.models import Semester, Subject, Topic, Unit
 from praxis_api.modules.revision.models import (
     RevisionCard,
@@ -22,7 +26,10 @@ from praxis_api.modules.revision.models import (
 
 def _visibility_predicate(user_id: uuid.UUID) -> ColumnElement[bool]:
     return or_(
-        and_(RevisionCard.owner_user_id.is_(None), RevisionCard.status == "published"),
+        and_(
+            RevisionCard.owner_user_id.is_(None),
+            RevisionCard.status.in_(allowed_content_statuses()),
+        ),
         RevisionCard.owner_user_id == user_id,
     )
 
@@ -50,9 +57,9 @@ async def list_visible_cards(
         )
         .where(
             Semester.curriculum_version_id == curriculum_version_id,
-            Topic.status == "approved",
-            Unit.status == "approved",
-            Subject.status == "approved",
+            Topic.status.in_(allowed_hierarchy_statuses()),
+            Unit.status.in_(allowed_hierarchy_statuses()),
+            Subject.status.in_(allowed_hierarchy_statuses()),
             _visibility_predicate(user_id),
         )
         .order_by(RevisionCard.created_at.asc(), RevisionCard.id.asc())
@@ -88,9 +95,9 @@ async def list_due_cards(
         )
         .where(
             Semester.curriculum_version_id == curriculum_version_id,
-            Topic.status == "approved",
-            Unit.status == "approved",
-            Subject.status == "approved",
+            Topic.status.in_(allowed_hierarchy_statuses()),
+            Unit.status.in_(allowed_hierarchy_statuses()),
+            Subject.status.in_(allowed_hierarchy_statuses()),
             _visibility_predicate(user_id),
             or_(RevisionCardState.id.is_(None), RevisionCardState.due_at <= now),
         )
@@ -121,9 +128,9 @@ async def get_visible_card_by_id(
         .join(Semester, Semester.id == Subject.semester_id)
         .where(
             RevisionCard.id == card_id,
-            Topic.status == "approved",
-            Unit.status == "approved",
-            Subject.status == "approved",
+            Topic.status.in_(allowed_hierarchy_statuses()),
+            Unit.status.in_(allowed_hierarchy_statuses()),
+            Subject.status.in_(allowed_hierarchy_statuses()),
             _visibility_predicate(user_id),
         )
         .limit(1)

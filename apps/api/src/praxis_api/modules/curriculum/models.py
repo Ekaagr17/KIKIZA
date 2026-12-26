@@ -185,7 +185,7 @@ class Unit(TimestampMixin, Base):
         UniqueConstraint("subject_id", "unit_number", name="uq_units_subject_number"),
         UniqueConstraint("subject_id", "sequence_order", name="uq_units_subject_order"),
         CheckConstraint(_CURRICULUM_STATUS_CHECK, name="status_valid"),
-        CheckConstraint("unit_number > 0", name="unit_number_pos"),
+        CheckConstraint("unit_number >= 0", name="unit_number_nonneg"),
         CheckConstraint("sequence_order >= 0", name="sequence_order_nonneg"),
         CheckConstraint(
             "estimated_hours IS NULL OR estimated_hours >= 0", name="estimated_hours_nonneg"

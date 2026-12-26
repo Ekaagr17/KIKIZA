@@ -10,15 +10,23 @@ from praxis_api.core.errors import ErrorResponse
 from praxis_api.db.session import get_db_session
 from praxis_api.modules.admin import service
 from praxis_api.modules.admin.schemas import (
+    AcademicReviewStatus,
+    AdminAcademicReviewQueueItem,
+    AdminAcademicReviewQueueResponse,
     AdminCurriculumReviewItem,
     AdminCurriculumReviewListResponse,
     AdminCurriculumTopicListResponse,
+    AdminIssueReportItem,
+    AdminIssueReportListResponse,
     AdminOverviewResponse,
+    AdminUpdateAcademicReviewRequest,
+    AdminUpdateIssueReportRequest,
     AdminUpdateTopicStatusRequest,
     AdminUpdateUserStatusRequest,
     AdminUserItem,
     AdminUserListResponse,
     AdminWorkerStatusResponse,
+    IssueReportStatus,
     TopicReviewStatus,
 )
 from praxis_api.modules.auth.dependencies import (
@@ -201,6 +209,108 @@ async def admin_update_topic_status(
             to_status=payload.to_status,
             note=payload.note,
             reviewer_label=f"admin:{admin.user.display_name}",
+        )
+    except service.AdminNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get(
+    "/issue-reports",
+    response_model=AdminIssueReportListResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role required"},
+    },
+    summary="List student-submitted content issue reports (admin only)",
+)
+async def admin_list_issue_reports(
+    session: DbSession,
+    _admin: Annotated[AuthenticatedContext, Depends(require_admin_user)],
+    status_filter: Annotated[IssueReportStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> AdminIssueReportListResponse:
+    return await service.list_issue_reports(
+        session, status_filter=status_filter, limit=limit, offset=offset
+    )
+
+
+@router.patch(
+    "/issue-reports/{report_id}",
+    response_model=AdminIssueReportItem,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role or CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "Issue report not found"},
+    },
+    summary="Update a content issue report status (admin + CSRF only)",
+)
+async def admin_update_issue_report(
+    report_id: uuid.UUID,
+    payload: AdminUpdateIssueReportRequest,
+    session: DbSession,
+    _admin: Annotated[AuthenticatedContext, Depends(require_admin_csrf_user)],
+) -> AdminIssueReportItem:
+    try:
+        return await service.update_issue_report_status(
+            session,
+            report_id=report_id,
+            to_status=payload.status,
+            reviewer_note=payload.reviewer_note,
+        )
+    except service.AdminNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get(
+    "/academic-review-queue",
+    response_model=AdminAcademicReviewQueueResponse,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role required"},
+    },
+    summary="List items in the persisted Academic Review Queue (admin only)",
+)
+async def admin_list_academic_review_queue(
+    session: DbSession,
+    _admin: Annotated[AuthenticatedContext, Depends(require_admin_user)],
+    status_filter: Annotated[AcademicReviewStatus | None, Query(alias="status")] = None,
+    subject_code: Annotated[str | None, Query(max_length=32)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> AdminAcademicReviewQueueResponse:
+    return await service.list_academic_review_queue(
+        session,
+        status_filter=status_filter,
+        subject_code=subject_code,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.patch(
+    "/academic-review-queue/{item_id}",
+    response_model=AdminAcademicReviewQueueItem,
+    responses={
+        401: {"model": ErrorResponse, "description": "Authentication required"},
+        403: {"model": ErrorResponse, "description": "Admin role or CSRF check failed"},
+        404: {"model": ErrorResponse, "description": "Academic review item not found"},
+    },
+    summary="Record an auditable reviewer decision on an Academic Review Queue item (admin + CSRF)",
+)
+async def admin_update_academic_review_item(
+    item_id: uuid.UUID,
+    payload: AdminUpdateAcademicReviewRequest,
+    session: DbSession,
+    admin: Annotated[AuthenticatedContext, Depends(require_admin_csrf_user)],
+) -> AdminAcademicReviewQueueItem:
+    try:
+        return await service.update_academic_review_item(
+            session,
+            item_id=item_id,
+            acting_admin_id=admin.user.id,
+            review_status=payload.review_status,
+            reviewer_note=payload.reviewer_note,
         )
     except service.AdminNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

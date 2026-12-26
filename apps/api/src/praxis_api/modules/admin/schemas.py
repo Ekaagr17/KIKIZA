@@ -94,3 +94,64 @@ class AdminUpdateTopicStatusRequest(BaseModel):
 
     to_status: TopicReviewStatus
     note: str | None = Field(default=None, max_length=500)
+
+
+IssueReportStatus = Literal["open", "reviewed", "resolved", "dismissed"]
+
+
+class AdminIssueReportItem(BaseModel):
+    id: uuid.UUID
+    topic_id: uuid.UUID
+    topic_slug: str
+    topic_title: str
+    reporter_display_name: str
+    category: str
+    description: str
+    status: IssueReportStatus
+    reviewer_note: str | None
+    created_at: datetime
+
+
+class AdminIssueReportListResponse(BaseModel):
+    items: list[AdminIssueReportItem]
+    total: int
+
+
+class AdminUpdateIssueReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: IssueReportStatus
+    reviewer_note: str | None = Field(default=None, max_length=1000)
+
+
+AcademicReviewStatus = Literal["needs_review", "approved", "rejected"]
+
+
+class AdminAcademicReviewQueueItem(BaseModel):
+    id: uuid.UUID
+    item_code: str
+    subject_code: str
+    unit_number: int | None
+    topic_id: uuid.UUID | None
+    current_interpretation: str
+    reason_for_uncertainty: str
+    proposed_resolution: str
+    review_status: AcademicReviewStatus
+    reviewer_note: str | None
+    reviewed_at: datetime | None
+    updated_at: datetime
+
+
+class AdminAcademicReviewQueueResponse(BaseModel):
+    items: list[AdminAcademicReviewQueueItem]
+    total: int
+    needs_review_count: int
+    approved_count: int
+    rejected_count: int
+
+
+class AdminUpdateAcademicReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    review_status: AcademicReviewStatus
+    reviewer_note: str | None = Field(default=None, max_length=1000)

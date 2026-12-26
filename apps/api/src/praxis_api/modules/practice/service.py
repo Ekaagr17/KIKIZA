@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from praxis_api.modules.curriculum import repository as curriculum_repo
 from praxis_api.modules.gamification import service as gamification_service
-from praxis_api.modules.practice import repository
+from praxis_api.modules.practice import grading, repository
 from praxis_api.modules.practice.schemas import (
     AttemptHistoryItem,
     AttemptHistoryResponse,
@@ -21,6 +21,7 @@ from praxis_api.modules.practice.schemas import (
     PracticeCatalogResponse,
     PracticeQuestionListResponse,
     PracticeQuestionPublic,
+    QuestionType,
 )
 from praxis_api.modules.progress import repository as progress_repo
 
@@ -66,11 +67,14 @@ async def get_topic_questions(
             id=q.id,
             topic_id=q.topic_id,
             code=q.code,
-            question_type="mcq",
+            question_type=cast(QuestionType, q.question_type),
             prompt=q.prompt,
             options=_validate_string_options(q.options_json),
             difficulty=cast(DifficultyLevel, q.difficulty),
             sequence_order=q.sequence_order,
+            marks=q.marks,
+            expects_multi_select=(q.question_type == "multi_select"),
+            has_numerical_input=(q.question_type == "numerical" and q.tolerance is not None),
             is_demo=q.is_demo,
         )
         for q in rows
@@ -82,7 +86,9 @@ async def check_demo_answer(
     session: AsyncSession,
     *,
     question_id: uuid.UUID,
-    selected_option_index: int,
+    selected_option_index: int | None = None,
+    selected_option_indices: Sequence[int] | None = None,
+    submitted_numerical: float | None = None,
 ) -> DemoCheckResponse:
     """Statelessly grade a published question for unauthenticated demo mode."""
     version = await curriculum_repo.get_active_curriculum_version(session)
@@ -97,9 +103,19 @@ async def check_demo_answer(
 
     question, _ = found
     options = _validate_string_options(question.options_json)
-    _validate_option_bounds(selected_option_index, options)
-
-    is_correct = selected_option_index == question.correct_option_index
+    try:
+        is_correct, _, _, _ = grading.grade_submission(
+            question_type=question.question_type,
+            options=options,
+            correct_option_index=question.correct_option_index,
+            correct_indices=question.correct_indices_json,
+            tolerance=question.tolerance,
+            selected_option_index=selected_option_index,
+            selected_option_indices=selected_option_indices,
+            submitted_numerical=submitted_numerical,
+        )
+    except grading.InvalidSubmissionError as exc:
+        raise OptionOutOfRangeError(str(exc)) from exc
     return DemoCheckResponse(
         question_id=question.id,
         is_correct=is_correct,
@@ -112,7 +128,9 @@ async def submit_authenticated_attempt(
     *,
     user_id: uuid.UUID,
     question_id: uuid.UUID,
-    selected_option_index: int,
+    selected_option_index: int | None = None,
+    selected_option_indices: Sequence[int] | None = None,
+    submitted_numerical: float | None = None,
 ) -> AttemptSubmitResponse:
     """Grade server-side, append immutable attempt row, and advance topic to in_progress."""
     version = await curriculum_repo.get_active_curriculum_version(session)
@@ -127,14 +145,26 @@ async def submit_authenticated_attempt(
 
     question, topic = found
     options = _validate_string_options(question.options_json)
-    _validate_option_bounds(selected_option_index, options)
-
-    is_correct = selected_option_index == question.correct_option_index
+    try:
+        is_correct, stored_idx, stored_indices, stored_num = grading.grade_submission(
+            question_type=question.question_type,
+            options=options,
+            correct_option_index=question.correct_option_index,
+            correct_indices=question.correct_indices_json,
+            tolerance=question.tolerance,
+            selected_option_index=selected_option_index,
+            selected_option_indices=selected_option_indices,
+            submitted_numerical=submitted_numerical,
+        )
+    except grading.InvalidSubmissionError as exc:
+        raise OptionOutOfRangeError(str(exc)) from exc
     attempt = await repository.record_attempt(
         session,
         user_id=user_id,
         question_id=question.id,
-        selected_option_index=selected_option_index,
+        selected_option_index=stored_idx,
+        selected_indices_json=stored_indices,
+        submitted_numerical=stored_num,
         is_correct=is_correct,
     )
     await progress_repo.mark_topic_in_progress_if_unset(session, user_id=user_id, topic_id=topic.id)
@@ -153,6 +183,10 @@ async def submit_authenticated_attempt(
         attempt_id=attempt.id,
         question_id=question.id,
         selected_option_index=attempt.selected_option_index,
+        selected_option_indices=attempt.selected_indices_json,
+        submitted_numerical=(
+            float(attempt.submitted_numerical) if attempt.submitted_numerical is not None else None
+        ),
         is_correct=attempt.is_correct,
         explanation=question.explanation,
         submitted_at=attempt.submitted_at,
@@ -185,6 +219,12 @@ async def get_my_attempts(
             topic_slug=topic.slug,
             topic_title=topic.title,
             selected_option_index=attempt.selected_option_index,
+            selected_option_indices=attempt.selected_indices_json,
+            submitted_numerical=(
+                float(attempt.submitted_numerical)
+                if attempt.submitted_numerical is not None
+                else None
+            ),
             is_correct=attempt.is_correct,
             submitted_at=attempt.submitted_at,
         )
@@ -233,11 +273,14 @@ async def get_practice_catalog(
             subject_title=subject.title,
             semester_number=sem.semester_number,
             code=q.code,
-            question_type="mcq",
+            question_type=cast(QuestionType, q.question_type),
             prompt=q.prompt,
             options=_validate_string_options(q.options_json),
             difficulty=cast(DifficultyLevel, q.difficulty),
             sequence_order=q.sequence_order,
+            marks=q.marks,
+            expects_multi_select=(q.question_type == "multi_select"),
+            has_numerical_input=(q.question_type == "numerical" and q.tolerance is not None),
             is_demo=q.is_demo,
         )
         for q, topic, subject, sem in rows

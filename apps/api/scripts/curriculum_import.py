@@ -268,13 +268,13 @@ def import_pack(
 
     for topic, prereq_slug, rel_type in pending_topic_prereqs:
         prereq_topic = topics_by_slug[prereq_slug]
-        exists = session.execute(
+        tp_exists = session.execute(
             select(TopicPrerequisite).where(
                 TopicPrerequisite.topic_id == topic.id,
                 TopicPrerequisite.prerequisite_topic_id == prereq_topic.id,
             )
         ).scalar_one_or_none()
-        if exists is None:
+        if tp_exists is None:
             session.add(
                 TopicPrerequisite(
                     topic_id=topic.id,

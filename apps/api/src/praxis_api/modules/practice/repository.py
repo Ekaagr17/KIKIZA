@@ -5,6 +5,10 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from praxis_api.core.content_policy import (
+    allowed_content_statuses,
+    allowed_hierarchy_statuses,
+)
 from praxis_api.modules.curriculum.models import Semester, Subject, Topic, Unit
 from praxis_api.modules.practice.models import PracticeQuestion, QuestionAttempt
 
@@ -16,7 +20,7 @@ async def list_student_visible_questions_for_topic(
         select(PracticeQuestion)
         .where(
             PracticeQuestion.topic_id == topic_id,
-            PracticeQuestion.status == "published",
+            PracticeQuestion.status.in_(allowed_content_statuses()),
             PracticeQuestion.origin_kind != "ai_draft",
         )
         .order_by(PracticeQuestion.sequence_order.asc())
@@ -39,12 +43,12 @@ async def get_student_visible_question_with_topic(
         .join(Semester, Semester.id == Subject.semester_id)
         .where(
             PracticeQuestion.id == question_id,
-            PracticeQuestion.status == "published",
+            PracticeQuestion.status.in_(allowed_content_statuses()),
             PracticeQuestion.origin_kind != "ai_draft",
             Semester.curriculum_version_id == curriculum_version_id,
-            Topic.status == "approved",
-            Unit.status == "approved",
-            Subject.status == "approved",
+            Topic.status.in_(allowed_hierarchy_statuses()),
+            Unit.status.in_(allowed_hierarchy_statuses()),
+            Subject.status.in_(allowed_hierarchy_statuses()),
         )
         .limit(1)
     )
@@ -59,11 +63,18 @@ async def record_attempt(
     question_id: uuid.UUID,
     selected_option_index: int,
     is_correct: bool,
+    selected_indices_json: list[int] | None = None,
+    submitted_numerical: object | None = None,
 ) -> QuestionAttempt:
+    from decimal import Decimal
+
+    num_val = submitted_numerical if isinstance(submitted_numerical, Decimal) else None
     attempt = QuestionAttempt(
         user_id=user_id,
         question_id=question_id,
         selected_option_index=selected_option_index,
+        selected_indices_json=selected_indices_json,
+        submitted_numerical=num_val,
         is_correct=is_correct,
     )
     session.add(attempt)
@@ -119,12 +130,12 @@ async def list_practice_catalog(
     from praxis_api.modules.curriculum.models import Unit
 
     filters = [
-        PracticeQuestion.status == "published",
+        PracticeQuestion.status.in_(allowed_content_statuses()),
         PracticeQuestion.origin_kind != "ai_draft",
         Semester.curriculum_version_id == curriculum_version_id,
-        Topic.status == "approved",
-        Unit.status == "approved",
-        Subject.status == "approved",
+        Topic.status.in_(allowed_hierarchy_statuses()),
+        Unit.status.in_(allowed_hierarchy_statuses()),
+        Subject.status.in_(allowed_hierarchy_statuses()),
     ]
     if difficulty is not None:
         filters.append(PracticeQuestion.difficulty == difficulty)
@@ -179,7 +190,7 @@ async def list_user_mistakes(
         .join(Subject, Subject.id == Unit.subject_id)
         .where(
             QuestionAttempt.user_id == user_id,
-            PracticeQuestion.status == "published",
+            PracticeQuestion.status.in_(allowed_content_statuses()),
             PracticeQuestion.origin_kind != "ai_draft",
         )
         .order_by(QuestionAttempt.submitted_at.desc(), QuestionAttempt.id.desc())

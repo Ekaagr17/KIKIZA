@@ -2538,3 +2538,119 @@ a {
     min-height: 40px;
   }
 }
+
+.workspace-tools {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
+.workspace-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.workspace-tools-row .btn-secondary {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  background: var(--bg-recessed);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.workspace-tools-row .btn-secondary.is-active {
+  border-color: var(--accent-mid);
+  color: var(--accent-mid);
+}
+
+.workspace-tools-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.workspace-tools-hint a {
+  color: var(--accent-mid);
+  text-decoration: underline;
+}
+
+.workspace-tools-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.84rem;
+  color: var(--accent-ok);
+}
+
+.workspace-tools-error {
+  margin: 0.6rem 0 0;
+  font-size: 0.84rem;
+  color: var(--accent-err, #ef7b7b);
+}
+
+.workspace-tools-panel {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.workspace-tools-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.workspace-tools-textarea,
+.workspace-tools-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-recessed);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.workspace-tools-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.workspace-tools-footer .btn-primary {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  background: var(--accent-mid);
+  color: #111115;
+  border: 0;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-tools-footer .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.catalog-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.catalog-search-input {
+  flex: 1 1 16rem;
+}
+
+.catalog-kind-select {
+  flex: 0 0 11rem;
+}

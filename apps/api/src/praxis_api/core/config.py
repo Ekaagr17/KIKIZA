@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     praxis_rl_practice_check_ip_max: int = Field(default=60, ge=1, le=1000)
     praxis_rl_practice_check_window_seconds: int = Field(default=60, ge=10, le=3600)
 
+    # Publication policy gate: students normally see ONLY approved/published content.
+    # Local authored preview allows isolated non-production integration testing of
+    # draft/needs_review original content — fails closed in production!
+    praxis_allow_local_authored_preview: bool = False
+
     # PRAXIS LIVE execution safety gates (DISABLED by default — plain Docker runc is dev-only!).
     praxis_execution_enabled: bool = False
     praxis_hardened_runtime_confirmed: bool = False
@@ -108,6 +113,11 @@ class Settings(BaseSettings):
                         "in production"
                     )
                     raise ValueError(msg)
+            if self.praxis_allow_local_authored_preview:
+                msg = (
+                    "PRAXIS_ALLOW_LOCAL_AUTHORED_PREVIEW cannot be true when PRAXIS_ENV=production"
+                )
+                raise ValueError(msg)
             if self.praxis_execution_enabled and not self.praxis_hardened_runtime_confirmed:
                 msg = (
                     "PRAXIS_EXECUTION_ENABLED cannot be true in production without "

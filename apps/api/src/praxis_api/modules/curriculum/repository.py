@@ -5,6 +5,10 @@ import uuid
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from praxis_api.core.content_policy import (
+    allowed_content_statuses,
+    allowed_hierarchy_statuses,
+)
 from praxis_api.modules.curriculum.models import (
     CurriculumSource,
     CurriculumSourceRef,
@@ -26,14 +30,19 @@ class PrerequisiteCycleError(ValueError):
 async def get_active_curriculum_version(
     session: AsyncSession, programme_key: str = "btech-cse"
 ) -> CurriculumVersion | None:
-    """Return the latest approved curriculum version (prefers non-demo over demo)."""
+    """Return the latest visible curriculum version (approved only unless local preview enabled)."""
+    allowed = allowed_hierarchy_statuses()
     stmt = (
         select(CurriculumVersion)
         .where(
             CurriculumVersion.programme_key == programme_key,
-            CurriculumVersion.status == "approved",
+            CurriculumVersion.status.in_(allowed),
         )
-        .order_by(CurriculumVersion.is_demo.asc(), CurriculumVersion.approved_at.desc().nullslast())
+        .order_by(
+            CurriculumVersion.is_demo.asc(),
+            CurriculumVersion.approved_at.desc().nullslast(),
+            CurriculumVersion.created_at.desc(),
+        )
         .limit(1)
     )
     return (await session.execute(stmt)).scalar_one_or_none()
@@ -42,12 +51,13 @@ async def get_active_curriculum_version(
 async def list_semesters_with_counts(
     session: AsyncSession, curriculum_version_id: uuid.UUID
 ) -> list[tuple[Semester, int]]:
-    """Return ordered Semesters 1-8 with count of approved subjects in each."""
+    """Return ordered Semesters 1-8 with count of visible subjects in each."""
+    allowed = allowed_hierarchy_statuses()
     stmt = (
         select(Semester, func.count(Subject.id))
         .outerjoin(
             Subject,
-            (Subject.semester_id == Semester.id) & (Subject.status == "approved"),
+            (Subject.semester_id == Semester.id) & (Subject.status.in_(allowed)),
         )
         .where(Semester.curriculum_version_id == curriculum_version_id)
         .group_by(Semester.id)
@@ -74,10 +84,11 @@ async def list_approved_subjects_in_semester(
     limit: int,
     offset: int,
 ) -> tuple[list[tuple[Subject, int, int]], int]:
-    """Return paginated approved subjects with approved unit and topic counts."""
+    """Return paginated visible subjects with visible unit and topic counts."""
+    allowed = allowed_hierarchy_statuses()
     total_stmt = select(func.count(Subject.id)).where(
         Subject.semester_id == semester_id,
-        Subject.status == "approved",
+        Subject.status.in_(allowed),
     )
     total = int((await session.execute(total_stmt)).scalar_one())
 
@@ -87,9 +98,9 @@ async def list_approved_subjects_in_semester(
             func.count(func.distinct(Unit.id)),
             func.count(func.distinct(Topic.id)),
         )
-        .outerjoin(Unit, (Unit.subject_id == Subject.id) & (Unit.status == "approved"))
-        .outerjoin(Topic, (Topic.unit_id == Unit.id) & (Topic.status == "approved"))
-        .where(Subject.semester_id == semester_id, Subject.status == "approved")
+        .outerjoin(Unit, (Unit.subject_id == Subject.id) & (Unit.status.in_(allowed)))
+        .outerjoin(Topic, (Topic.unit_id == Unit.id) & (Topic.status.in_(allowed)))
+        .where(Subject.semester_id == semester_id, Subject.status.in_(allowed))
         .group_by(Subject.id)
         .order_by(Subject.sequence_order.asc())
         .limit(limit)
@@ -102,13 +113,14 @@ async def list_approved_subjects_in_semester(
 async def get_approved_subject_by_slug(
     session: AsyncSession, curriculum_version_id: uuid.UUID, subject_slug: str
 ) -> tuple[Subject, Semester] | None:
+    allowed = allowed_hierarchy_statuses()
     stmt = (
         select(Subject, Semester)
         .join(Semester, Semester.id == Subject.semester_id)
         .where(
             Semester.curriculum_version_id == curriculum_version_id,
             Subject.slug == subject_slug,
-            Subject.status == "approved",
+            Subject.status.in_(allowed),
         )
         .limit(1)
     )
@@ -119,10 +131,11 @@ async def get_approved_subject_by_slug(
 async def list_approved_units_and_topics(
     session: AsyncSession, subject_id: uuid.UUID
 ) -> tuple[list[Unit], list[Topic], dict[uuid.UUID, list[str]]]:
-    """Return approved units, ordered approved topics, and approved prerequisite slugs."""
+    """Return visible units, ordered visible topics, and visible prerequisite slugs."""
+    allowed = allowed_hierarchy_statuses()
     units_stmt = (
         select(Unit)
-        .where(Unit.subject_id == subject_id, Unit.status == "approved")
+        .where(Unit.subject_id == subject_id, Unit.status.in_(allowed))
         .order_by(Unit.sequence_order.asc())
     )
     units = list((await session.execute(units_stmt)).scalars().all())
@@ -134,7 +147,7 @@ async def list_approved_units_and_topics(
         select(Topic)
         .where(
             Topic.unit_id.in_(unit_ids),
-            Topic.status == "approved",
+            Topic.status.in_(allowed),
             Topic.parent_topic_id.is_(None),
         )
         .order_by(Topic.unit_id.asc(), Topic.sequence_order.asc())
@@ -149,7 +162,7 @@ async def list_approved_units_and_topics(
         .join(Topic, Topic.id == TopicPrerequisite.prerequisite_topic_id)
         .where(
             TopicPrerequisite.topic_id.in_(topic_ids),
-            Topic.status == "approved",
+            Topic.status.in_(allowed),
         )
         .order_by(Topic.sequence_order.asc())
     )
@@ -163,7 +176,8 @@ async def list_approved_units_and_topics(
 async def get_approved_topic_context(
     session: AsyncSession, curriculum_version_id: uuid.UUID, topic_slug: str
 ) -> tuple[Topic, Unit, Subject, Semester] | None:
-    """Resolve an approved topic strictly inside an approved version/subject/unit chain."""
+    """Resolve a visible topic strictly inside a visible version/subject/unit chain."""
+    allowed = allowed_hierarchy_statuses()
     stmt = (
         select(Topic, Unit, Subject, Semester)
         .join(Unit, Unit.id == Topic.unit_id)
@@ -172,9 +186,9 @@ async def get_approved_topic_context(
         .where(
             Semester.curriculum_version_id == curriculum_version_id,
             Topic.slug == topic_slug,
-            Topic.status == "approved",
-            Unit.status == "approved",
-            Subject.status == "approved",
+            Topic.status.in_(allowed),
+            Unit.status.in_(allowed),
+            Subject.status.in_(allowed),
         )
         .limit(1)
     )
@@ -185,13 +199,14 @@ async def get_approved_topic_context(
 async def list_topic_prerequisites(
     session: AsyncSession, topic_id: uuid.UUID
 ) -> list[tuple[Topic, str]]:
-    """Return approved prerequisite topics and their relation types."""
+    """Return visible prerequisite topics and their relation types."""
+    allowed = allowed_hierarchy_statuses()
     stmt = (
         select(Topic, TopicPrerequisite.relation_type)
         .join(TopicPrerequisite, TopicPrerequisite.prerequisite_topic_id == Topic.id)
         .where(
             TopicPrerequisite.topic_id == topic_id,
-            Topic.status == "approved",
+            Topic.status.in_(allowed),
         )
         .order_by(Topic.sequence_order.asc())
     )
@@ -202,12 +217,12 @@ async def list_topic_prerequisites(
 async def list_student_visible_content_blocks(
     session: AsyncSession, topic_id: uuid.UUID
 ) -> list[TopicContentBlock]:
-    """Return ONLY published, non-AI-draft learning content blocks."""
+    """Return published non-AI-draft learning blocks (or draft authored in local preview)."""
     stmt = (
         select(TopicContentBlock)
         .where(
             TopicContentBlock.topic_id == topic_id,
-            TopicContentBlock.status == "published",
+            TopicContentBlock.status.in_(allowed_content_statuses()),
             TopicContentBlock.origin_kind != "ai_draft",
         )
         .order_by(TopicContentBlock.pillar.asc(), TopicContentBlock.sequence_order.asc())
@@ -289,7 +304,7 @@ async def list_subject_prerequisites(
         .join(Subject, Subject.id == SubjectPrerequisite.prerequisite_subject_id)
         .where(
             SubjectPrerequisite.subject_id == subject_id,
-            Subject.status == "approved",
+            Subject.status.in_(allowed_hierarchy_statuses()),
         )
         .order_by(Subject.code.asc())
     )
@@ -302,7 +317,10 @@ async def list_subtopics_for_topic(
 ) -> list[Topic]:
     stmt = (
         select(Topic)
-        .where(Topic.parent_topic_id == parent_topic_id, Topic.status == "approved")
+        .where(
+            Topic.parent_topic_id == parent_topic_id,
+            Topic.status.in_(allowed_hierarchy_statuses()),
+        )
         .order_by(Topic.sequence_order.asc())
     )
     return list((await session.execute(stmt)).scalars().all())
@@ -311,12 +329,15 @@ async def list_subtopics_for_topic(
 async def list_subtopics_by_parents(
     session: AsyncSession, parent_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, list[Topic]]:
-    """Return approved subtopics grouped by parent_topic_id in sequence order."""
+    """Return visible subtopics grouped by parent_topic_id in sequence order."""
     if not parent_ids:
         return {}
     stmt = (
         select(Topic)
-        .where(Topic.parent_topic_id.in_(parent_ids), Topic.status == "approved")
+        .where(
+            Topic.parent_topic_id.in_(parent_ids),
+            Topic.status.in_(allowed_hierarchy_statuses()),
+        )
         .order_by(Topic.parent_topic_id.asc(), Topic.sequence_order.asc())
     )
     grouped: dict[uuid.UUID, list[Topic]] = {}
@@ -329,7 +350,7 @@ async def list_subtopics_by_parents(
 async def get_topic_ref_by_id(session: AsyncSession, topic_id: uuid.UUID) -> tuple[str, str] | None:
     stmt = (
         select(Topic.slug, Topic.title)
-        .where(Topic.id == topic_id, Topic.status == "approved")
+        .where(Topic.id == topic_id, Topic.status.in_(allowed_hierarchy_statuses()))
         .limit(1)
     )
     row = (await session.execute(stmt)).first()

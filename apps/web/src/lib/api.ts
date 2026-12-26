@@ -148,13 +148,25 @@ export function fetchTopicQuestions(
 
 export function checkDemoPracticeAnswer(
   questionId: string,
-  selectedOptionIndex: number,
+  selectedOptionIndex: number | null,
+  extra?: {
+    selectedOptionIndices?: number[];
+    submittedNumerical?: number;
+  },
 ): Promise<DemoCheckResponse> {
   return requestJson<DemoCheckResponse>("/api/v1/practice/check", {
     method: "POST",
     body: {
       question_id: questionId,
-      selected_option_index: selectedOptionIndex,
+      ...(selectedOptionIndex !== null
+        ? { selected_option_index: selectedOptionIndex }
+        : {}),
+      ...(extra?.selectedOptionIndices
+        ? { selected_option_indices: extra.selectedOptionIndices }
+        : {}),
+      ...(extra?.submittedNumerical !== undefined
+        ? { submitted_numerical: extra.submittedNumerical }
+        : {}),
     },
   });
 }
@@ -224,14 +236,28 @@ export function changeAccountPassword(
 
 export function submitQuestionAttempt(
   questionId: string,
-  selectedOptionIndex: number,
+  selectedOptionIndex: number | null,
   csrfToken: string,
+  extra?: {
+    selectedOptionIndices?: number[];
+    submittedNumerical?: number;
+  },
 ): Promise<AttemptSubmitResponse> {
   return requestJson<AttemptSubmitResponse>(
     `/api/v1/questions/${encodeURIComponent(questionId)}/attempts`,
     {
       method: "POST",
-      body: { selected_option_index: selectedOptionIndex },
+      body: {
+        ...(selectedOptionIndex !== null
+          ? { selected_option_index: selectedOptionIndex }
+          : {}),
+        ...(extra?.selectedOptionIndices
+          ? { selected_option_indices: extra.selectedOptionIndices }
+          : {}),
+        ...(extra?.submittedNumerical !== undefined
+          ? { submitted_numerical: extra.submittedNumerical }
+          : {}),
+      },
       csrfToken,
     },
   );
@@ -290,5 +316,274 @@ export function fetchMyAttempts(
       cookieHeader: opts.cookieHeader,
       signal: opts.signal,
     },
+  );
+}
+
+export type IssueCategory =
+  | "typo"
+  | "incorrect_explanation"
+  | "broken_example"
+  | "missing_content"
+  | "other";
+
+export interface TopicBookmarkState {
+  topic_slug: string;
+  bookmarked: boolean;
+}
+
+export interface TopicNoteState {
+  topic_slug: string;
+  body_markdown: string;
+  updated_at?: string | null;
+}
+
+export interface ContentIssueCreated {
+  id: string;
+  topic_slug: string;
+  category: IssueCategory;
+  status: "open" | "reviewed" | "resolved" | "dismissed";
+  created_at: string;
+}
+
+export function fetchTopicBookmark(
+  topicSlug: string,
+  opts: { signal?: AbortSignal } = {},
+): Promise<TopicBookmarkState> {
+  return requestJson<TopicBookmarkState>(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/bookmark`,
+    opts,
+  );
+}
+
+export function setTopicBookmark(
+  topicSlug: string,
+  bookmarked: boolean,
+  csrfToken: string,
+): Promise<TopicBookmarkState> {
+  return requestJson<TopicBookmarkState>(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/bookmark`,
+    {
+      method: bookmarked ? "PUT" : "DELETE",
+      csrfToken,
+    },
+  );
+}
+
+export function fetchTopicNote(
+  topicSlug: string,
+  opts: { signal?: AbortSignal } = {},
+): Promise<TopicNoteState> {
+  return requestJson<TopicNoteState>(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/note`,
+    opts,
+  );
+}
+
+export function saveTopicNote(
+  topicSlug: string,
+  bodyMarkdown: string,
+  csrfToken: string,
+): Promise<TopicNoteState> {
+  return requestJson<TopicNoteState>(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/note`,
+    {
+      method: "PUT",
+      body: { body_markdown: bodyMarkdown },
+      csrfToken,
+    },
+  );
+}
+
+export function reportTopicIssue(
+  topicSlug: string,
+  category: IssueCategory,
+  description: string,
+  csrfToken: string,
+): Promise<ContentIssueCreated> {
+  return requestJson<ContentIssueCreated>(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/report-issue`,
+    {
+      method: "POST",
+      body: { category, description },
+      csrfToken,
+    },
+  );
+}
+
+export interface CreatedRevisionCard {
+  id: string;
+  topic_slug: string;
+  front_text: string;
+  back_text: string;
+  difficulty: "introductory" | "foundational" | "intermediate" | "advanced";
+}
+
+export function createRevisionCard(
+  payload: {
+    topic_slug: string;
+    front_text: string;
+    back_text: string;
+    difficulty?: "introductory" | "foundational" | "intermediate" | "advanced";
+  },
+  csrfToken: string,
+): Promise<CreatedRevisionCard> {
+  return requestJson<CreatedRevisionCard>("/api/v1/revision/cards", {
+    method: "POST",
+    body: payload,
+    csrfToken,
+  });
+}
+
+export interface BookmarkEntry {
+  topic_id: string;
+  topic_slug: string;
+  topic_title: string;
+  subject_slug: string;
+  subject_title: string;
+  semester_number: number;
+  created_at: string;
+}
+
+export interface NoteSearchEntry {
+  topic_slug: string;
+  topic_title: string;
+  subject_slug: string;
+  subject_title: string;
+  semester_number: number;
+  body_markdown: string;
+  updated_at: string;
+}
+
+export interface StudentAnalyticsData {
+  total_topics: number;
+  viewed_topics: number;
+  completed_topics: number;
+  total_attempts: number;
+  correct_attempts: number;
+  accuracy_pct: number | null;
+  completed_assessments: number;
+  unfinished_assessments: number;
+  due_flashcards: number;
+  total_reviews: number;
+  semesters: {
+    semester_number: number;
+    total_topics: number;
+    completed_topics: number;
+  }[];
+  subjects: {
+    subject_slug: string;
+    subject_code: string;
+    subject_title: string;
+    semester_number: number;
+    total_topics: number;
+    completed_topics: number;
+  }[];
+  weak_topics: {
+    topic_slug: string;
+    topic_title: string;
+    subject_title: string;
+    attempts: number;
+    accuracy_pct: number;
+  }[];
+  recent_lessons: {
+    topic_slug: string;
+    topic_title: string;
+    subject_slug: string;
+    subject_title: string;
+    status: ProgressStatus;
+    scroll_pct: number;
+    last_viewed_at: string;
+  }[];
+}
+
+export function deleteTopicNote(
+  topicSlug: string,
+  csrfToken: string,
+): Promise<{ topic_slug: string; deleted: boolean }> {
+  return requestJson(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/note`,
+    {
+      method: "DELETE",
+      csrfToken,
+    },
+  );
+}
+
+export function fetchBookmarks(
+  opts: { signal?: AbortSignal } = {},
+): Promise<{ items: BookmarkEntry[]; total: number }> {
+  return requestJson("/api/v1/me/progress/bookmarks", opts);
+}
+
+export function searchMyNotes(
+  query: string,
+  opts: { signal?: AbortSignal } = {},
+): Promise<{ items: NoteSearchEntry[]; total: number }> {
+  const qs = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "";
+  return requestJson(`/api/v1/me/progress/notes${qs}`, opts);
+}
+
+export function saveReadingPosition(
+  topicSlug: string,
+  scrollPct: number,
+  csrfToken: string,
+): Promise<{ topic_slug: string; scroll_pct: number; last_viewed_at: string }> {
+  return requestJson(
+    `/api/v1/me/progress/topics/${encodeURIComponent(topicSlug)}/reading-position`,
+    {
+      method: "PUT",
+      body: { scroll_pct: Math.max(0, Math.min(100, Math.round(scrollPct))) },
+      csrfToken,
+    },
+  );
+}
+
+export function fetchStudentAnalytics(
+  opts: { signal?: AbortSignal } = {},
+): Promise<StudentAnalyticsData> {
+  return requestJson("/api/v1/me/progress/analytics", opts);
+}
+
+export interface AcademicReviewItem {
+  id: string;
+  item_code: string;
+  subject_code: string;
+  unit_number: number | null;
+  topic_id: string | null;
+  current_interpretation: string;
+  reason_for_uncertainty: string;
+  proposed_resolution: string;
+  review_status: "needs_review" | "approved" | "rejected";
+  reviewer_note: string | null;
+  reviewed_at: string | null;
+  updated_at: string;
+}
+
+export interface AcademicReviewQueueData {
+  items: AcademicReviewItem[];
+  total: number;
+  needs_review_count: number;
+  approved_count: number;
+  rejected_count: number;
+}
+
+export function fetchAcademicReviewQueue(
+  opts: { status?: string; signal?: AbortSignal } = {},
+): Promise<AcademicReviewQueueData> {
+  const qs = opts.status ? `?status=${encodeURIComponent(opts.status)}` : "";
+  return requestJson(`/api/v1/admin/academic-review-queue${qs}`, opts);
+}
+
+export function updateAcademicReviewItem(
+  itemId: string,
+  payload: {
+    review_status: "needs_review" | "approved" | "rejected";
+    reviewer_note?: string;
+  },
+  csrfToken: string,
+): Promise<AcademicReviewItem> {
+  return requestJson(
+    `/api/v1/admin/academic-review-queue/${encodeURIComponent(itemId)}`,
+    { method: "PATCH", body: payload, csrfToken },
   );
 }

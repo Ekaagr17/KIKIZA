@@ -94,6 +94,147 @@
         "title": "AchievementsListResponse",
         "type": "object"
       },
+      "AdminAcademicReviewQueueItem": {
+        "properties": {
+          "current_interpretation": {
+            "title": "Current Interpretation",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "proposed_resolution": {
+            "title": "Proposed Resolution",
+            "type": "string"
+          },
+          "reason_for_uncertainty": {
+            "title": "Reason For Uncertainty",
+            "type": "string"
+          },
+          "review_status": {
+            "enum": [
+              "needs_review",
+              "approved",
+              "rejected"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Note"
+          },
+          "subject_code": {
+            "title": "Subject Code",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          },
+          "unit_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_code",
+          "subject_code",
+          "unit_number",
+          "topic_id",
+          "current_interpretation",
+          "reason_for_uncertainty",
+          "proposed_resolution",
+          "review_status",
+          "reviewer_note",
+          "reviewed_at",
+          "updated_at"
+        ],
+        "title": "AdminAcademicReviewQueueItem",
+        "type": "object"
+      },
+      "AdminAcademicReviewQueueResponse": {
+        "properties": {
+          "approved_count": {
+            "title": "Approved Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAcademicReviewQueueItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "needs_review_count": {
+            "title": "Needs Review Count",
+            "type": "integer"
+          },
+          "rejected_count": {
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "needs_review_count",
+          "approved_count",
+          "rejected_count"
+        ],
+        "title": "AdminAcademicReviewQueueResponse",
+        "type": "object"
+      },
       "AdminCurriculumReviewItem": {
         "properties": {
           "created_at": {
@@ -256,6 +397,101 @@
         "title": "AdminCurriculumTopicListResponse",
         "type": "object"
       },
+      "AdminIssueReportItem": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reporter_display_name": {
+            "title": "Reporter Display Name",
+            "type": "string"
+          },
+          "reviewer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Note"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "reviewed",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic_id",
+          "topic_slug",
+          "topic_title",
+          "reporter_display_name",
+          "category",
+          "description",
+          "status",
+          "reviewer_note",
+          "created_at"
+        ],
+        "title": "AdminIssueReportItem",
+        "type": "object"
+      },
+      "AdminIssueReportListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminIssueReportItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminIssueReportListResponse",
+        "type": "object"
+      },
       "AdminOverviewResponse": {
         "properties": {
           "active_users": {
@@ -307,6 +543,69 @@
           "execution_enabled"
         ],
         "title": "AdminOverviewResponse",
+        "type": "object"
+      },
+      "AdminUpdateAcademicReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "review_status": {
+            "enum": [
+              "needs_review",
+              "approved",
+              "rejected"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewer_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Note"
+          }
+        },
+        "required": [
+          "review_status"
+        ],
+        "title": "AdminUpdateAcademicReviewRequest",
+        "type": "object"
+      },
+      "AdminUpdateIssueReportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reviewer_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Note"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "reviewed",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AdminUpdateIssueReportRequest",
         "type": "object"
       },
       "AdminUpdateTopicStatusRequest": {
@@ -1303,10 +1602,35 @@
             "title": "Selected Option Index",
             "type": "integer"
           },
+          "selected_option_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Indices"
+          },
           "submitted_at": {
             "format": "date-time",
             "title": "Submitted At",
             "type": "string"
+          },
+          "submitted_numerical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted Numerical"
           },
           "topic_slug": {
             "title": "Topic Slug",
@@ -1371,15 +1695,45 @@
         "description": "Authenticated attempt submission (user_id is strictly derived from session).",
         "properties": {
           "selected_option_index": {
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Selected Option Index",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Index"
+          },
+          "selected_option_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Indices"
+          },
+          "submitted_numerical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted Numerical"
           }
         },
-        "required": [
-          "selected_option_index"
-        ],
         "title": "AttemptSubmitRequest",
         "type": "object"
       },
@@ -1408,10 +1762,35 @@
             "title": "Selected Option Index",
             "type": "integer"
           },
+          "selected_option_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Indices"
+          },
           "submitted_at": {
             "format": "date-time",
             "title": "Submitted At",
             "type": "string"
+          },
+          "submitted_numerical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted Numerical"
           }
         },
         "required": [
@@ -1441,6 +1820,75 @@
           "csrf_token"
         ],
         "title": "AuthSessionResponse",
+        "type": "object"
+      },
+      "BookmarkItem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "subject_slug": {
+            "title": "Subject Slug",
+            "type": "string"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "format": "uuid",
+            "title": "Topic Id",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_id",
+          "topic_slug",
+          "topic_title",
+          "subject_slug",
+          "subject_title",
+          "semester_number",
+          "created_at"
+        ],
+        "title": "BookmarkItem",
+        "type": "object"
+      },
+      "BookmarkListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookmarkItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "BookmarkListResponse",
         "type": "object"
       },
       "ChallengeItem": {
@@ -2094,6 +2542,82 @@
         "title": "ContentBlockResponse",
         "type": "object"
       },
+      "ContentIssueCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "typo",
+              "incorrect_explanation",
+              "broken_example",
+              "missing_content",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "description"
+        ],
+        "title": "ContentIssueCreateRequest",
+        "type": "object"
+      },
+      "ContentIssueResponse": {
+        "properties": {
+          "category": {
+            "enum": [
+              "typo",
+              "incorrect_explanation",
+              "broken_example",
+              "missing_content",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "reviewed",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic_slug",
+          "category",
+          "status",
+          "created_at"
+        ],
+        "title": "ContentIssueResponse",
+        "type": "object"
+      },
       "CreateExecutionJobRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2276,15 +2800,47 @@
             "type": "string"
           },
           "selected_option_index": {
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Selected Option Index",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Index"
+          },
+          "selected_option_indices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Option Indices"
+          },
+          "submitted_numerical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted Numerical"
           }
         },
         "required": [
-          "question_id",
-          "selected_option_index"
+          "question_id"
         ],
         "title": "DemoCheckRequest",
         "type": "object"
@@ -2880,6 +3436,92 @@
         "title": "MistakeItem",
         "type": "object"
       },
+      "NoteDeleteResponse": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "deleted"
+        ],
+        "title": "NoteDeleteResponse",
+        "type": "object"
+      },
+      "NoteSearchItem": {
+        "properties": {
+          "body_markdown": {
+            "title": "Body Markdown",
+            "type": "string"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "subject_slug": {
+            "title": "Subject Slug",
+            "type": "string"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "topic_title",
+          "subject_slug",
+          "subject_title",
+          "semester_number",
+          "body_markdown",
+          "updated_at"
+        ],
+        "title": "NoteSearchItem",
+        "type": "object"
+      },
+      "NoteSearchResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoteSearchItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "NoteSearchResponse",
+        "type": "object"
+      },
       "PersonalDataExportResponse": {
         "properties": {
           "assessment_sessions": {
@@ -2992,6 +3634,16 @@
             "title": "Difficulty",
             "type": "string"
           },
+          "expects_multi_select": {
+            "default": false,
+            "title": "Expects Multi Select",
+            "type": "boolean"
+          },
+          "has_numerical_input": {
+            "default": false,
+            "title": "Has Numerical Input",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -3000,6 +3652,12 @@
           "is_demo": {
             "title": "Is Demo",
             "type": "boolean"
+          },
+          "marks": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Marks",
+            "type": "integer"
           },
           "options": {
             "items": {
@@ -3013,7 +3671,19 @@
             "type": "string"
           },
           "question_type": {
-            "const": "mcq",
+            "enum": [
+              "mcq",
+              "predict_output",
+              "debug_python",
+              "coding_python",
+              "numerical",
+              "conceptual",
+              "true_false",
+              "application",
+              "multi_select",
+              "code_output",
+              "debugging"
+            ],
             "title": "Question Type",
             "type": "string"
           },
@@ -3132,7 +3802,7 @@
         "type": "object"
       },
       "PracticeQuestionPublic": {
-        "description": "Student-visible question \u2014 NEVER includes correct_option_index or explanation.",
+        "description": "Student-visible question \u2014 NEVER includes correct answers, tolerance, or explanation.",
         "properties": {
           "code": {
             "title": "Code",
@@ -3148,6 +3818,16 @@
             "title": "Difficulty",
             "type": "string"
           },
+          "expects_multi_select": {
+            "default": false,
+            "title": "Expects Multi Select",
+            "type": "boolean"
+          },
+          "has_numerical_input": {
+            "default": false,
+            "title": "Has Numerical Input",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -3156,6 +3836,12 @@
           "is_demo": {
             "title": "Is Demo",
             "type": "boolean"
+          },
+          "marks": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Marks",
+            "type": "integer"
           },
           "options": {
             "items": {
@@ -3169,7 +3855,19 @@
             "type": "string"
           },
           "question_type": {
-            "const": "mcq",
+            "enum": [
+              "mcq",
+              "predict_output",
+              "debug_python",
+              "coding_python",
+              "numerical",
+              "conceptual",
+              "true_false",
+              "application",
+              "multi_select",
+              "code_output",
+              "debugging"
+            ],
             "title": "Question Type",
             "type": "string"
           },
@@ -3290,6 +3988,99 @@
           "verification_status"
         ],
         "title": "ProvenanceSummary",
+        "type": "object"
+      },
+      "ReadingPositionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scroll_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Scroll Pct",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scroll_pct"
+        ],
+        "title": "ReadingPositionRequest",
+        "type": "object"
+      },
+      "ReadingPositionResponse": {
+        "properties": {
+          "last_viewed_at": {
+            "format": "date-time",
+            "title": "Last Viewed At",
+            "type": "string"
+          },
+          "scroll_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Scroll Pct",
+            "type": "integer"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "scroll_pct",
+          "last_viewed_at"
+        ],
+        "title": "ReadingPositionResponse",
+        "type": "object"
+      },
+      "RecentLessonItem": {
+        "properties": {
+          "last_viewed_at": {
+            "format": "date-time",
+            "title": "Last Viewed At",
+            "type": "string"
+          },
+          "scroll_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Scroll Pct",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_slug": {
+            "title": "Subject Slug",
+            "type": "string"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "topic_title",
+          "subject_slug",
+          "subject_title",
+          "status",
+          "scroll_pct",
+          "last_viewed_at"
+        ],
+        "title": "RecentLessonItem",
         "type": "object"
       },
       "RegisterRequest": {
@@ -3667,6 +4458,33 @@
         "title": "RevisionCardStateResponse",
         "type": "object"
       },
+      "SemesterCompletionItem": {
+        "properties": {
+          "completed_topics": {
+            "minimum": 0.0,
+            "title": "Completed Topics",
+            "type": "integer"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "total_topics": {
+            "minimum": 0.0,
+            "title": "Total Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "semester_number",
+          "total_topics",
+          "completed_topics"
+        ],
+        "title": "SemesterCompletionItem",
+        "type": "object"
+      },
       "SemesterListResponse": {
         "properties": {
           "curriculum_version": {
@@ -3806,6 +4624,113 @@
         "title": "SingleTopicProgressResponse",
         "type": "object"
       },
+      "StudentAnalyticsResponse": {
+        "properties": {
+          "accuracy_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Pct"
+          },
+          "completed_assessments": {
+            "minimum": 0.0,
+            "title": "Completed Assessments",
+            "type": "integer"
+          },
+          "completed_topics": {
+            "minimum": 0.0,
+            "title": "Completed Topics",
+            "type": "integer"
+          },
+          "correct_attempts": {
+            "minimum": 0.0,
+            "title": "Correct Attempts",
+            "type": "integer"
+          },
+          "due_flashcards": {
+            "minimum": 0.0,
+            "title": "Due Flashcards",
+            "type": "integer"
+          },
+          "recent_lessons": {
+            "items": {
+              "$ref": "#/components/schemas/RecentLessonItem"
+            },
+            "title": "Recent Lessons",
+            "type": "array"
+          },
+          "semesters": {
+            "items": {
+              "$ref": "#/components/schemas/SemesterCompletionItem"
+            },
+            "title": "Semesters",
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectCompletionItem"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "total_attempts": {
+            "minimum": 0.0,
+            "title": "Total Attempts",
+            "type": "integer"
+          },
+          "total_reviews": {
+            "minimum": 0.0,
+            "title": "Total Reviews",
+            "type": "integer"
+          },
+          "total_topics": {
+            "minimum": 0.0,
+            "title": "Total Topics",
+            "type": "integer"
+          },
+          "unfinished_assessments": {
+            "minimum": 0.0,
+            "title": "Unfinished Assessments",
+            "type": "integer"
+          },
+          "viewed_topics": {
+            "minimum": 0.0,
+            "title": "Viewed Topics",
+            "type": "integer"
+          },
+          "weak_topics": {
+            "items": {
+              "$ref": "#/components/schemas/WeakTopicItem"
+            },
+            "title": "Weak Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total_topics",
+          "viewed_topics",
+          "completed_topics",
+          "total_attempts",
+          "correct_attempts",
+          "completed_assessments",
+          "unfinished_assessments",
+          "due_flashcards",
+          "total_reviews",
+          "semesters",
+          "subjects",
+          "weak_topics",
+          "recent_lessons"
+        ],
+        "title": "StudentAnalyticsResponse",
+        "type": "object"
+      },
       "StudentProgressSummaryResponse": {
         "properties": {
           "completed_topics": {
@@ -3850,6 +4775,48 @@
           "items"
         ],
         "title": "StudentProgressSummaryResponse",
+        "type": "object"
+      },
+      "SubjectCompletionItem": {
+        "properties": {
+          "completed_topics": {
+            "minimum": 0.0,
+            "title": "Completed Topics",
+            "type": "integer"
+          },
+          "semester_number": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Semester Number",
+            "type": "integer"
+          },
+          "subject_code": {
+            "title": "Subject Code",
+            "type": "string"
+          },
+          "subject_slug": {
+            "title": "Subject Slug",
+            "type": "string"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "total_topics": {
+            "minimum": 0.0,
+            "title": "Total Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subject_slug",
+          "subject_code",
+          "subject_title",
+          "semester_number",
+          "total_topics",
+          "completed_topics"
+        ],
+        "title": "SubjectCompletionItem",
         "type": "object"
       },
       "SubjectDetailResponse": {
@@ -4218,6 +5185,24 @@
         "title": "SubtopicSummary",
         "type": "object"
       },
+      "TopicBookmarkStateResponse": {
+        "properties": {
+          "bookmarked": {
+            "title": "Bookmarked",
+            "type": "boolean"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "bookmarked"
+        ],
+        "title": "TopicBookmarkStateResponse",
+        "type": "object"
+      },
       "TopicDetailResponse": {
         "properties": {
           "content_blocks": {
@@ -4369,7 +5354,7 @@
             "type": "string"
           },
           "unit_number": {
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Unit Number",
             "type": "integer"
           },
@@ -4394,6 +5379,51 @@
           "provenance"
         ],
         "title": "TopicDetailResponse",
+        "type": "object"
+      },
+      "TopicNoteResponse": {
+        "properties": {
+          "body_markdown": {
+            "title": "Body Markdown",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "body_markdown"
+        ],
+        "title": "TopicNoteResponse",
+        "type": "object"
+      },
+      "TopicNoteUpsertRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body_markdown": {
+            "maxLength": 10000,
+            "title": "Body Markdown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body_markdown"
+        ],
+        "title": "TopicNoteUpsertRequest",
         "type": "object"
       },
       "TopicProgressItem": {
@@ -4780,7 +5810,7 @@
             "type": "array"
           },
           "unit_number": {
-            "minimum": 1.0,
+            "minimum": 0.0,
             "title": "Unit Number",
             "type": "integer"
           }
@@ -4906,6 +5936,42 @@
           "token"
         ],
         "title": "VerifyEmailRequest",
+        "type": "object"
+      },
+      "WeakTopicItem": {
+        "properties": {
+          "accuracy_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy Pct",
+            "type": "integer"
+          },
+          "attempts": {
+            "minimum": 1.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "subject_title": {
+            "title": "Subject Title",
+            "type": "string"
+          },
+          "topic_slug": {
+            "title": "Topic Slug",
+            "type": "string"
+          },
+          "topic_title": {
+            "title": "Topic Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_slug",
+          "topic_title",
+          "subject_title",
+          "attempts",
+          "accuracy_pct"
+        ],
+        "title": "WeakTopicItem",
         "type": "object"
       },
       "WorkerClaimRequest": {
@@ -5147,6 +6213,223 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/academic-review-queue": {
+      "get": {
+        "operationId": "admin_list_academic_review_queue_api_v1_admin_academic_review_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_review",
+                    "approved",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAcademicReviewQueueResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List items in the persisted Academic Review Queue (admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/academic-review-queue/{item_id}": {
+      "patch": {
+        "operationId": "admin_update_academic_review_item_api_v1_admin_academic_review_queue__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateAcademicReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAcademicReviewQueueItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role or CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Academic review item not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Record an auditable reviewer decision on an Academic Review Queue item (admin + CSRF)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/curriculum/reviews": {
       "get": {
         "operationId": "admin_curriculum_reviews_api_v1_admin_curriculum_reviews_get",
@@ -5430,6 +6713,207 @@
           }
         },
         "summary": "Transition topic review status with append-only audit log (admin + CSRF only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/issue-reports": {
+      "get": {
+        "operationId": "admin_list_issue_reports_api_v1_admin_issue_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "reviewed",
+                    "resolved",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIssueReportListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List student-submitted content issue reports (admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/issue-reports/{report_id}": {
+      "patch": {
+        "operationId": "admin_update_issue_report_api_v1_admin_issue_reports__report_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateIssueReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIssueReportItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Admin role or CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Issue report not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Update a content issue report status (admin + CSRF only)",
         "tags": [
           "admin"
         ]
@@ -8334,6 +9818,158 @@
         ]
       }
     },
+    "/api/v1/me/progress/analytics": {
+      "get": {
+        "operationId": "get_student_analytics_api_v1_me_progress_analytics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentAnalyticsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Persisted student analytics across semesters, subjects, assessments, and revision",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/bookmarks": {
+      "get": {
+        "operationId": "list_bookmarks_api_v1_me_progress_bookmarks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookmarkListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "List signed-in student's bookmarked topics",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/notes": {
+      "get": {
+        "operationId": "search_notes_api_v1_me_progress_notes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Search signed-in student's private notes across topics",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
     "/api/v1/me/progress/topics/{topic_slug}": {
       "get": {
         "operationId": "get_topic_progress_api_v1_me_progress_topics__topic_slug__get",
@@ -8491,6 +10127,664 @@
           }
         },
         "summary": "Update signed-in student's progress status for one topic",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/topics/{topic_slug}/bookmark": {
+      "delete": {
+        "operationId": "delete_topic_bookmark_api_v1_me_progress_topics__topic_slug__bookmark_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicBookmarkStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Remove a topic bookmark for the signed-in student",
+        "tags": [
+          "progress"
+        ]
+      },
+      "get": {
+        "operationId": "get_topic_bookmark_api_v1_me_progress_topics__topic_slug__bookmark_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicBookmarkStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Check whether the signed-in student bookmarked a topic",
+        "tags": [
+          "progress"
+        ]
+      },
+      "put": {
+        "operationId": "add_topic_bookmark_api_v1_me_progress_topics__topic_slug__bookmark_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicBookmarkStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Bookmark a topic for the signed-in student",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/topics/{topic_slug}/note": {
+      "delete": {
+        "operationId": "delete_topic_note_api_v1_me_progress_topics__topic_slug__note_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteDeleteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Delete signed-in student's private note for a topic",
+        "tags": [
+          "progress"
+        ]
+      },
+      "get": {
+        "operationId": "get_topic_note_api_v1_me_progress_topics__topic_slug__note_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicNoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Get signed-in student's private note for a topic",
+        "tags": [
+          "progress"
+        ]
+      },
+      "put": {
+        "operationId": "upsert_topic_note_api_v1_me_progress_topics__topic_slug__note_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopicNoteUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicNoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Create or update signed-in student's private note for a topic",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/topics/{topic_slug}/reading-position": {
+      "put": {
+        "operationId": "update_reading_position_api_v1_me_progress_topics__topic_slug__reading_position_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingPositionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingPositionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Persist reading scroll progress (0..100%) for a lesson topic",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/me/progress/topics/{topic_slug}/report-issue": {
+      "post": {
+        "operationId": "report_topic_issue_api_v1_me_progress_topics__topic_slug__report_issue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_slug",
+            "required": true,
+            "schema": {
+              "title": "Topic Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentIssueCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentIssueResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Topic not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unexpected internal error"
+          }
+        },
+        "summary": "Report a content issue on a topic for admin review",
         "tags": [
           "progress"
         ]

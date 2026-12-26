@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AcademicReviewQueuePanel } from "@/components/admin/AcademicReviewQueuePanel";
 import { AdminConsole } from "@/components/admin/AdminConsole";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -16,6 +17,7 @@ export default function AdminPage() {
       <SiteHeader active="admin" />
       <main id="main-content" className="main-content main-wide">
         <AdminConsole />
+        <AcademicReviewQueuePanel />
       </main>
     </div>
   );

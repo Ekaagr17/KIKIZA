@@ -10,9 +10,12 @@ import type {
 import { useAuth } from "@/components/AuthProvider";
 import { CodingExercisePanel } from "@/components/praxis-live/CodingExercisePanel";
 import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbench";
+import { MathText } from "@/components/MathText";
+import { MermaidDiagram } from "@/components/MermaidDiagram";
 import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
+import { StudentWorkspaceTools } from "@/components/StudentWorkspaceTools";
 import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
 import type { VisualizerKind } from "@/lib/simulations/data-structures";
 
@@ -152,6 +155,12 @@ export function TopicWorkspace({
     null,
   );
   const [practiceError, setPracticeError] = useState<string | null>(null);
+  const [multiSelections, setMultiSelections] = useState<
+    Record<string, number[]>
+  >({});
+  const [numericInputs, setNumericInputs] = useState<Record<string, string>>(
+    {},
+  );
 
   const [prediction, setPrediction] = useState<
     "left" | "right" | "found" | null
@@ -214,7 +223,14 @@ export function TopicWorkspace({
     }
   }
 
-  async function handleAnswerQuestion(questionId: string, optionIndex: number) {
+  async function handleAnswerQuestion(
+    questionId: string,
+    optionIndex: number | null,
+    extra?: {
+      selectedOptionIndices?: number[];
+      submittedNumerical?: number;
+    },
+  ) {
     setPracticeError(null);
     setCheckingQuestionId(questionId);
     try {
@@ -223,11 +239,12 @@ export function TopicWorkspace({
           questionId,
           optionIndex,
           csrfToken,
+          extra,
         );
         setFeedbackByQuestion((prev) => ({
           ...prev,
           [questionId]: {
-            selectedIndex: optionIndex,
+            selectedIndex: optionIndex ?? -1,
             isCorrect: res.is_correct,
             explanation: res.explanation,
             persisted: true,
@@ -235,11 +252,15 @@ export function TopicWorkspace({
         }));
         setServerAttemptCount((c) => c + 1);
       } else {
-        const res = await checkDemoPracticeAnswer(questionId, optionIndex);
+        const res = await checkDemoPracticeAnswer(
+          questionId,
+          optionIndex,
+          extra,
+        );
         setFeedbackByQuestion((prev) => ({
           ...prev,
           [questionId]: {
-            selectedIndex: optionIndex,
+            selectedIndex: optionIndex ?? -1,
             isCorrect: res.is_correct,
             explanation: res.explanation,
             persisted: false,
@@ -408,6 +429,8 @@ export function TopicWorkspace({
         </div>
       </header>
 
+      <StudentWorkspaceTools topicSlug={topic.slug} />
+
       {subtopics.length > 0 && (
         <nav
           className="subtopic-nav-panel"
@@ -550,10 +573,46 @@ export function TopicWorkspace({
               <DataStructureVisualizer kind={selectedDsViz} />
             </div>
           ) : (
-            <p className="muted-note">
-              No visualization configured for this topic yet.
-            </p>
+            (() => {
+              const diagramBlocks = (grouped.visualize ?? []).filter(
+                (b) =>
+                  b.content_kind === "diagram_spec" &&
+                  typeof b.payload_json?.code === "string",
+              );
+              if (diagramBlocks.length > 0) {
+                return (
+                  <div style={{ display: "grid", gap: "1rem" }}>
+                    {diagramBlocks.map((b) => (
+                      <MermaidDiagram
+                        key={b.id}
+                        title={b.title}
+                        code={String(b.payload_json.code)}
+                      />
+                    ))}
+                  </div>
+                );
+              }
+              return (
+                <p className="muted-note">
+                  No visualization configured for this topic yet.
+                </p>
+              );
+            })()
           )}
+          {simBlock &&
+            (grouped.visualize ?? [])
+              .filter(
+                (b) =>
+                  b.content_kind === "diagram_spec" &&
+                  typeof b.payload_json?.code === "string",
+              )
+              .map((b) => (
+                <MermaidDiagram
+                  key={b.id}
+                  title={b.title}
+                  code={String(b.payload_json.code)}
+                />
+              ))}
         </div>
       )}
 
@@ -729,40 +788,151 @@ export function TopicWorkspace({
             {questions.map((question, qIdx) => {
               const feedback = feedbackByQuestion[question.id];
               const isBusy = checkingQuestionId === question.id;
+              const isMulti =
+                question.question_type === "multi_select" ||
+                question.expects_multi_select;
+              const isNumericInput = Boolean(question.has_numerical_input);
+              const selectedSet = multiSelections[question.id] ?? [];
+              const numVal = numericInputs[question.id] ?? "";
               return (
                 <article key={question.id} className="practice-item">
-                  <p className="eyebrow">Question {qIdx + 1}</p>
-                  <h2 className="practice-prompt">{question.prompt}</h2>
-                  <div
-                    className="practice-options"
-                    role="group"
-                    aria-label={question.prompt}
-                  >
-                    {question.options.map((opt, oIdx) => {
-                      const chosen = feedback?.selectedIndex === oIdx;
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          disabled={isBusy}
-                          className={
-                            chosen
-                              ? "option-button option-chosen"
-                              : "option-button"
-                          }
-                          aria-pressed={chosen}
-                          onClick={() =>
-                            handleAnswerQuestion(question.id, oIdx)
-                          }
-                        >
-                          <span className="mono option-key">
-                            {String.fromCharCode(65 + oIdx)}
-                          </span>
-                          <span>{opt}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <p className="eyebrow">
+                    Question {qIdx + 1} ·{" "}
+                    {question.question_type.replace(/_/g, " ")} ·{" "}
+                    {question.marks ?? 1}{" "}
+                    {(question.marks ?? 1) === 1 ? "mark" : "marks"}
+                  </p>
+                  <h2 className="practice-prompt">
+                    <MathText text={question.prompt} />
+                  </h2>
+                  {isMulti ? (
+                    <div
+                      className="practice-options"
+                      role="group"
+                      aria-label={`${question.prompt} (select all that apply)`}
+                    >
+                      {question.options.map((opt, oIdx) => {
+                        const checked = selectedSet.includes(oIdx);
+                        return (
+                          <label
+                            key={opt}
+                            className={
+                              checked
+                                ? "option-button option-chosen"
+                                : "option-button"
+                            }
+                            style={{ cursor: "pointer" }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isBusy}
+                              onChange={() =>
+                                setMultiSelections((prev) => {
+                                  const cur = prev[question.id] ?? [];
+                                  const next = cur.includes(oIdx)
+                                    ? cur.filter((x) => x !== oIdx)
+                                    : [...cur, oIdx];
+                                  return { ...prev, [question.id]: next };
+                                })
+                              }
+                            />
+                            <span className="mono option-key">
+                              {String.fromCharCode(65 + oIdx)}
+                            </span>
+                            <span>{opt}</span>
+                          </label>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        disabled={isBusy || selectedSet.length === 0}
+                        onClick={() =>
+                          handleAnswerQuestion(question.id, null, {
+                            selectedOptionIndices: selectedSet,
+                          })
+                        }
+                      >
+                        Submit selected ({selectedSet.length})
+                      </button>
+                    </div>
+                  ) : isNumericInput ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const parsed = Number(numVal.trim());
+                        if (!numVal.trim() || !Number.isFinite(parsed)) {
+                          setPracticeError(
+                            "Enter a valid finite decimal or negative number.",
+                          );
+                          return;
+                        }
+                        void handleAnswerQuestion(question.id, null, {
+                          submittedNumerical: parsed,
+                        });
+                      }}
+                      style={{
+                        display: "flex",
+                        gap: "0.6rem",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                      }}
+                    >
+                      <input
+                        type="number"
+                        step="any"
+                        aria-label={`Numerical answer for question ${qIdx + 1}`}
+                        className="workspace-tools-select"
+                        placeholder="e.g. -2.5 or 42"
+                        value={numVal}
+                        onChange={(e) =>
+                          setNumericInputs((prev) => ({
+                            ...prev,
+                            [question.id]: e.target.value,
+                          }))
+                        }
+                      />
+                      <button
+                        type="submit"
+                        className="btn-primary"
+                        disabled={isBusy || !numVal.trim()}
+                      >
+                        Check answer
+                      </button>
+                    </form>
+                  ) : (
+                    <div
+                      className="practice-options"
+                      role="group"
+                      aria-label={question.prompt}
+                    >
+                      {question.options.map((opt, oIdx) => {
+                        const chosen = feedback?.selectedIndex === oIdx;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            disabled={isBusy}
+                            className={
+                              chosen
+                                ? "option-button option-chosen"
+                                : "option-button"
+                            }
+                            aria-pressed={chosen}
+                            onClick={() =>
+                              handleAnswerQuestion(question.id, oIdx)
+                            }
+                          >
+                            <span className="mono option-key">
+                              {String.fromCharCode(65 + oIdx)}
+                            </span>
+                            <span>{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   {feedback && (
                     <div
                       className={
@@ -775,7 +945,9 @@ export function TopicWorkspace({
                       <strong>
                         {feedback.isCorrect ? "Correct." : "Not quite."}
                       </strong>{" "}
-                      <span>{feedback.explanation}</span>
+                      <span>
+                        <MathText text={feedback.explanation} />
+                      </span>
                       {feedback.persisted && (
                         <span className="attempt-saved-note">
                           {" "}

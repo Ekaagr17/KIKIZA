@@ -330,6 +330,8 @@ def _ensure_block(session: Session, topic: Topic, spec: dict[str, object]) -> bo
     ).scalar_one_or_none()
     if existing is not None:
         return False
+    raw_payload = spec.get("payload_json")
+    payload = dict(raw_payload) if isinstance(raw_payload, dict) else {}
     session.add(
         TopicContentBlock(
             topic_id=topic.id,
@@ -337,9 +339,7 @@ def _ensure_block(session: Session, topic: Topic, spec: dict[str, object]) -> bo
             content_kind=str(spec["content_kind"]),
             title=str(spec["title"]),
             body_markdown=str(spec["body_markdown"]) if spec.get("body_markdown") else None,
-            payload_json=dict(spec["payload_json"])
-            if isinstance(spec.get("payload_json"), dict)
-            else {},
+            payload_json=payload,
             sequence_order=int(str(spec["sequence_order"])),
             origin_kind="demo",
             status="published",

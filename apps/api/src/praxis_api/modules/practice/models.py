@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
@@ -10,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     Text,
     UniqueConstraint,
     func,
@@ -21,7 +23,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 from praxis_api.db.base import Base
 from praxis_api.modules.curriculum.models import TimestampMixin
 
-_QUESTION_TYPE_CHECK = "question_type IN ('mcq', 'predict_output', 'debug_python', 'coding_python')"
+_QUESTION_TYPE_CHECK = (
+    "question_type IN ("
+    "'mcq', 'predict_output', 'debug_python', 'coding_python', "
+    "'numerical', 'conceptual', 'true_false', 'application', "
+    "'multi_select', 'code_output', 'debugging'"
+    ")"
+)
 _DIFFICULTY_CHECK = "difficulty IN ('introductory', 'foundational', 'intermediate', 'advanced')"
 _ORIGIN_CHECK = "origin_kind IN ('authored', 'demo', 'ai_draft')"
 _STATUS_CHECK = "status IN ('draft', 'reviewed', 'published')"
@@ -39,6 +47,7 @@ class PracticeQuestion(TimestampMixin, Base):
         CheckConstraint(_ORIGIN_CHECK, name="origin_kind_valid"),
         CheckConstraint(_STATUS_CHECK, name="status_valid"),
         CheckConstraint("sequence_order >= 0", name="sequence_order_nonneg"),
+        CheckConstraint("marks >= 1", name="marks_pos"),
         CheckConstraint(
             "jsonb_typeof(options_json) = 'array' AND jsonb_array_length(options_json) >= 2",
             name="options_array_min2",
@@ -64,6 +73,9 @@ class PracticeQuestion(TimestampMixin, Base):
     prompt: Mapped[str] = mapped_column(Text, nullable=False)
     options_json: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     correct_option_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    correct_indices_json: Mapped[list[int] | None] = mapped_column(JSONB, nullable=True)
+    tolerance: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
+    marks: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
     difficulty: Mapped[str] = mapped_column(
         Text, nullable=False, server_default=text("'foundational'")
@@ -100,6 +112,8 @@ class QuestionAttempt(Base):
         ForeignKey("practice_questions.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     selected_option_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    selected_indices_json: Mapped[list[int] | None] = mapped_column(JSONB, nullable=True)
+    submitted_numerical: Mapped[Decimal | None] = mapped_column(Numeric(18, 6), nullable=True)
     is_correct: Mapped[bool] = mapped_column(Boolean, nullable=False)
     submitted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

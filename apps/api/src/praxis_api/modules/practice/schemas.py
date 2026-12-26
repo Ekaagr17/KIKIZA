@@ -7,19 +7,35 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 DifficultyLevel = Literal["introductory", "foundational", "intermediate", "advanced"]
+QuestionType = Literal[
+    "mcq",
+    "predict_output",
+    "debug_python",
+    "coding_python",
+    "numerical",
+    "conceptual",
+    "true_false",
+    "application",
+    "multi_select",
+    "code_output",
+    "debugging",
+]
 
 
 class PracticeQuestionPublic(BaseModel):
-    """Student-visible question — NEVER includes correct_option_index or explanation."""
+    """Student-visible question — NEVER includes correct answers, tolerance, or explanation."""
 
     id: uuid.UUID
     topic_id: uuid.UUID
     code: str
-    question_type: Literal["mcq"]
+    question_type: QuestionType
     prompt: str
     options: list[str]
     difficulty: DifficultyLevel
     sequence_order: int = Field(ge=0)
+    marks: int = Field(default=1, ge=1)
+    expects_multi_select: bool = False
+    has_numerical_input: bool = False
     is_demo: bool
 
 
@@ -35,7 +51,9 @@ class DemoCheckRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     question_id: uuid.UUID
-    selected_option_index: int = Field(ge=0, le=50)
+    selected_option_index: int | None = Field(default=None, ge=0, le=50)
+    selected_option_indices: list[int] | None = Field(default=None, max_length=50)
+    submitted_numerical: float | None = Field(default=None, allow_inf_nan=False)
 
 
 class DemoCheckResponse(BaseModel):
@@ -49,13 +67,17 @@ class AttemptSubmitRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    selected_option_index: int = Field(ge=0, le=50)
+    selected_option_index: int | None = Field(default=None, ge=0, le=50)
+    selected_option_indices: list[int] | None = Field(default=None, max_length=50)
+    submitted_numerical: float | None = Field(default=None, allow_inf_nan=False)
 
 
 class AttemptSubmitResponse(BaseModel):
     attempt_id: uuid.UUID
     question_id: uuid.UUID
     selected_option_index: int = Field(ge=0)
+    selected_option_indices: list[int] | None = None
+    submitted_numerical: float | None = None
     is_correct: bool
     explanation: str
     submitted_at: datetime
@@ -69,6 +91,8 @@ class AttemptHistoryItem(BaseModel):
     topic_slug: str
     topic_title: str
     selected_option_index: int = Field(ge=0)
+    selected_option_indices: list[int] | None = None
+    submitted_numerical: float | None = None
     is_correct: bool
     submitted_at: datetime
 
@@ -91,11 +115,14 @@ class PracticeCatalogItem(BaseModel):
     subject_title: str
     semester_number: int = Field(ge=1, le=8)
     code: str
-    question_type: Literal["mcq"]
+    question_type: QuestionType
     prompt: str
     options: list[str]
     difficulty: DifficultyLevel
     sequence_order: int = Field(ge=0)
+    marks: int = Field(default=1, ge=1)
+    expects_multi_select: bool = False
+    has_numerical_input: bool = False
     is_demo: bool
 
 

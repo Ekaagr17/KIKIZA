@@ -92,6 +92,8 @@ jobs:
       DATABASE_URL: postgresql+psycopg://praxis:ci-test-password-only@127.0.0.1:5432/praxis
       PRAXIS_COOKIE_SECURE: "false"
       PRAXIS_API_INTERNAL_URL: http://127.0.0.1:8000
+      # Allow all desktop+mobile Playwright specs to register fresh accounts from 127.0.0.1 in CI.
+      PRAXIS_RL_REGISTER_IP_MAX: "50"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -141,9 +143,9 @@ jobs:
       - name: Install Playwright Chromium
         run: npx --workspace @praxis/web playwright install --with-deps chromium
 
-      - name: Migrate, seed & import demo pack, start API, and run Playwright E2E
+      - name: Migrate, seed demo & E2E fixtures, start API, and run Playwright E2E
         run: |
-          (cd apps/api && uv run alembic upgrade head && uv run python scripts/seed_demo.py && uv run python scripts/curriculum_import.py)
+          (cd apps/api && uv run alembic upgrade head && uv run python scripts/seed_demo.py && uv run python scripts/curriculum_import.py && uv run python scripts/seed_cycle1_demo.py && uv run python scripts/seed_cycle2_demo.py && uv run python scripts/seed_v62_e2e_fixture.py)
           (cd apps/api && uv run uvicorn praxis_api.main:app --host 127.0.0.1 --port 8000) &
           API_PID=$!
           trap 'kill "$API_PID" 2>/dev/null || true; wait "$API_PID" 2>/dev/null || true' EXIT
@@ -160,3 +162,26 @@ jobs:
             exit 1
           fi
           npm run test:e2e
+
+  java-lab-check:
+    name: Java Lab Toolchain Check (Temurin JDK 21)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Verify javac version and compile generic Java OOP smoke fixture
+        run: |
+          javac -version
+          python apps/api/scripts/verify_java_snippets.py

@@ -3,12 +3,12 @@ import Link from "next/link";
 import type { SubjectSummary } from "@praxis/contracts";
 import { DemoBanner } from "@/components/DemoBanner";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SubjectCatalogFilter } from "@/components/SubjectCatalogFilter";
 import {
   fetchProgressSummary,
   fetchSemesters,
   fetchSemesterSubjects,
 } from "@/lib/api";
-import { SUBJECT_KIND_LABELS } from "@/lib/curriculum-archetypes";
 
 export const dynamic = "force-dynamic";
 
@@ -113,112 +113,12 @@ export default async function LearnIndexPage() {
         )}
 
         {semestersData && semestersData.items.length > 0 && (
-          <>
-            <nav className="semester-jump-bar" aria-label="Jump to semester">
-              {semestersData.items.map((sem) => (
-                <a
-                  key={sem.id}
-                  href={`#semester-${sem.semester_number}`}
-                  className="semester-jump-link mono"
-                >
-                  Sem {sem.semester_number}
-                </a>
-              ))}
-            </nav>
-
-            <ol className="semester-list">
-              {semestersData.items.map((sem) => {
-                const subjects = subjectsBySemester[sem.id] ?? [];
-                const hasContent = subjects.length > 0;
-                return (
-                  <li
-                    key={sem.id}
-                    id={`semester-${sem.semester_number}`}
-                    className={
-                      hasContent
-                        ? "semester-row semester-active"
-                        : "semester-row"
-                    }
-                  >
-                    <span className="semester-num mono">
-                      {String(sem.semester_number).padStart(2, "0")}
-                    </span>
-                    <div className="semester-body">
-                      <div className="semester-heading-line">
-                        <h2 className="semester-title">{sem.title}</h2>
-                        <span className="track-state">
-                          {hasContent
-                            ? `${sem.subject_count} ${sem.subject_count === 1 ? "Subject" : "Subjects"}`
-                            : "Planned"}
-                        </span>
-                      </div>
-                      {sem.summary && (
-                        <p className="track-desc">{sem.summary}</p>
-                      )}
-                      {hasContent && (
-                        <ul className="subject-inline-list">
-                          {subjects.map((subj) => {
-                            const doneCount =
-                              completedBySubject[subj.slug] ?? 0;
-                            const kindLabel =
-                              SUBJECT_KIND_LABELS[subj.subject_kind] ??
-                              subj.subject_kind;
-                            return (
-                              <li
-                                key={subj.slug}
-                                className="subject-inline-item"
-                              >
-                                <div>
-                                  <div className="subject-meta-line">
-                                    <span className="mono subject-code">
-                                      {subj.code}
-                                    </span>
-                                    <span className="meta-pill meta-pill-kind">
-                                      {kindLabel}
-                                    </span>
-                                    {subj.is_demo && (
-                                      <span className="meta-pill meta-pill-demo">
-                                        Demo
-                                      </span>
-                                    )}
-                                  </div>
-                                  <Link
-                                    href={`/learn/subjects/${subj.slug}`}
-                                    className="subject-link"
-                                  >
-                                    {subj.title} →
-                                  </Link>
-                                  {subj.summary && (
-                                    <p className="track-desc">{subj.summary}</p>
-                                  )}
-                                </div>
-                                <div className="subject-stats-col">
-                                  <span className="mono subject-counts">
-                                    {subj.unit_count}{" "}
-                                    {subj.unit_count === 1 ? "unit" : "units"} ·{" "}
-                                    {subj.topic_count}{" "}
-                                    {subj.topic_count === 1
-                                      ? "topic"
-                                      : "topics"}
-                                  </span>
-                                  {signedInTotalCompleted !== null &&
-                                    doneCount > 0 && (
-                                      <span className="progress-chip mono">
-                                        {doneCount} done
-                                      </span>
-                                    )}
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </>
+          <SubjectCatalogFilter
+            semesters={semestersData.items}
+            subjectsBySemester={subjectsBySemester}
+            completedBySubject={completedBySubject}
+            showProgress={signedInTotalCompleted !== null}
+          />
         )}
       </main>
     </div>

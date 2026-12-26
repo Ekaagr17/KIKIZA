@@ -8,6 +8,7 @@ import type {
   PracticeCatalogItem,
 } from "@praxis/contracts";
 import { useAuth } from "@/components/AuthProvider";
+import { MathText } from "@/components/MathText";
 import {
   ApiError,
   checkDemoPracticeAnswer,
@@ -101,6 +102,12 @@ export function PracticeHub() {
   >({});
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [multiSelections, setMultiSelections] = useState<
+    Record<string, number[]>
+  >({});
+  const [numericInputs, setNumericInputs] = useState<Record<string, string>>(
+    {},
+  );
 
   // --- Mistake Bank State ---
   const [mistakesTick, setMistakesTick] = useState<number>(0);
@@ -275,7 +282,11 @@ export function PracticeHub() {
 
   async function handleAnswerCatalogQuestion(
     question: PracticeCatalogItem,
-    optionIndex: number,
+    optionIndex: number | null,
+    extra?: {
+      selectedOptionIndices?: number[];
+      submittedNumerical?: number;
+    },
   ) {
     setSubmitError(null);
     setSubmittingId(question.id);
@@ -285,11 +296,12 @@ export function PracticeHub() {
           question.id,
           optionIndex,
           csrfToken,
+          extra,
         );
         setFeedbackByQuestion((prev) => ({
           ...prev,
           [question.id]: {
-            selectedIndex: optionIndex,
+            selectedIndex: optionIndex ?? -1,
             isCorrect: res.is_correct,
             explanation: res.explanation,
             persisted: true,
@@ -298,11 +310,15 @@ export function PracticeHub() {
         setMistakesTick((t) => t + 1);
         setAttemptsTick((t) => t + 1);
       } else {
-        const res = await checkDemoPracticeAnswer(question.id, optionIndex);
+        const res = await checkDemoPracticeAnswer(
+          question.id,
+          optionIndex,
+          extra,
+        );
         setFeedbackByQuestion((prev) => ({
           ...prev,
           [question.id]: {
-            selectedIndex: optionIndex,
+            selectedIndex: optionIndex ?? -1,
             isCorrect: res.is_correct,
             explanation: res.explanation,
             persisted: false,
@@ -635,13 +651,20 @@ export function PracticeHub() {
               {filteredCatalog.map((q) => {
                 const feedback = feedbackByQuestion[q.id];
                 const isBusy = submittingId === q.id;
+                const isMulti =
+                  q.question_type === "multi_select" || q.expects_multi_select;
+                const isNumericInput = Boolean(q.has_numerical_input);
+                const selectedSet = multiSelections[q.id] ?? [];
+                const numVal = numericInputs[q.id] ?? "";
                 return (
                   <article key={q.id} className={styles.card}>
                     <div className={styles.cardMetaRow}>
                       <div className={styles.cardMetaLeft}>
                         <p className={styles.cardContext}>
                           Sem {q.semester_number} · {q.topic_title} ·{" "}
-                          <span className="mono">{q.code}</span>
+                          <span className="mono">{q.code}</span> ·{" "}
+                          {q.question_type.replace(/_/g, " ")} · {q.marks ?? 1}{" "}
+                          {(q.marks ?? 1) === 1 ? "mark" : "marks"}
                         </p>
                       </div>
                       <div className={styles.cardMetaLeft}>
@@ -654,38 +677,144 @@ export function PracticeHub() {
                       </div>
                     </div>
 
-                    <h2 className={styles.prompt}>{q.prompt}</h2>
+                    <h2 className={styles.prompt}>
+                      <MathText text={q.prompt} />
+                    </h2>
 
-                    <div
-                      className={styles.options}
-                      role="group"
-                      aria-label={q.prompt}
-                    >
-                      {q.options.map((opt, idx) => {
-                        const chosen = feedback?.selectedIndex === idx;
-                        let cls = styles.optionButton;
-                        if (chosen && feedback) {
-                          cls = feedback.isCorrect
-                            ? `${styles.optionButton} ${styles.optionCorrect}`
-                            : `${styles.optionButton} ${styles.optionIncorrect}`;
-                        }
-                        return (
-                          <button
-                            key={`${q.id}-${idx}`}
-                            type="button"
-                            disabled={isBusy}
-                            aria-pressed={chosen}
-                            className={cls}
-                            onClick={() => handleAnswerCatalogQuestion(q, idx)}
-                          >
-                            <span className={styles.optionKey}>
-                              {String.fromCharCode(65 + idx)}
-                            </span>
-                            <span>{opt}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {isMulti ? (
+                      <div
+                        className={styles.options}
+                        role="group"
+                        aria-label={`${q.prompt} (select all that apply)`}
+                      >
+                        {q.options.map((opt, idx) => {
+                          const checked = selectedSet.includes(idx);
+                          return (
+                            <label
+                              key={`${q.id}-${idx}`}
+                              className={
+                                checked
+                                  ? `${styles.optionButton} ${styles.optionCorrect}`
+                                  : styles.optionButton
+                              }
+                              style={{ cursor: "pointer" }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={isBusy}
+                                onChange={() =>
+                                  setMultiSelections((prev) => {
+                                    const cur = prev[q.id] ?? [];
+                                    const next = cur.includes(idx)
+                                      ? cur.filter((x) => x !== idx)
+                                      : [...cur, idx];
+                                    return { ...prev, [q.id]: next };
+                                  })
+                                }
+                              />
+                              <span className={styles.optionKey}>
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <span>
+                                <MathText text={opt} />
+                              </span>
+                            </label>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          disabled={isBusy || selectedSet.length === 0}
+                          onClick={() =>
+                            handleAnswerCatalogQuestion(q, null, {
+                              selectedOptionIndices: selectedSet,
+                            })
+                          }
+                        >
+                          Submit selected ({selectedSet.length})
+                        </button>
+                      </div>
+                    ) : isNumericInput ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const parsed = Number(numVal.trim());
+                          if (!numVal.trim() || !Number.isFinite(parsed)) {
+                            setSubmitError(
+                              "Enter a valid finite decimal or negative number.",
+                            );
+                            return;
+                          }
+                          void handleAnswerCatalogQuestion(q, null, {
+                            submittedNumerical: parsed,
+                          });
+                        }}
+                        style={{
+                          display: "flex",
+                          gap: "0.6rem",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                        }}
+                      >
+                        <input
+                          type="number"
+                          step="any"
+                          aria-label={`Numerical answer for ${q.code}`}
+                          className="workspace-tools-select"
+                          placeholder="e.g. -2.5 or 42"
+                          value={numVal}
+                          onChange={(e) =>
+                            setNumericInputs((prev) => ({
+                              ...prev,
+                              [q.id]: e.target.value,
+                            }))
+                          }
+                        />
+                        <button
+                          type="submit"
+                          className="btn-primary"
+                          disabled={isBusy || !numVal.trim()}
+                        >
+                          Check answer
+                        </button>
+                      </form>
+                    ) : (
+                      <div
+                        className={styles.options}
+                        role="group"
+                        aria-label={q.prompt}
+                      >
+                        {q.options.map((opt, idx) => {
+                          const chosen = feedback?.selectedIndex === idx;
+                          let cls = styles.optionButton;
+                          if (chosen && feedback) {
+                            cls = feedback.isCorrect
+                              ? `${styles.optionButton} ${styles.optionCorrect}`
+                              : `${styles.optionButton} ${styles.optionIncorrect}`;
+                          }
+                          return (
+                            <button
+                              key={`${q.id}-${idx}`}
+                              type="button"
+                              disabled={isBusy}
+                              aria-pressed={chosen}
+                              className={cls}
+                              onClick={() =>
+                                handleAnswerCatalogQuestion(q, idx)
+                              }
+                            >
+                              <span className={styles.optionKey}>
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <span>
+                                <MathText text={opt} />
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
 
                     {feedback && (
                       <div
@@ -700,7 +829,9 @@ export function PracticeHub() {
                           <strong>
                             {feedback.isCorrect ? "Correct." : "Not quite."}
                           </strong>{" "}
-                          <span>{feedback.explanation}</span>
+                          <span>
+                            <MathText text={feedback.explanation} />
+                          </span>
                         </div>
                         <div className={styles.feedbackFooter}>
                           <Link

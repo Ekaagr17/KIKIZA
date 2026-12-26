@@ -18,12 +18,13 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
   for (let sem = 1; sem <= 8; sem += 1) {
     await expect(page.locator(`#semester-${sem}`)).toBeVisible();
   }
-  await expect(page.getByText("Lab", { exact: true }).first()).toBeVisible();
+  const semList = page.locator(".semester-list");
+  await expect(semList.getByText("Lab", { exact: true }).first()).toBeVisible();
   await expect(
-    page.getByText("Elective", { exact: true }).first(),
+    semList.getByText("Elective", { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByText("Project", { exact: true }).first(),
+    semList.getByText("Project", { exact: true }).first(),
   ).toBeVisible();
 
   // 2. Check Required subject prerequisite distinction on DEMO-102L -> DEMO-101.

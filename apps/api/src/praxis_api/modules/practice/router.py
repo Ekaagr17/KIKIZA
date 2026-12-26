@@ -78,6 +78,8 @@ async def check_demo_practice_answer(
             session,
             question_id=payload.question_id,
             selected_option_index=payload.selected_option_index,
+            selected_option_indices=payload.selected_option_indices,
+            submitted_numerical=payload.submitted_numerical,
         )
     except auth_service.RateLimitExceededError as exc:
         raise HTTPException(
@@ -117,6 +119,8 @@ async def submit_attempt(
             user_id=ctx.user.id,
             question_id=question_id,
             selected_option_index=payload.selected_option_index,
+            selected_option_indices=payload.selected_option_indices,
+            submitted_numerical=payload.submitted_numerical,
         )
     except service.QuestionNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
