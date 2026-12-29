@@ -59,6 +59,16 @@ class Settings(BaseSettings):
     # draft/needs_review original content — fails closed in production!
     praxis_allow_local_authored_preview: bool = False
 
+    # Optional grounded AI tutor configuration (defaults to offline deterministic mode).
+    praxis_ai_provider: Literal["offline", "openai_compatible", "gemini"] = "offline"
+    praxis_ai_api_key: str | None = Field(default=None, repr=False)
+    praxis_ai_model: str | None = None
+    praxis_ai_base_url: str | None = None
+    praxis_ai_timeout_seconds: float = Field(default=10.0, ge=1.0, le=30.0)
+    gemini_api_key: str | None = Field(default=None, repr=False)
+    google_api_key: str | None = Field(default=None, repr=False)
+    gemini_model: str = "gemini-2.5-flash"
+
     # PRAXIS LIVE execution safety gates (DISABLED by default — plain Docker runc is dev-only!).
     praxis_execution_enabled: bool = False
     praxis_hardened_runtime_confirmed: bool = False

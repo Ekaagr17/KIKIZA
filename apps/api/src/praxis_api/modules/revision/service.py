@@ -8,10 +8,11 @@ from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from praxis_api.core.config import get_settings
 from praxis_api.modules.curriculum import repository as curriculum_repo
 from praxis_api.modules.curriculum.models import Topic
 from praxis_api.modules.gamification import service as gamification_service
-from praxis_api.modules.revision import ai_service, repository
+from praxis_api.modules.revision import ai_service, llm_adapter, repository
 from praxis_api.modules.revision.models import RevisionCard, RevisionCardState
 from praxis_api.modules.revision.schemas import (
     CardDifficulty,
@@ -269,10 +270,12 @@ async def ask_grounded_tutor(
         if block.origin_kind != "ai_draft" and block.status == "published"
     ]
 
-    result = ai_service.answer_tutor_question(
+    config = llm_adapter.AiProviderConfig.from_settings(get_settings())
+    result = await llm_adapter.generate_grounded_tutor_reply(
         question=payload.question,
         student_code=payload.student_code,
         context_blocks=context_blocks,
+        config=config,
     )
 
     if result.injection_signals:

@@ -197,7 +197,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask the grounded Socratic AI tutor (offline deterministic mode) */
+        /** Ask the grounded Socratic AI tutor (optional Gemini LLM or offline fallback) */
         post: operations["ask_ai_tutor_api_v1_ai_tutor_post"];
         delete?: never;
         options?: never;
@@ -3495,9 +3495,9 @@ export interface components {
             injection_detected: boolean;
             /**
              * Mode
-             * @constant
+             * @enum {string}
              */
-            mode: "offline_grounded";
+            mode: "offline_grounded" | "live_llm" | "offline_fallback";
             /** Redacted Input Applied */
             redacted_input_applied: boolean;
             /** Refused */

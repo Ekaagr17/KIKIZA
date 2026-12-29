@@ -129,7 +129,7 @@ async def list_revision_reviews(
         403: {"model": ErrorResponse, "description": "CSRF check failed"},
         404: {"model": ErrorResponse, "description": "Topic not found"},
     },
-    summary="Ask the grounded Socratic AI tutor (offline deterministic mode)",
+    summary="Ask the grounded Socratic AI tutor (optional Gemini LLM or offline fallback)",
 )
 async def ask_ai_tutor(
     payload: TutorQuestionRequest,

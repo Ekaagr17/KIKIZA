@@ -5746,7 +5746,11 @@
             "type": "boolean"
           },
           "mode": {
-            "const": "offline_grounded",
+            "enum": [
+              "offline_grounded",
+              "live_llm",
+              "offline_fallback"
+            ],
             "title": "Mode",
             "type": "string"
           },
@@ -7305,7 +7309,7 @@
             "description": "Unexpected internal error"
           }
         },
-        "summary": "Ask the grounded Socratic AI tutor (offline deterministic mode)",
+        "summary": "Ask the grounded Socratic AI tutor (optional Gemini LLM or offline fallback)",
         "tags": [
           "revision-ai"
         ]

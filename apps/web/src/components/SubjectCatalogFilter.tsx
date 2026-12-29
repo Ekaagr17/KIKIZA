@@ -99,6 +99,18 @@ export function SubjectCatalogFilter({
         {filtered.map(({ sem, items, totalInSem }) => {
           const hasContent = items.length > 0;
           if (isFiltering && !hasContent) return null;
+          const semTopicTotal = items.reduce(
+            (sum, s) => sum + s.topic_count,
+            0,
+          );
+          const semDoneTotal = items.reduce(
+            (sum, s) => sum + (completedBySubject[s.slug] ?? 0),
+            0,
+          );
+          const semPct =
+            semTopicTotal > 0
+              ? Math.min(100, Math.round((semDoneTotal / semTopicTotal) * 100))
+              : 0;
           return (
             <li
               key={sem.id}
@@ -120,10 +132,33 @@ export function SubjectCatalogFilter({
                   </span>
                 </div>
                 {sem.summary && <p className="track-desc">{sem.summary}</p>}
+                {showProgress && semTopicTotal > 0 && semDoneTotal > 0 && (
+                  <div
+                    className="catalog-progress-row"
+                    aria-label={`Semester ${sem.semester_number} progress: ${semDoneTotal} of ${semTopicTotal} topics completed`}
+                  >
+                    <div className="catalog-progress-track">
+                      <div
+                        className="catalog-progress-fill"
+                        style={{ width: `${semPct}%` }}
+                      />
+                    </div>
+                    <span className="mono catalog-progress-label">
+                      {semDoneTotal}/{semTopicTotal} ({semPct}%)
+                    </span>
+                  </div>
+                )}
                 {hasContent && (
                   <ul className="subject-inline-list">
                     {items.map((subj) => {
                       const doneCount = completedBySubject[subj.slug] ?? 0;
+                      const subjPct =
+                        subj.topic_count > 0
+                          ? Math.min(
+                              100,
+                              Math.round((doneCount / subj.topic_count) * 100),
+                            )
+                          : 0;
                       const kindLabel =
                         SUBJECT_KIND_LABELS[subj.subject_kind] ??
                         subj.subject_kind;
@@ -161,9 +196,17 @@ export function SubjectCatalogFilter({
                               {subj.topic_count === 1 ? "topic" : "topics"}
                             </span>
                             {showProgress && doneCount > 0 && (
-                              <span className="progress-chip mono">
-                                {doneCount} done
-                              </span>
+                              <div className="subject-progress-wrap">
+                                <span className="progress-chip mono">
+                                  {doneCount}/{subj.topic_count} done
+                                </span>
+                                <div className="catalog-progress-track catalog-progress-track-sm">
+                                  <div
+                                    className="catalog-progress-fill"
+                                    style={{ width: `${subjPct}%` }}
+                                  />
+                                </div>
+                              </div>
                             )}
                           </div>
                         </li>

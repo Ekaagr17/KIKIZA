@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 CardDifficulty = Literal["introductory", "foundational", "intermediate", "advanced"]
 CardOriginKind = Literal["authored", "demo", "student"]
 CardStatus = Literal["draft", "published"]
-TutorMode = Literal["offline_grounded"]
+TutorMode = Literal["offline_grounded", "live_llm", "offline_fallback"]
 
 
 class CreateRevisionCardRequest(BaseModel):

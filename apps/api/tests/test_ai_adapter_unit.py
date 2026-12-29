@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
+from praxis_api.core.config import Settings
 from praxis_api.modules.revision.ai_service import (
     REFUSAL_MESSAGE,
     SYSTEM_INSTRUCTIONS,
@@ -116,6 +117,36 @@ class TestProviderConfigAndSsrfValidation:
     def test_from_env_rejects_unknown_provider(self) -> None:
         with pytest.raises(ValueError):
             AiProviderConfig.from_env({"PRAXIS_AI_PROVIDER": "anthropic_unapproved"})
+
+    def test_from_settings_resolves_gemini_and_google_api_key(self) -> None:
+        dev_gemini = Settings(
+            _env_file=None,
+            praxis_env="development",
+            gemini_api_key=FAKE_GEMINI_KEY,
+        )
+        cfg = AiProviderConfig.from_settings(dev_gemini)
+        assert cfg.provider == "gemini"
+        assert cfg.api_key == FAKE_GEMINI_KEY
+        assert cfg.model == "gemini-2.5-flash"
+
+        dev_google = Settings(
+            _env_file=None,
+            praxis_env="development",
+            google_api_key=FAKE_GEMINI_KEY,
+        )
+        cfg_google = AiProviderConfig.from_settings(dev_google)
+        assert cfg_google.provider == "gemini"
+        assert cfg_google.api_key == FAKE_GEMINI_KEY
+
+        test_mode = Settings(
+            _env_file=None,
+            praxis_env="test",
+            gemini_api_key=FAKE_GEMINI_KEY,
+        )
+        assert AiProviderConfig.from_settings(test_mode).provider == "offline"
+
+        offline_no_key = Settings(_env_file=None, praxis_env="development")
+        assert AiProviderConfig.from_settings(offline_no_key).provider == "offline"
 
     @pytest.mark.parametrize(
         "unsafe_url",

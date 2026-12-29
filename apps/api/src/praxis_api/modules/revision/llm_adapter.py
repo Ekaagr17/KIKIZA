@@ -31,6 +31,7 @@ from urllib.parse import quote, urlsplit
 
 import httpx
 
+from praxis_api.core.config import Settings
 from praxis_api.modules.revision.ai_service import (
     REFUSAL_MESSAGE,
     SYSTEM_INSTRUCTIONS,
@@ -222,6 +223,60 @@ class AiProviderConfig:
             base_url=base_url,
             timeout_seconds=timeout_seconds,
         )
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> AiProviderConfig:
+        """Resolve provider config from typed Settings with Gemini auto-wiring.
+
+        Preserves deterministic offline mode when ``praxis_env == "test"`` unless
+        ``praxis_ai_provider`` is explicitly configured, so tests never leak live
+        outbound network calls using a developer's local ``.env`` file.
+        """
+        timeout_seconds = _clamp_timeout(settings.praxis_ai_timeout_seconds)
+        base_url = (
+            validate_provider_base_url(settings.praxis_ai_base_url)
+            if settings.praxis_ai_base_url and settings.praxis_ai_base_url.strip()
+            else None
+        )
+
+        if settings.praxis_ai_provider == "openai_compatible":
+            return cls(
+                provider="openai_compatible",
+                api_key=(settings.praxis_ai_api_key or "").strip() or None,
+                model=(settings.praxis_ai_model or "").strip() or None,
+                base_url=base_url,
+                timeout_seconds=timeout_seconds,
+            )
+
+        gemini_key = (
+            settings.praxis_ai_api_key or settings.gemini_api_key or settings.google_api_key or ""
+        ).strip() or None
+        gemini_model = (settings.praxis_ai_model or settings.gemini_model or "").strip() or None
+
+        if settings.praxis_ai_provider == "gemini":
+            return cls(
+                provider="gemini",
+                api_key=gemini_key,
+                model=gemini_model,
+                base_url=base_url,
+                timeout_seconds=timeout_seconds,
+            )
+
+        # Implicit Gemini activation strictly outside test mode when a key is present.
+        if settings.praxis_env != "test":
+            fallback_gemini_key = (
+                settings.gemini_api_key or settings.google_api_key or ""
+            ).strip() or None
+            if fallback_gemini_key:
+                return cls(
+                    provider="gemini",
+                    api_key=fallback_gemini_key,
+                    model=gemini_model or "gemini-2.5-flash",
+                    base_url=base_url,
+                    timeout_seconds=timeout_seconds,
+                )
+
+        return cls(provider="offline", timeout_seconds=timeout_seconds)
 
 
 @dataclass(frozen=True, slots=True)

@@ -80,16 +80,33 @@ a {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-image:
+    radial-gradient(
+      65rem 32rem at 12% -6%,
+      rgba(216, 166, 87, 0.065),
+      transparent 60%
+    ),
+    radial-gradient(
+      55rem 28rem at 88% 0%,
+      rgba(82, 196, 140, 0.04),
+      transparent 62%
+    );
 }
 
 .site-header {
-  border-bottom: 1px solid var(--border-hairline);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(9, 9, 11, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .header-inner {
   max-width: 78rem;
   margin: 0 auto;
-  padding: 1.05rem 1.5rem;
+  padding: 0.9rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -98,19 +115,32 @@ a {
 
 .brand-mark {
   font-size: 0.875rem;
-  font-weight: 650;
-  letter-spacing: 0.18em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.brand-mark::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-warn);
+  box-shadow: 0 0 12px rgba(216, 166, 87, 0.65);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.35rem;
   flex-wrap: wrap;
 }
 
 .nav-link {
+  position: relative;
   font-size: 0.875rem;
   color: var(--text-secondary);
   min-height: 44px;
@@ -122,6 +152,16 @@ a {
 .nav-link:hover,
 .nav-active {
   color: var(--text-primary);
+}
+
+.nav-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  height: 1.5px;
+  background: var(--accent-warn);
 }
 
 .demo-banner {
@@ -218,9 +258,16 @@ a {
 }
 
 .status-panel {
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 29, 0.9) 0%,
+    rgba(17, 17, 21, 0.95) 100%
+  );
   padding: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 40px -28px rgba(0, 0, 0, 0.9);
 }
 
 .status-header {
@@ -513,9 +560,28 @@ a {
   justify-content: space-between;
   align-items: flex-start;
   gap: 1.5rem;
-  padding: 1.1rem 1.25rem;
-  background: var(--bg-surface);
+  padding: 1.15rem 1.3rem;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 29, 0.65) 0%,
+    rgba(17, 17, 21, 0.95) 100%
+  );
   border: 1px solid var(--border-strong);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.subject-inline-item:hover {
+  border-color: rgba(216, 166, 87, 0.5);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-inline-item:hover {
+    transform: none;
+  }
 }
 
 .subject-code {
@@ -647,9 +713,15 @@ a {
 }
 
 .tab-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 30;
   display: flex;
   gap: 0.25rem;
   border-bottom: 1px solid var(--border-hairline);
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   overflow-x: auto;
 }
 
@@ -3126,4 +3198,121 @@ a {
 
 .catalog-kind-select {
   flex: 0 0 11rem;
+}
+
+/* Flagship Landing Pillars */
+.pillar-section {
+  padding-top: 3rem;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-hairline);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 29, 0.72) 0%,
+    rgba(13, 13, 16, 0.92) 100%
+  );
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.pillar-card:hover {
+  border-color: rgba(216, 166, 87, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -22px rgba(216, 166, 87, 0.35);
+}
+
+.pillar-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-warn);
+}
+
+.pillar-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pillar-copy {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.pillar-cta {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.track-state-live {
+  color: var(--accent-ok);
+}
+
+/* Catalog Progress Bars */
+.catalog-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  max-width: 24rem;
+}
+
+.catalog-progress-track {
+  flex: 1;
+  height: 0.35rem;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.catalog-progress-track-sm {
+  width: 6.5rem;
+  height: 0.3rem;
+}
+
+.catalog-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-ok), #7ae5b1);
+  transition: width 220ms ease;
+}
+
+.catalog-progress-label {
+  font-size: 0.7rem;
+  color: var(--accent-ok);
+  white-space: nowrap;
+}
+
+.subject-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillar-card:hover {
+    transform: none;
+  }
+  .catalog-progress-fill {
+    transition: none;
+  }
 }
