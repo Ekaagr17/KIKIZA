@@ -1,18 +1,19 @@
 .shell {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 20px;
-  background: #121215;
-  padding: 24px;
+  background: var(--surface);
+  box-shadow: var(--specular);
+  padding: 28px;
   min-width: 0;
   max-width: 100%;
   outline: none;
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.25rem;
 }
 
 .shell:focus-visible {
-  outline: 2px solid #0a84ff;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -29,13 +30,13 @@
   font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #f5f5f7;
+  color: var(--text-primary);
 }
 
 .subtitle {
   margin: 0.15rem 0 0;
   font-size: 0.875rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .customizeDrawer {
@@ -44,7 +45,7 @@
   gap: 0.85rem;
   padding: 16px;
   border-radius: 14px;
-  background: #18181c;
+  background: var(--surface-elevated);
 }
 
 .tabRow {
@@ -57,8 +58,8 @@
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: #1c1c21;
-  color: #a1a1aa;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 500;
@@ -71,13 +72,13 @@
 }
 
 .pill:hover {
-  color: #f5f5f7;
-  background: #25252b;
+  color: var(--text-primary);
+  background: #1e293b;
 }
 
 .pillActive {
-  background: rgba(10, 132, 255, 0.16);
-  color: #409cff;
+  background: var(--accent-ui-tint);
+  color: var(--accent-hover);
 }
 
 .row {
@@ -101,14 +102,14 @@
 .label {
   font-size: 0.78rem;
   font-weight: 500;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .input {
-  background: #121215;
+  background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  color: #f5f5f7;
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.875rem;
   padding: 0.5rem 0.75rem;
@@ -116,20 +117,31 @@
 }
 
 .input:focus {
-  border-color: #0a84ff;
+  border-color: var(--accent);
   outline: none;
 }
 
 .stage {
-  border: 0;
+  border: 1px solid rgba(148, 163, 184, 0.09);
   border-radius: 16px;
-  background: #18181c;
-  padding: 28px 20px;
-  min-height: 220px;
+  background: var(--surface-elevated);
+  padding: 36px 24px;
+  min-height: 420px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .shell {
+    padding: 18px;
+  }
+
+  .stage {
+    min-height: 260px;
+    padding: 24px 14px;
+  }
 }
 
 .svg {
@@ -166,14 +178,14 @@
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.45;
-  color: #f5f5f7;
+  color: var(--text-primary);
   text-align: center;
 }
 
 .captionSub {
   margin: 0;
   font-size: 0.8rem;
-  color: #8e8e93;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -191,7 +203,7 @@
   gap: 0.35rem;
   padding: 5px;
   border-radius: 999px;
-  background: #18181c;
+  background: var(--surface-elevated);
 }
 
 .dockBtn {
@@ -199,7 +211,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #f5f5f7;
+  color: var(--text-primary);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 500;
@@ -212,7 +224,7 @@
 }
 
 .dockBtn:hover:not(:disabled) {
-  background: #25252b;
+  background: #1e293b;
 }
 
 .dockBtn:disabled {
@@ -221,20 +233,21 @@
 }
 
 .dockPrimary {
-  background: #0a84ff;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
   padding: 0.5rem 1.25rem;
 }
 
 .dockPrimary:hover:not(:disabled) {
-  background: #409cff;
+  background: var(--accent-hover);
 }
 
 .codeLinkBtn {
   appearance: none;
   border: 0;
   background: transparent;
-  color: #0a84ff;
+  color: var(--accent);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 500;
@@ -245,7 +258,7 @@
 }
 
 .codeLinkBtn:hover {
-  color: #409cff;
+  color: var(--accent-hover);
 }
 
 .metrics {
@@ -254,7 +267,7 @@
   gap: 0.75rem 1.5rem;
   padding: 0.65rem 1rem;
   border-radius: 12px;
-  background: #18181c;
+  background: var(--surface-elevated);
 }
 
 .metric {
@@ -265,25 +278,25 @@
 
 .metricLabel {
   font-size: 0.75rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .metricVal {
   font-family: var(--font-mono);
   font-size: 0.9rem;
-  color: #f5f5f7;
+  color: var(--text-primary);
 }
 
 .accentOk {
-  color: #30d158;
+  color: var(--accent-ok);
 }
 
 .accentWarn {
-  color: #ff9f0a;
+  color: var(--accent-warn);
 }
 
 .accentErr {
-  color: #ff453a;
+  color: var(--accent-err);
 }
 
 .playback {
@@ -299,16 +312,16 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .slider {
-  accent-color: #0a84ff;
+  accent-color: var(--accent);
 }
 
 .narration {
   border-radius: 14px;
-  background: #18181c;
+  background: var(--surface-elevated);
   padding: 0.85rem 1.05rem;
 }
 
@@ -316,13 +329,13 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 500;
-  color: #f5f5f7;
+  color: var(--text-primary);
 }
 
 .explanation {
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .errorBox {
@@ -352,24 +365,24 @@
 }
 
 .table th {
-  color: #8e8e93;
+  color: var(--text-muted);
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 500;
 }
 
 .tableRowActive td {
-  background: rgba(10, 132, 255, 0.12);
-  color: #409cff;
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--accent-hover);
   font-weight: 600;
 }
 
 .cellInput {
   width: 4rem;
-  background: #121215;
+  background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  color: #f5f5f7;
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   padding: 0.25rem 0.4rem;
@@ -381,8 +394,8 @@
   min-height: 40px;
   border: 0;
   border-radius: 12px;
-  background: #1c1c21;
-  color: #a1a1aa;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.85rem;
   cursor: pointer;
@@ -393,7 +406,7 @@
 
 .bitBtnOn {
   background: rgba(48, 209, 88, 0.18);
-  color: #30d158;
+  color: var(--accent-ok);
 }
 
 .sliderGrid {
@@ -404,7 +417,7 @@
 
 .formulaBox {
   border-radius: 12px;
-  background: #18181c;
+  background: var(--surface-elevated);
   padding: 0.7rem 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.84rem;
@@ -423,13 +436,13 @@
   gap: 0.4rem;
   padding: 12px;
   border-radius: 14px;
-  background: #121215;
+  background: var(--surface);
 }
 
 .hint {
   margin: 0;
   font-size: 0.8rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .logList {
@@ -441,11 +454,11 @@
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.8rem;
-  color: #8e8e93;
+  color: var(--text-muted);
 }
 
 .logActive {
-  color: #0a84ff;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -464,19 +477,27 @@
 }
 
 .treeStage {
+  border: 1px solid rgba(148, 163, 184, 0.09);
   border-radius: 16px;
-  background: #0d0e14;
-  padding: 18px;
-  min-height: 290px;
+  background: var(--bg-recessed);
+  padding: 24px;
+  min-height: 440px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow-x: auto;
 }
 
+@media (max-width: 768px) {
+  .treeStage {
+    min-height: 280px;
+    padding: 14px;
+  }
+}
+
 .codeSyncPane {
   border-radius: 16px;
-  background: #0d0e14;
+  background: var(--bg-recessed);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -487,8 +508,8 @@
   padding: 10px 14px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #8e8e93;
-  background: #14151d;
+  color: var(--text-muted);
+  background: var(--surface);
 }
 
 .codeSyncPre {
@@ -509,15 +530,15 @@
   display: flex;
   gap: 0.75rem;
   padding: 0 14px;
-  color: #a1a1aa;
+  color: var(--text-secondary);
   white-space: pre;
   transition: background-color 160ms ease;
 }
 
 .codeSyncLineActive {
-  background: rgba(10, 132, 255, 0.18);
-  color: #f5f5f7;
-  box-shadow: inset 3px 0 0 #0a84ff;
+  background: var(--accent-ui-tint);
+  color: var(--text-primary);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .codeSyncNum {
@@ -530,7 +551,7 @@
 
 .predictBar {
   border-radius: 14px;
-  background: #18181c;
+  background: var(--surface-elevated);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -541,12 +562,12 @@
   margin: 0;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #f5f5f7;
+  color: var(--text-primary);
 }
 
 .predictOk {
   background: rgba(48, 209, 88, 0.18);
-  color: #30d158;
+  color: var(--accent-ok);
 }
 
 .predictErr {

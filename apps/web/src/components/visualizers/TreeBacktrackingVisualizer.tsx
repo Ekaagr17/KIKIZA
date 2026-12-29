@@ -64,29 +64,29 @@ function nodeColors(state: TreeNodeState): {
 } {
   if (state === "active") {
     return {
-      fill: "rgba(10, 132, 255, 0.22)",
-      stroke: "#0a84ff",
-      text: "#f5f5f7",
+      fill: "rgba(56, 189, 248, 0.2)",
+      stroke: "#38bdf8",
+      text: "#f8fafc",
     };
   }
   if (state === "solution") {
     return {
-      fill: "rgba(48, 209, 88, 0.22)",
-      stroke: "#30d158",
-      text: "#f5f5f7",
+      fill: "rgba(16, 185, 129, 0.2)",
+      stroke: "#10b981",
+      text: "#f8fafc",
     };
   }
   if (state === "pruned") {
     return {
-      fill: "rgba(255, 69, 58, 0.18)",
-      stroke: "#ff453a",
-      text: "#ff6961",
+      fill: "rgba(244, 63, 94, 0.18)",
+      stroke: "#f43f5e",
+      text: "#fda4af",
     };
   }
   if (state === "backtracked") {
-    return { fill: "#14151c", stroke: "#3f3f46", text: "#71717a" };
+    return { fill: "#0d131f", stroke: "#334155", text: "#64748b" };
   }
-  return { fill: "#181922", stroke: "rgba(255,255,255,0.22)", text: "#f5f5f7" };
+  return { fill: "#131c2d", stroke: "rgba(148,163,184,0.32)", text: "#f8fafc" };
 }
 
 export interface TreeBacktrackingVisualizerProps {
@@ -242,21 +242,21 @@ export function TreeBacktrackingVisualizer({
               if (!parent) return null;
               const edgeColor =
                 node.state === "solution"
-                  ? "#30d158"
+                  ? "#10b981"
                   : node.state === "pruned"
-                    ? "#ff453a"
+                    ? "#f43f5e"
                     : node.state === "active"
-                      ? "#0a84ff"
-                      : "#3f3f46";
+                      ? "#38bdf8"
+                      : "#334155";
               return (
                 <g key={`e-${node.id}`}>
                   <line
                     x1={parent.x}
-                    y1={parent.y + 20}
+                    y1={parent.y + 24}
                     x2={node.x}
-                    y2={node.y - 22}
+                    y2={node.y - 25}
                     stroke={edgeColor}
-                    strokeWidth={node.state === "solution" ? 2.4 : 1.6}
+                    strokeWidth={node.state === "solution" ? 2.6 : 1.8}
                     strokeDasharray={
                       node.state === "pruned" ? "4 3" : undefined
                     }
@@ -282,7 +282,7 @@ export function TreeBacktrackingVisualizer({
             {/* Nodes */}
             {step.nodes.map((node) => {
               const palette = nodeColors(node.state);
-              const w = mode === "bst-build" ? 56 : 102;
+              const w = mode === "bst-build" ? 66 : 112;
               return (
                 <g
                   key={node.id}
@@ -290,21 +290,21 @@ export function TreeBacktrackingVisualizer({
                 >
                   <rect
                     x={node.x - w / 2}
-                    y={node.y - 20}
+                    y={node.y - 23}
                     width={w}
-                    height={node.sublabel ? 42 : 38}
-                    rx={12}
+                    height={node.sublabel ? 48 : 44}
+                    rx={14}
                     fill={palette.fill}
                     stroke={palette.stroke}
-                    strokeWidth={1.8}
+                    strokeWidth={2}
                     className={styles.svgTransition}
                   />
                   <text
                     x={node.x}
-                    y={node.sublabel ? node.y - 3 : node.y + 4}
+                    y={node.sublabel ? node.y - 4 : node.y + 4}
                     textAnchor="middle"
                     fill={palette.text}
-                    fontSize={11}
+                    fontSize={12.5}
                     fontWeight={600}
                     fontFamily="var(--font-mono)"
                   >
@@ -313,10 +313,10 @@ export function TreeBacktrackingVisualizer({
                   {node.sublabel && (
                     <text
                       x={node.x}
-                      y={node.y + 13}
+                      y={node.y + 14}
                       textAnchor="middle"
-                      fill={node.state === "pruned" ? "#ff6961" : "#8e8e93"}
-                      fontSize={9}
+                      fill={node.state === "pruned" ? "#fda4af" : "#94a3b8"}
+                      fontSize={9.5}
                       fontFamily="var(--font-mono)"
                     >
                       {node.sublabel}

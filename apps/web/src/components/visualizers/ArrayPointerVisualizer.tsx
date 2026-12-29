@@ -38,10 +38,10 @@ const DEFAULT_ARRAYS: Record<ArrayPointerMode, number[]> = {
 };
 
 const TONE_COLOR = {
-  blue: "#0a84ff",
-  amber: "#ff9f0a",
-  green: "#30d158",
-  red: "#ff453a",
+  blue: "#38bdf8",
+  amber: "#f59e0b",
+  green: "#10b981",
+  red: "#f43f5e",
 } as const;
 
 export interface ArrayPointerVisualizerProps {
@@ -308,14 +308,13 @@ export function ArrayPointerVisualizer({
             const isDim = step.dimmedIndices.includes(idx);
             const isFound = step.foundIndex === idx;
             const bg = isFound
-              ? "#30d158"
+              ? "#10b981"
               : isActive
                 ? isSwapPair
-                  ? "#ff9f0a"
-                  : "#0a84ff"
-                : "#1c1c21";
-            const fg =
-              isFound || (isActive && isSwapPair) ? "#09090b" : "#f5f5f7";
+                  ? "#f59e0b"
+                  : "#38bdf8"
+                : "#131c2d";
+            const fg = isFound || isActive ? "#02131f" : "#f8fafc";
             return (
               <div
                 key={`${idx}-${val}`}
@@ -354,14 +353,18 @@ export function ArrayPointerVisualizer({
                 <div
                   className={`${styles.cellMotion} mono`}
                   style={{
-                    minWidth: "4.25rem",
-                    height: "4.25rem",
-                    padding: "0 0.75rem",
+                    minWidth: "4.5rem",
+                    height: "4.5rem",
+                    padding: "0 0.85rem",
                     borderRadius: "16px",
+                    border:
+                      isFound || isActive
+                        ? "none"
+                        : "1px solid rgba(148, 163, 184, 0.16)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: "1.25rem",
+                    fontSize: "1.35rem",
                     fontWeight: 600,
                     background: bg,
                     color: fg,

@@ -17,8 +17,8 @@ const ALGOS: ReadonlyArray<{ id: SchedulingAlgorithm; label: string }> = [
 ];
 
 function colorForPid(pid: string): string {
-  if (pid === "IDLE") return "#2c2c34";
-  const palette = ["#0a84ff", "#30d158", "#ff9f0a", "#409cff"];
+  if (pid === "IDLE") return "#1e293b";
+  const palette = ["#38bdf8", "#10b981", "#f59e0b", "#60a5fa"];
   const num = Number.parseInt(pid.replace(/\D/g, ""), 10);
   if (Number.isFinite(num) && num >= 1) {
     return palette[(num - 1) % palette.length]!;

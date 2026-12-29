@@ -39,10 +39,6 @@ export function NeuralNetVisualizer() {
           <h3 className={styles.title}>
             Interactive Perceptron &amp; Gradient Descent
           </h3>
-          <p className={styles.subtitle}>
-            Adjust inputs, weights, bias, and activation to watch real-time
-            forward math and single-step backpropagation updates.
-          </p>
         </div>
         <div className={styles.tabRow} role="group" aria-label="Activation">
           {(["sigmoid", "relu", "tanh"] as const).map((fn) => (

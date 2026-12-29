@@ -11,6 +11,7 @@ import type {
 } from "@praxis/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { MathText } from "@/components/MathText";
+import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
 import {
   ApiError,
   checkDemoPracticeAnswer,
@@ -670,28 +671,32 @@ export function PracticeHub() {
                   {activeSubjects.map((subj) => {
                     const qCount = questionCountsBySubject[subj.slug];
                     return (
-                      <button
+                      <SpotlightCard
                         key={subj.id}
-                        type="button"
-                        className={styles.subjectCard}
-                        onClick={() => {
-                          setSelectedSubject(subj);
-                          setDifficulty("all");
-                          setSubmitError(null);
-                        }}
+                        className={styles.subjectSpot}
                       >
-                        <div className={styles.subjectCardTop}>
-                          <span className={styles.subjectCode}>
-                            {subj.code}
-                          </span>
-                          <span className={styles.subjectCount}>
-                            {typeof qCount === "number"
-                              ? `${qCount} question${qCount === 1 ? "" : "s"}`
-                              : `${subj.topic_count} topic${subj.topic_count === 1 ? "" : "s"}`}
-                          </span>
-                        </div>
-                        <h2 className={styles.subjectTitle}>{subj.title}</h2>
-                      </button>
+                        <button
+                          type="button"
+                          className={styles.subjectCard}
+                          onClick={() => {
+                            setSelectedSubject(subj);
+                            setDifficulty("all");
+                            setSubmitError(null);
+                          }}
+                        >
+                          <div className={styles.subjectCardTop}>
+                            <span className={styles.subjectCode}>
+                              {subj.code}
+                            </span>
+                            <span className={styles.subjectCount}>
+                              {typeof qCount === "number"
+                                ? `${qCount} question${qCount === 1 ? "" : "s"}`
+                                : `${subj.topic_count} topic${subj.topic_count === 1 ? "" : "s"}`}
+                            </span>
+                          </div>
+                          <h2 className={styles.subjectTitle}>{subj.title}</h2>
+                        </button>
+                      </SpotlightCard>
                     );
                   })}
                 </div>

@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px 72px",
-        background: "#0a0c10",
-        color: "#f2f4f8",
+        background: "#070b12",
+        color: "#f8fafc",
         fontFamily: "system-ui, -apple-system, sans-serif",
       }}
     >
@@ -27,7 +27,7 @@ export default function OpenGraphImage() {
           fontSize: 24,
           fontWeight: 600,
           letterSpacing: "0.08em",
-          color: "#9aa3b2",
+          color: "#38bdf8",
         }}
       >
         PRAXIS
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
         >
           Stop memorizing code. Watch it run
         </div>
-        <div style={{ fontSize: 26, color: "#9aa3b2" }}>
+        <div style={{ fontSize: 26, color: "#a8b7cc" }}>
           19 interactive visualizers · Python, C &amp; Java memory tracing
         </div>
       </div>
@@ -65,11 +65,11 @@ export default function OpenGraphImage() {
                 justifyContent: "center",
                 fontSize: 34,
                 fontWeight: 600,
-                background: isMid ? "#147bff" : "#151922",
-                color: isMid ? "#ffffff" : idx < 3 ? "#4b5563" : "#f2f4f8",
+                background: isMid ? "#10b981" : "#0d131f",
+                color: isMid ? "#022c22" : idx < 3 ? "#475569" : "#f8fafc",
                 border: isMid
-                  ? "2px solid #409cff"
-                  : "1px solid rgba(154,163,178,0.16)",
+                  ? "2px solid #34d399"
+                  : "1px solid rgba(148,163,184,0.18)",
               }}
             >
               {val}

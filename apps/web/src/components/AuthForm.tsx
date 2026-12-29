@@ -72,7 +72,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
       </h1>
       <p className="auth-subtitle">
         {isRegister
-          ? "Save your topic completion and practice attempt history securely. Your local demo progress stays separate."
+          ? "Save your topic completion and practice attempt history securely across sessions."
           : "Access your saved B.Tech CSE progress and practice history across sessions."}
       </p>
 
@@ -191,7 +191,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
         <p className="muted-note">
           Or keep exploring the{" "}
           <Link href="/learn/topics/binary-search" className="inline-link">
-            Binary Search local demo
+            Binary Search interactive visualizer
           </Link>{" "}
           without an account.
         </p>

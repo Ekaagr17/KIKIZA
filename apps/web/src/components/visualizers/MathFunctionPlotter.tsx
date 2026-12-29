@@ -92,10 +92,6 @@ export function MathFunctionPlotter({
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>Math, Probability &amp; ML Plotter</h3>
-          <p className={styles.subtitle}>
-            Explore calculus tangents, ODE slope fields, probability
-            distributions, Monte Carlo π, and regression gradient updates.
-          </p>
         </div>
         <div className={styles.tabRow} role="group" aria-label="Plot mode">
           {MODES.map((m) => (

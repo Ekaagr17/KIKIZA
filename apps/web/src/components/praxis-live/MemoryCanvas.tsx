@@ -141,12 +141,12 @@ export function MemoryCanvas({
             : "heap";
 
       if (edgeScope === "stack") {
-        // Stack-to-stack pointer (e.g. C `int *p = &a`): curve cleanly along the left gutter.
-        tx = tRect.left - rootRect.left - 2;
+        // Stack-to-stack pointer (e.g. C `int *p = &a`): route through dedicated 44px outer left channel.
+        const startX = sRect.left + sRect.width / 2 - rootRect.left;
+        tx = tRect.left - rootRect.left - 3;
         ty = tRect.top + tRect.height / 2 - rootRect.top;
-        const arcOffset = Math.max(22, Math.min(38, Math.abs(sy - ty) * 0.4));
-        const cx = Math.max(6, Math.min(sx, tx) - arcOffset);
-        d = `M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}`;
+        const channelX = Math.max(8, Math.min(startX, tx) - 26);
+        d = `M ${startX} ${sy} C ${channelX} ${sy}, ${channelX} ${ty}, ${tx} ${ty}`;
       } else if (edgeScope === "cycle") {
         // Heap-to-heap / cyclic arrow arching along the right side of the heap panel.
         tx = tRect.right - rootRect.left + 2;
@@ -241,383 +241,394 @@ export function MemoryCanvas({
 
   return (
     <div
-      ref={containerRef}
       className="mem-canvas"
       data-testid="memory-canvas"
       aria-label="Visual memory graph showing stack frames, heap objects, and pointer arrows"
     >
-      {/* Curved SVG Pointer Arrow Overlay */}
-      {svgSize.w > 0 && svgSize.h > 0 && arrows.length > 0 && (
-        <svg
-          className="mem-svg-overlay"
-          width={svgSize.w}
-          height={svgSize.h}
-          viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
-          aria-hidden="true"
-        >
-          <defs>
-            <marker
-              id={markerId("heap")}
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7aa2f7" />
-            </marker>
-            <marker
-              id={markerId("stack")}
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
-            </marker>
-            <marker
-              id={markerId("cycle")}
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c084fc" />
-            </marker>
-            <marker
-              id={markerId("dangling")}
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f87171" />
-            </marker>
-          </defs>
-          {arrows.map((edge) => (
-            <path
-              key={edge.id}
-              d={edge.d}
-              fill="none"
-              className={`mem-arrow mem-arrow-${edge.kind}`}
-              markerEnd={`url(#${markerId(edge.kind)})`}
-            />
-          ))}
-        </svg>
-      )}
+      <div ref={containerRef} className="mem-stage-scroll">
+        {/* Curved SVG Pointer Arrow Overlay */}
+        {svgSize.w > 0 && svgSize.h > 0 && arrows.length > 0 && (
+          <svg
+            className="mem-svg-overlay"
+            width={svgSize.w}
+            height={svgSize.h}
+            viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
+            aria-hidden="true"
+          >
+            <defs>
+              <marker
+                id={markerId("heap")}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8" />
+              </marker>
+              <marker
+                id={markerId("stack")}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+              </marker>
+              <marker
+                id={markerId("cycle")}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c084fc" />
+              </marker>
+              <marker
+                id={markerId("dangling")}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f43f5e" />
+              </marker>
+            </defs>
+            {arrows.map((edge) => (
+              <path
+                key={edge.id}
+                d={edge.d}
+                fill="none"
+                className={`mem-arrow mem-arrow-${edge.kind}`}
+                markerEnd={`url(#${markerId(edge.kind)})`}
+              />
+            ))}
+          </svg>
+        )}
 
-      <div className="mem-columns">
-        {/* LEFT: Stack Frames */}
-        <div className="mem-col mem-col-stack">
-          <div className="mem-col-head">
-            <span>Stack Frames</span>
-            <span className="mono mem-col-count">{step.frames.length}</span>
-          </div>
-
-          <div className="mem-frame-list">
-            {framesTopDown.map(({ frame, originalIdx }) => {
-              const isActiveFrame = originalIdx === step.frames.length - 1;
-              const isSelected = originalIdx === effectiveSelectedIdx;
-              const varStates = diffFrameVarStates(prevStep, step, originalIdx);
-              const localsEntries = Object.entries(frame.locals);
-
-              return (
-                <div
-                  key={`${frame.name}-${originalIdx}`}
-                  className={
-                    isSelected
-                      ? "mem-frame mem-frame-selected"
-                      : isActiveFrame
-                        ? "mem-frame mem-frame-active"
-                        : "mem-frame"
-                  }
-                >
-                  <button
-                    type="button"
-                    className="mem-frame-btn"
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectFrame(originalIdx)}
-                  >
-                    <span className="mem-frame-title mono">
-                      {frame.name}
-                      {isActiveFrame && (
-                        <span className="mem-frame-tag">top</span>
-                      )}
-                    </span>
-                    <span className="mono mem-frame-line">L{frame.line}</span>
-                  </button>
-
-                  {localsEntries.length === 0 ? (
-                    <div className="mem-empty-slot">no locals</div>
-                  ) : (
-                    <ul className="mem-var-list">
-                      {localsEntries.map(([name, val]) => {
-                        const change = varStates.get(name) ?? null;
-                        const targetId = resolvePointerTarget(val);
-                        const isDangling =
-                          Boolean(val.freed) ||
-                          (targetId !== null &&
-                            isTargetFreed(targetId, step.heap, addrToVal));
-                        const isStackTarget =
-                          targetId !== null && targetId.startsWith("0x");
-                        const typeLabel = valueTypeLabel(val, step.heap);
-                        const summary =
-                          val.kind === "ref" || val.points_to
-                            ? isDangling
-                              ? `dangling → ${targetId}`
-                              : `→ ${targetId}`
-                            : formatTraceValueSummary(val, step.heap);
-
-                        return (
-                          <li
-                            key={name}
-                            data-mem-target={val.address}
-                            className={[
-                              "mem-var",
-                              change === "new" ? "mem-var-new" : "",
-                              change === "mutated" ? "mem-var-mutated" : "",
-                              isDangling ? "mem-var-freed" : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                          >
-                            <div className="mem-var-top">
-                              <div className="mem-var-meta">
-                                <span className="mono mem-var-name">
-                                  {name}
-                                </span>
-                                <span className="mono mem-chip">
-                                  {typeLabel}
-                                </span>
-                                {val.address && (
-                                  <span className="mono mem-addr">
-                                    {val.address}
-                                  </span>
-                                )}
-                                {change === "new" && (
-                                  <span className="mem-chip mem-chip-new">
-                                    new
-                                  </span>
-                                )}
-                                {change === "mutated" && (
-                                  <span className="mem-chip mem-chip-mut">
-                                    mutated
-                                  </span>
-                                )}
-                                {isDangling && (
-                                  <span className="mem-chip mem-chip-freed">
-                                    freed
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="mem-var-val-row">
-                              <span
-                                className={
-                                  isDangling
-                                    ? "mono mem-var-val mem-strike"
-                                    : "mono mem-var-val"
-                                }
-                              >
-                                {summary}
-                              </span>
-                              {targetId && (
-                                <span
-                                  className={
-                                    isDangling
-                                      ? "mem-port mem-port-dangling"
-                                      : isStackTarget
-                                        ? "mem-port mem-port-stack"
-                                        : "mem-port"
-                                  }
-                                  data-mem-from={`${originalIdx}:${name}`}
-                                  data-mem-to={targetId}
-                                  data-mem-scope={
-                                    isStackTarget ? "stack" : "heap"
-                                  }
-                                  data-mem-freed={isDangling ? "true" : "false"}
-                                  title={
-                                    isDangling
-                                      ? `Dangling pointer to ${targetId}`
-                                      : `Points to ${targetId}`
-                                  }
-                                />
-                              )}
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* RIGHT: Heap / Objects / Arrays */}
-        <div className="mem-col mem-col-heap">
-          <div className="mem-col-head">
-            <span>Heap / Objects</span>
-            <span className="mono mem-col-count">{heapEntries.length}</span>
-          </div>
-
-          {heapEntries.length === 0 ? (
-            <div className="mem-empty-slot mem-heap-empty">
-              No heap allocations at this step.
+        <div className="mem-columns">
+          {/* LEFT: Stack Frames */}
+          <div className="mem-col mem-col-stack">
+            <div className="mem-col-head">
+              <span>Stack Frames</span>
+              <span className="mono mem-col-count">{step.frames.length}</span>
             </div>
-          ) : (
-            <div className="mem-heap-list">
-              {heapEntries.map(([oid, obj]) => {
-                const isFreed = Boolean(obj.freed);
-                const heading =
-                  obj.declared_type ??
-                  ("label" in obj && obj.label ? obj.label : obj.kind);
+
+            <div className="mem-frame-list">
+              {framesTopDown.map(({ frame, originalIdx }) => {
+                const isActiveFrame = originalIdx === step.frames.length - 1;
+                const isSelected = originalIdx === effectiveSelectedIdx;
+                const varStates = diffFrameVarStates(
+                  prevStep,
+                  step,
+                  originalIdx,
+                );
+                const localsEntries = Object.entries(frame.locals);
 
                 return (
                   <div
-                    key={oid}
-                    data-mem-target={obj.address ?? oid}
+                    key={`${frame.name}-${originalIdx}`}
                     className={
-                      isFreed ? "mem-heap-obj mem-heap-freed" : "mem-heap-obj"
+                      isSelected
+                        ? "mem-frame mem-frame-selected"
+                        : isActiveFrame
+                          ? "mem-frame mem-frame-active"
+                          : "mem-frame"
                     }
                   >
-                    {/* Secondary invisible anchor so obj_N lookups always match even when address exists */}
-                    {obj.address && (
-                      <span
-                        data-mem-target={oid}
-                        className="mem-anchor-alias"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <div className="mem-heap-head">
-                      <div className="mem-var-meta">
-                        <span className="mono mem-heap-id">{oid}</span>
-                        <span className="mono mem-chip">{heading}</span>
-                        {obj.address && (
-                          <span className="mono mem-addr">{obj.address}</span>
+                    <button
+                      type="button"
+                      className="mem-frame-btn"
+                      aria-pressed={isSelected}
+                      onClick={() => onSelectFrame(originalIdx)}
+                    >
+                      <span className="mem-frame-title mono">
+                        {frame.name}
+                        {isActiveFrame && (
+                          <span className="mem-frame-tag">top</span>
                         )}
-                      </div>
-                      {isFreed && (
-                        <span className="mem-chip mem-chip-freed">FREED</span>
-                      )}
-                    </div>
+                      </span>
+                      <span className="mono mem-frame-line">L{frame.line}</span>
+                    </button>
 
-                    {isMappingHeapObject(obj) ? (
-                      <dl className="mem-kv-list">
-                        {obj.entries.map(([k, v], eIdx) => {
-                          const ptr = resolvePointerTarget(v);
-                          const valText =
-                            ptr !== null
-                              ? `→ ${ptr}`
-                              : formatTraceValueSummary(v, step.heap);
-                          return (
-                            <div key={eIdx} className="mem-kv-row">
-                              <dt className="mono mem-kv-key">
-                                {formatTraceValueSummary(k, step.heap)}
-                              </dt>
-                              <dd
-                                className={
-                                  isFreed
-                                    ? "mono mem-kv-val mem-strike"
-                                    : "mono mem-kv-val"
-                                }
-                              >
-                                {valText}
-                                {ptr && (
-                                  <span
-                                    className="mem-port mem-port-cycle"
-                                    data-mem-from={`${oid}:entry:${eIdx}`}
-                                    data-mem-to={ptr}
-                                    data-mem-scope="cycle"
-                                    data-mem-freed={
-                                      isFreed || danglingRefs.has(ptr)
-                                        ? "true"
-                                        : "false"
-                                    }
-                                  />
-                                )}
-                              </dd>
-                            </div>
-                          );
-                        })}
-                        {obj.truncated && (
-                          <div className="mem-empty-slot">
-                            …({obj.length} total entries)
-                          </div>
-                        )}
-                      </dl>
+                    {localsEntries.length === 0 ? (
+                      <div className="mem-empty-slot">no locals</div>
                     ) : (
-                      <div className="mem-array-grid">
-                        {obj.items.map((item, iIdx) => {
-                          const ptr = resolvePointerTarget(item);
-                          const cellText =
-                            ptr !== null
-                              ? `→ ${ptr}`
-                              : formatTraceValueSummary(item, step.heap);
+                      <ul className="mem-var-list">
+                        {localsEntries.map(([name, val]) => {
+                          const change = varStates.get(name) ?? null;
+                          const targetId = resolvePointerTarget(val);
+                          const isDangling =
+                            Boolean(val.freed) ||
+                            (targetId !== null &&
+                              isTargetFreed(targetId, step.heap, addrToVal));
+                          const isStackTarget =
+                            targetId !== null && targetId.startsWith("0x");
+                          const typeLabel = valueTypeLabel(val, step.heap);
+                          const summary =
+                            val.kind === "ref" || val.points_to
+                              ? isDangling
+                                ? `dangling → ${targetId}`
+                                : `→ ${targetId}`
+                              : formatTraceValueSummary(val, step.heap);
+
                           return (
-                            <div
-                              key={iIdx}
-                              className={
-                                isFreed ? "mem-cell mem-cell-freed" : "mem-cell"
-                              }
+                            <li
+                              key={name}
+                              data-mem-target={val.address}
+                              className={[
+                                "mem-var",
+                                change === "new" ? "mem-var-new" : "",
+                                change === "mutated" ? "mem-var-mutated" : "",
+                                isDangling ? "mem-var-freed" : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
                             >
-                              <span className="mono mem-cell-idx">
-                                {obj.kind === "list" ||
-                                obj.kind === "array" ||
-                                obj.kind === "tuple"
-                                  ? iIdx
-                                  : "•"}
-                              </span>
-                              <span
-                                className={
-                                  isFreed
-                                    ? "mono mem-cell-val mem-strike"
-                                    : "mono mem-cell-val"
-                                }
-                              >
-                                {cellText}
-                                {ptr && (
+                              <div className="mem-var-top">
+                                <div className="mem-var-meta">
+                                  <span className="mono mem-var-name">
+                                    {name}
+                                  </span>
+                                  <span className="mono mem-chip">
+                                    {typeLabel}
+                                  </span>
+                                  {val.address && (
+                                    <span className="mono mem-addr">
+                                      {val.address}
+                                    </span>
+                                  )}
+                                  {change === "new" && (
+                                    <span className="mem-chip mem-chip-new">
+                                      new
+                                    </span>
+                                  )}
+                                  {change === "mutated" && (
+                                    <span className="mem-chip mem-chip-mut">
+                                      mutated
+                                    </span>
+                                  )}
+                                  {isDangling && (
+                                    <span className="mem-chip mem-chip-freed">
+                                      freed
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="mem-var-val-row">
+                                <span
+                                  className={
+                                    isDangling
+                                      ? "mono mem-var-val mem-strike"
+                                      : "mono mem-var-val"
+                                  }
+                                >
+                                  {summary}
+                                </span>
+                                {targetId && (
                                   <span
-                                    className="mem-port mem-port-cycle"
-                                    data-mem-from={`${oid}:item:${iIdx}`}
-                                    data-mem-to={ptr}
-                                    data-mem-scope="cycle"
+                                    className={
+                                      isDangling
+                                        ? isStackTarget
+                                          ? "mem-port mem-port-left mem-port-dangling"
+                                          : "mem-port mem-port-dangling"
+                                        : isStackTarget
+                                          ? "mem-port mem-port-left mem-port-stack"
+                                          : "mem-port"
+                                    }
+                                    data-mem-from={`${originalIdx}:${name}`}
+                                    data-mem-to={targetId}
+                                    data-mem-scope={
+                                      isStackTarget ? "stack" : "heap"
+                                    }
                                     data-mem-freed={
-                                      isFreed || danglingRefs.has(ptr)
-                                        ? "true"
-                                        : "false"
+                                      isDangling ? "true" : "false"
+                                    }
+                                    title={
+                                      isDangling
+                                        ? `Dangling pointer to ${targetId}`
+                                        : `Points to ${targetId}`
                                     }
                                   />
                                 )}
-                              </span>
-                            </div>
+                              </div>
+                            </li>
                           );
                         })}
-                        {obj.truncated && (
-                          <span className="mem-empty-slot">
-                            …({obj.length} total)
-                          </span>
-                        )}
-                      </div>
+                      </ul>
                     )}
                   </div>
                 );
               })}
             </div>
-          )}
+          </div>
+
+          {/* RIGHT: Heap / Objects / Arrays */}
+          <div className="mem-col mem-col-heap">
+            <div className="mem-col-head">
+              <span>Heap / Objects</span>
+              <span className="mono mem-col-count">{heapEntries.length}</span>
+            </div>
+
+            {heapEntries.length === 0 ? (
+              <div className="mem-empty-slot mem-heap-empty">
+                No heap allocations at this step.
+              </div>
+            ) : (
+              <div className="mem-heap-list">
+                {heapEntries.map(([oid, obj]) => {
+                  const isFreed = Boolean(obj.freed);
+                  const heading =
+                    obj.declared_type ??
+                    ("label" in obj && obj.label ? obj.label : obj.kind);
+
+                  return (
+                    <div
+                      key={oid}
+                      data-mem-target={obj.address ?? oid}
+                      className={
+                        isFreed ? "mem-heap-obj mem-heap-freed" : "mem-heap-obj"
+                      }
+                    >
+                      {/* Secondary invisible anchor so obj_N lookups always match even when address exists */}
+                      {obj.address && (
+                        <span
+                          data-mem-target={oid}
+                          className="mem-anchor-alias"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="mem-heap-head">
+                        <div className="mem-var-meta">
+                          <span className="mono mem-heap-id">{oid}</span>
+                          <span className="mono mem-chip">{heading}</span>
+                          {obj.address && (
+                            <span className="mono mem-addr">{obj.address}</span>
+                          )}
+                        </div>
+                        {isFreed && (
+                          <span className="mem-chip mem-chip-freed">FREED</span>
+                        )}
+                      </div>
+
+                      {isMappingHeapObject(obj) ? (
+                        <dl className="mem-kv-list">
+                          {obj.entries.map(([k, v], eIdx) => {
+                            const ptr = resolvePointerTarget(v);
+                            const valText =
+                              ptr !== null
+                                ? `→ ${ptr}`
+                                : formatTraceValueSummary(v, step.heap);
+                            return (
+                              <div key={eIdx} className="mem-kv-row">
+                                <dt className="mono mem-kv-key">
+                                  {formatTraceValueSummary(k, step.heap)}
+                                </dt>
+                                <dd
+                                  className={
+                                    isFreed
+                                      ? "mono mem-kv-val mem-strike"
+                                      : "mono mem-kv-val"
+                                  }
+                                >
+                                  {valText}
+                                  {ptr && (
+                                    <span
+                                      className="mem-port mem-port-cycle"
+                                      data-mem-from={`${oid}:entry:${eIdx}`}
+                                      data-mem-to={ptr}
+                                      data-mem-scope="cycle"
+                                      data-mem-freed={
+                                        isFreed || danglingRefs.has(ptr)
+                                          ? "true"
+                                          : "false"
+                                      }
+                                    />
+                                  )}
+                                </dd>
+                              </div>
+                            );
+                          })}
+                          {obj.truncated && (
+                            <div className="mem-empty-slot">
+                              …({obj.length} total entries)
+                            </div>
+                          )}
+                        </dl>
+                      ) : (
+                        <div className="mem-array-grid">
+                          {obj.items.map((item, iIdx) => {
+                            const ptr = resolvePointerTarget(item);
+                            const cellText =
+                              ptr !== null
+                                ? `→ ${ptr}`
+                                : formatTraceValueSummary(item, step.heap);
+                            return (
+                              <div
+                                key={iIdx}
+                                className={
+                                  isFreed
+                                    ? "mem-cell mem-cell-freed"
+                                    : "mem-cell"
+                                }
+                              >
+                                <span className="mono mem-cell-idx">
+                                  {obj.kind === "list" ||
+                                  obj.kind === "array" ||
+                                  obj.kind === "tuple"
+                                    ? iIdx
+                                    : "•"}
+                                </span>
+                                <span
+                                  className={
+                                    isFreed
+                                      ? "mono mem-cell-val mem-strike"
+                                      : "mono mem-cell-val"
+                                  }
+                                >
+                                  {cellText}
+                                  {ptr && (
+                                    <span
+                                      className="mem-port mem-port-cycle"
+                                      data-mem-from={`${oid}:item:${iIdx}`}
+                                      data-mem-to={ptr}
+                                      data-mem-scope="cycle"
+                                      data-mem-freed={
+                                        isFreed || danglingRefs.has(ptr)
+                                          ? "true"
+                                          : "false"
+                                      }
+                                    />
+                                  )}
+                                </span>
+                              </div>
+                            );
+                          })}
+                          {obj.truncated && (
+                            <span className="mem-empty-slot">
+                              …({obj.length} total)
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Legend */}
+      {/* Fixed-height Legend outside scroll container */}
       <div className="mem-legend" aria-label="Memory graph legend">
         <span className="mem-legend-item">
           <span className="mem-swatch mem-swatch-new" /> new

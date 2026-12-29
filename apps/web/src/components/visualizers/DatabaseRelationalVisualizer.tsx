@@ -40,10 +40,6 @@ export function DatabaseRelationalVisualizer({
           <h3 className={styles.title}>
             DBMS Query, Normalization &amp; B+ Tree
           </h3>
-          <p className={styles.subtitle}>
-            Inspect SQL joins with WHERE filtering, 1NF→3NF decomposition, and
-            indexed B+ tree lookup paths.
-          </p>
         </div>
         <div
           className={styles.tabRow}

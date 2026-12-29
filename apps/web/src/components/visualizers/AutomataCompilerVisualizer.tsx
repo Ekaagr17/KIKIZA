@@ -56,10 +56,6 @@ export function AutomataCompilerVisualizer({
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>Automata, Parser &amp; Discrete Math</h3>
-          <p className={styles.subtitle}>
-            Trace DFA string acceptance, shift-reduce expression parsing, graph
-            coloring, and Boolean logic truth tables.
-          </p>
         </div>
         <div className={styles.tabRow}>
           {(

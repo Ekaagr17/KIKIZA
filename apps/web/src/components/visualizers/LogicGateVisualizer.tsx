@@ -56,10 +56,6 @@ export function LogicGateVisualizer({
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>Digital Logic Circuit Lab</h3>
-          <p className={styles.subtitle}>
-            Toggle 0/1 inputs to see live wire glow and synchronized Truth Table
-            highlighting.
-          </p>
         </div>
         <div className={styles.tabRow} role="group" aria-label="Circuit">
           {CIRCUITS.map((c) => (

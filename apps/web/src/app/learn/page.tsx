@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { SubjectSummary } from "@praxis/contracts";
-import { DemoBanner } from "@/components/DemoBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SubjectCatalogFilter } from "@/components/SubjectCatalogFilter";
 import {
@@ -61,17 +60,13 @@ export default async function LearnIndexPage() {
     <div className="page-shell">
       <SiteHeader active="learn" />
 
-      <DemoBanner />
-
-      <main id="main-content" className="main-content">
+      <main id="main-content" className="main-content main-wide">
         <section className="page-intro">
           <p className="eyebrow">B.Tech CSE · Semesters 1–8</p>
           <h1 className="page-title">Choose a semester to begin</h1>
           <p className="hero-copy">
-            Navigate all eight semesters of the synthetic structural B.Tech CSE
-            curriculum fixture. Semester 1 holds the polished Binary Search
-            demonstration lesson; Semesters 2–8 hold clearly labelled
-            placeholder slots awaiting authorized syllabus packs.
+            Explore structured theory, 19 interactive visualizers, and live
+            Python, C, and Java tracing across every core subject.
           </p>
           {signedInTotalCompleted !== null &&
             signedInTotalApproved !== null && (
@@ -82,7 +77,7 @@ export default async function LearnIndexPage() {
                 </strong>{" "}
                 topics completed ·{" "}
                 <Link href="/progress" className="inline-link">
-                  Open full dashboard →
+                  Open dashboard →
                 </Link>
               </p>
             )}
@@ -90,12 +85,9 @@ export default async function LearnIndexPage() {
 
         {error && (
           <div className="status-body status-error" role="alert">
-            <p className="error-label">
-              Unable to load demonstration curriculum
-            </p>
+            <p className="error-label">Unable to load curriculum</p>
             <p className="muted-note">
-              {error} — confirm PostgreSQL 18 and FastAPI are running and
-              imported.
+              {error} — confirm PostgreSQL 18 and FastAPI are running.
             </p>
           </div>
         )}
@@ -103,11 +95,7 @@ export default async function LearnIndexPage() {
         {semestersData && semestersData.items.length === 0 && !error && (
           <div className="status-body">
             <p className="muted-note">
-              No curriculum imported yet. Run{" "}
-              <code className="inline-code">
-                npm run curriculum:import:demo
-              </code>{" "}
-              to load the synthetic 8-semester structural fixture.
+              No curriculum subjects are currently published.
             </p>
           </div>
         )}

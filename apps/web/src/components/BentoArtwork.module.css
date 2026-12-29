@@ -1,0 +1,230 @@
+.frame {
+  margin-top: 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-recessed);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 16px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.formulaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.mathMuted {
+  color: var(--text-secondary);
+}
+
+.mathArrow {
+  color: var(--text-muted);
+}
+
+.mathAccent {
+  color: var(--accent-ok);
+  background: rgba(16, 185, 129, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.noteBars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barLine {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.barShort {
+  width: 34%;
+  background: rgba(56, 189, 248, 0.4);
+}
+
+.barLong {
+  width: 82%;
+}
+
+.barMid {
+  width: 58%;
+}
+
+.vizBars {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  height: 96px;
+}
+
+.vizCol {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.vizBar {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: rgba(148, 163, 184, 0.22);
+  transition: transform 220ms ease;
+}
+
+.vActive {
+  background: #38bdf8;
+}
+
+.vCompare {
+  background: #f59e0b;
+}
+
+.vDone {
+  background: #10b981;
+}
+
+.practiceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.statChip {
+  background: var(--surface-elevated);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.statVal {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.statGreen {
+  color: var(--accent-ok);
+}
+
+.statLbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.optionMini {
+  grid-column: span 2;
+  background: rgba(16, 185, 129, 0.08);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+}
+
+.checkDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-ok);
+  flex-shrink: 0;
+}
+
+.optText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.liveMini {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.miniBox {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface-elevated);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.miniTag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.miniRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.miniKey {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.miniPtr {
+  color: #38bdf8;
+}
+
+.miniArrow {
+  width: 48px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.miniCells {
+  display: flex;
+  gap: 4px;
+}
+
+.miniCell {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: var(--bg-recessed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.miniCellHot {
+  background: #38bdf8;
+  color: #041e2e;
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { SemesterSummary, SubjectSummary } from "@praxis/contracts";
+import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
 
 const KIND_FILTERS = [
   { value: "all", label: "All" },
@@ -122,30 +123,32 @@ export function SubjectCatalogFilter({
                           : 0;
                       return (
                         <li key={subj.slug} className="subject-inline-item">
-                          <Link
-                            href={`/learn/subjects/${subj.slug}`}
-                            className="subject-card-link"
-                          >
-                            <span className="mono subject-code-pill">
-                              {subj.code}
-                            </span>
-                            <span className="subject-link">{subj.title}</span>
-                            <span className="subject-counts">
-                              {subj.topic_count}{" "}
-                              {subj.topic_count === 1 ? "topic" : "topics"}
-                            </span>
-                            {showProgress && doneCount > 0 && (
-                              <div
-                                className="catalog-progress-track catalog-progress-track-full"
-                                aria-label={`${doneCount} of ${subj.topic_count} topics completed`}
-                              >
+                          <SpotlightCard className="subject-spotlight">
+                            <Link
+                              href={`/learn/subjects/${subj.slug}`}
+                              className="subject-card-link"
+                            >
+                              <span className="mono subject-code-pill">
+                                {subj.code}
+                              </span>
+                              <span className="subject-link">{subj.title}</span>
+                              <span className="subject-counts">
+                                {subj.topic_count}{" "}
+                                {subj.topic_count === 1 ? "topic" : "topics"}
+                              </span>
+                              {showProgress && doneCount > 0 && (
                                 <div
-                                  className="catalog-progress-fill"
-                                  style={{ width: `${subjPct}%` }}
-                                />
-                              </div>
-                            )}
-                          </Link>
+                                  className="catalog-progress-track catalog-progress-track-full"
+                                  aria-label={`${doneCount} of ${subj.topic_count} topics completed`}
+                                >
+                                  <div
+                                    className="catalog-progress-fill"
+                                    style={{ width: `${subjPct}%` }}
+                                  />
+                                </div>
+                              )}
+                            </Link>
+                          </SpotlightCard>
                         </li>
                       );
                     })}

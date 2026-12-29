@@ -11,7 +11,7 @@ test("walks Semester 1 demo lesson and interacts with Binary Search visualizer",
   page.on("pageerror", (err) => pageErrors.push(err.message));
 
   await page.goto("/learn");
-  await expect(page.getByText("Local Demo")).toBeVisible();
+  await expect(page.getByText("B.Tech CSE · Semesters 1–8")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: /Choose a semester/i }),
   ).toBeVisible();

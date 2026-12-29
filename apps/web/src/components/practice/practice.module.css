@@ -150,10 +150,16 @@
   gap: 1rem;
 }
 
+.subjectSpot {
+  border-radius: 12px;
+  height: 100%;
+}
+
 .subjectCard {
   appearance: none;
   text-align: left;
   width: 100%;
+  height: 100%;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -169,7 +175,7 @@
 }
 
 .subjectCard:hover {
-  border-color: hsla(214 100% 54% / 0.45);
+  border-color: rgba(34, 197, 94, 0.45);
   background: var(--surface-elevated);
   transform: translateY(-1px);
 }

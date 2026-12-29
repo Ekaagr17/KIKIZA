@@ -152,7 +152,7 @@ export function PraxisLiveWorkbench({
   const [demoStdout, setDemoStdout] = useState<string>("");
   const [inspectorView, setInspectorView] = useState<
     "visual" | "tree" | "both"
-  >("both");
+  >("visual");
   const [selectedFrameIndex, setSelectedFrameIndex] = useState<number | null>(
     null,
   );
@@ -840,7 +840,7 @@ export function PraxisLiveWorkbench({
       {/* Notices & Errors */}
       {!authLoading && !user && (
         <div className="live-notice live-notice-warn" role="note">
-          Sign in to submit Python code to the isolated sandbox.{" "}
+          Sign in to submit {langMeta.label} code to the isolated sandbox.{" "}
           <Link
             href={`/login?next=${encodeURIComponent(`/learn/topics/${topic.slug}`)}`}
             className="inline-link"
@@ -1028,7 +1028,7 @@ export function PraxisLiveWorkbench({
                     aria-pressed={inspectorView === "both"}
                     onClick={() => setInspectorView("both")}
                   >
-                    Both
+                    Split
                   </button>
                 </div>
                 {currentStep && (

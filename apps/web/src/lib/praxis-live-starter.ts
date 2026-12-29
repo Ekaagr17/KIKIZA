@@ -1160,7 +1160,7 @@ export function resolvePraxisLiveConfig(
   if (fallback) return fallback;
 
   return {
-    title: `${topic.title} — Code & Memory Lab (Synthetic Demo)`,
+    title: `${topic.title} — Code & Memory Lab`,
     problemStatement:
       topic.summary ??
       "Experiment with code and step through Stack frames, Heap objects, and pointer arrows using Demo Trace or live Python Trace mode.",

@@ -45,10 +45,6 @@ export function CryptoSecurityVisualizer({
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>Cryptography &amp; Security Lab</h3>
-          <p className={styles.subtitle}>
-            Explore Caesar shift ciphers, Diffie-Hellman key exchange, RSA
-            encrypt/decrypt, and hash avalanche bit changes.
-          </p>
         </div>
         <div className={styles.tabRow}>
           {(

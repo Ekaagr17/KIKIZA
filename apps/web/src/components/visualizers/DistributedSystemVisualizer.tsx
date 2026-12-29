@@ -76,10 +76,6 @@ export function DistributedSystemVisualizer({
           <h3 className={styles.title}>
             Distributed Systems &amp; Agile Studio
           </h3>
-          <p className={styles.subtitle}>
-            Simulate Raft leader election, Lamport logical clocks, consistent
-            hashing rings, and Kanban / critical-path tracking.
-          </p>
         </div>
         <div className={styles.tabRow}>
           {(

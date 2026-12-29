@@ -191,7 +191,7 @@ export function SortingVisualizer() {
             alignItems: "flex-end",
             justifyContent: "center",
             gap: "0.7rem",
-            height: "200px",
+            height: "300px",
             padding: "0 0.5rem",
           }}
         >
@@ -201,12 +201,12 @@ export function SortingVisualizer() {
             const isComparing = step.comparing.includes(idx);
             const isPivot = step.pivot === idx;
             const fill = isSorted
-              ? "#30d158"
+              ? "#10b981"
               : isSwapping || isComparing
-                ? "#ff9f0a"
+                ? "#f59e0b"
                 : isPivot
-                  ? "#0a84ff"
-                  : "#2c2c34";
+                  ? "#38bdf8"
+                  : "#1e293b";
             const pct = Math.max(16, (Math.abs(val) / maxVal) * 100);
             return (
               <div

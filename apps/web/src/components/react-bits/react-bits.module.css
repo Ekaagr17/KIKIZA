@@ -1,0 +1,158 @@
+.dotGridWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 86% 78% at 52% 40%,
+    #000 42%,
+    rgba(0, 0, 0, 0.38) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 86% 78% at 52% 40%,
+    #000 42%,
+    rgba(0, 0, 0, 0.38) 76%,
+    transparent 100%
+  );
+}
+
+.dotGridCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dotGridScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 58% at 24% 48%,
+    rgba(7, 11, 18, 0.8) 0%,
+    rgba(7, 11, 18, 0.36) 52%,
+    transparent 88%
+  );
+}
+
+.shinyText {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #a8b7cc;
+  background: linear-gradient(
+    110deg,
+    #7c8ea6 0%,
+    #7c8ea6 38%,
+    #e2e8f0 50%,
+    #38bdf8 56%,
+    #7c8ea6 66%,
+    #7c8ea6 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rbShinySweep 5.2s linear infinite;
+}
+
+@keyframes rbShinySweep {
+  0% {
+    background-position: 160% 50%;
+  }
+  100% {
+    background-position: -60% 50%;
+  }
+}
+
+.blurWord {
+  display: inline-block;
+  margin-right: 0.24em;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rbWordIn {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 9px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.blurWordAnimate {
+  animation: rbWordIn 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.spotlightCard {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-opacity: 0;
+}
+
+.spotlightCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    320px circle at var(--spot-x) var(--spot-y),
+    rgba(56, 189, 248, 0.14),
+    rgba(16, 185, 129, 0.07) 42%,
+    transparent 74%
+  );
+}
+
+.spotlightInner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.magnetWrap {
+  display: inline-flex;
+  will-change: transform;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blurWordAnimate {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .shinyText {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: #94a3b8;
+    color: #94a3b8;
+  }
+
+  .spotlightCard::before {
+    display: none;
+  }
+
+  .magnetWrap {
+    transition: none;
+    transform: none !important;
+  }
+}

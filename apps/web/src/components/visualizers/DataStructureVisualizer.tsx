@@ -318,7 +318,6 @@ function DataStructureVisualizerInner({
         <div className={styles.headerRow}>
           <div>
             <h3 className={styles.title}>{meta.title}</h3>
-            <p className={styles.subtitle}>{meta.subtitle}</p>
           </div>
         </div>
 

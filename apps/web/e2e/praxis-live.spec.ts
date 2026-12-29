@@ -383,9 +383,10 @@ test("PRAXIS LIVE mounts CodeMirror, replays trace over SSE with reconnect, sani
   expect(seenLastEventIds).toContain("10");
   await expect(page.getByTestId("live-stdout")).toHaveText("6");
 
-  // Step into -> step over -> inspect variable highlights, aliasing, cyclic badge, call stack!
+  // Step into -> inspect Visual Memory Graph + switch to Split to inspect Tree Inspector badges!
   await page.getByRole("button", { name: "Step into" }).click();
   await expect(page.getByText("binary_search").first()).toBeVisible();
+  await page.getByRole("button", { name: "Split", exact: true }).click();
   await expect(page.getByText("cyclic", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Step →" }).click();
   await expect(page.getByText("changed").first()).toBeVisible();

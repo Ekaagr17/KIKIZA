@@ -46,10 +46,6 @@ export function NetworkPacketVisualizer({
       <div className={styles.header}>
         <div>
           <h3 className={styles.title}>Computer Networks Simulator</h3>
-          <p className={styles.subtitle}>
-            Trace TCP handshakes, Go-Back-N retransmissions, and IPv4 CIDR
-            subnetting.
-          </p>
         </div>
         <div className={styles.tabRow} role="group" aria-label="Protocol">
           <button
