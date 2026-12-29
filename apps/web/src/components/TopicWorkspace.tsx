@@ -552,7 +552,14 @@ export function TopicWorkspace({
           aria-labelledby="tab-visualize"
           className="lesson-panel"
         >
-          <div style={{ display: "grid", gap: "1rem" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr)",
+              gap: "1rem",
+              minWidth: 0,
+            }}
+          >
             <VisualizerRegistry
               key={topic.slug}
               topicSlug={topic.slug}
@@ -567,7 +574,14 @@ export function TopicWorkspace({
               }}
             />
             {diagramBlocks.length > 0 && (
-              <div style={{ display: "grid", gap: "1rem" }}>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 1fr)",
+                  gap: "1rem",
+                  minWidth: 0,
+                }}
+              >
                 {diagramBlocks.map((b) => (
                   <MermaidDiagram
                     key={b.id}

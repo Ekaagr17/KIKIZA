@@ -262,7 +262,14 @@ export function VisualizerRegistry({
   }
 
   return (
-    <div style={{ display: "grid", gap: "0.85rem" }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: "0.85rem",
+        minWidth: 0,
+      }}
+    >
       {resolvedIds.length > 1 && (
         <div
           className={styles.tabRow}

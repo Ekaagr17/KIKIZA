@@ -8,10 +8,14 @@ test("verifies v6.2 Mermaid SVG, zoom, fallbacks, KaTeX math, multi-select, nume
 
   // 1. Register a clean test student so attempts & completion persist to PostgreSQL 18.
   const unique = `${Date.now()}-${testInfo.project.name}`;
-  await page.goto("/register?next=/learn/topics/v62-interactive-lab");
-  await page.getByLabel("Display name").fill("V62 Browser Student");
+  await page.goto("/register?next=/learn/topics/v62-interactive-lab", {
+    waitUntil: "networkidle",
+  });
+  const nameInput = page.getByLabel("Display name");
+  await nameInput.fill("V62 Browser Student");
   await page.getByLabel("Email address").fill(`v62-${unique}@example.edu`);
   await page.getByLabel("Password").fill("v62 browser passphrase!");
+  await expect(nameInput).toHaveValue("V62 Browser Student");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/learn\/topics\/v62-interactive-lab/);
 
@@ -101,6 +105,10 @@ test("verifies v6.2 Mermaid SVG, zoom, fallbacks, KaTeX math, multi-select, nume
 
   // 6. Verify PracticeHub renders multi-select & numerical controls consistently.
   await page.goto("/practice");
+  await page
+    .getByTestId("practice-subject-grid")
+    .getByRole("button", { name: /V62-LAB/i })
+    .click();
   await expect(
     page.getByRole("checkbox", { name: /Merge Sort/i }),
   ).toBeVisible();

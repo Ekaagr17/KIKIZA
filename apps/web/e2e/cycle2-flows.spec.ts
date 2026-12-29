@@ -53,10 +53,15 @@ async function registerStudent(
     }),
   ).toBeVisible();
   const nameInput = page.getByLabel("Display name");
-  await nameInput.fill(displayName);
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await expect(nameInput).toHaveValue(displayName);
+  const emailInput = page.getByLabel("Email address");
+  const passwordInput = page.getByLabel("Password");
+  await expect(async () => {
+    await nameInput.fill(displayName);
+    await emailInput.fill(email);
+    await passwordInput.fill(PASSWORD);
+    await expect(nameInput).toHaveValue(displayName, { timeout: 500 });
+    await expect(emailInput).toHaveValue(email, { timeout: 500 });
+  }).toPass();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(new RegExp(`${nextPath.replace("/", "\\/")}(\\?|$)`));
 }

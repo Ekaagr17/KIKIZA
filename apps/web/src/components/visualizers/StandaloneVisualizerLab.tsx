@@ -99,7 +99,14 @@ export function StandaloneVisualizerLab() {
   }
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: "1rem",
+        minWidth: 0,
+      }}
+    >
       {/* Clean Domain Category Selector */}
       <div
         role="tablist"

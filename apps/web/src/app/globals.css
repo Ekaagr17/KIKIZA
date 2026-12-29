@@ -786,6 +786,12 @@ a:focus-visible {
   overflow-x: auto;
 }
 
+@media (max-width: 768px) {
+  .tab-bar {
+    position: static;
+  }
+}
+
 .tab-button {
   appearance: none;
   background: transparent;
@@ -892,6 +898,9 @@ a:focus-visible {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   padding: 1.75rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .viz-controls-bar {

@@ -80,9 +80,15 @@ test("redirects unauthenticated visitors from protected routes and completes ful
   await expect(page).toHaveURL(/\/login\?next=(\/|%2F)progress/);
 
   // 7. Open-redirect sanity check via ?next=//evil.example -> /progress after login.
-  await page.goto("/login?next=//evil.example");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.goto("/login?next=//evil.example", { waitUntil: "networkidle" });
+  const loginEmail = page.getByLabel("Email address");
+  const loginPassword = page.getByLabel("Password");
+  await expect(async () => {
+    await loginEmail.fill(email);
+    await loginPassword.fill(password);
+    await expect(loginEmail).toHaveValue(email, { timeout: 500 });
+    await expect(loginPassword).toHaveValue(password, { timeout: 500 });
+  }).toPass();
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/progress/);
 
