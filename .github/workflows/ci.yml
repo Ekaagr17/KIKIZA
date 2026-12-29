@@ -68,6 +68,10 @@ jobs:
           uv run alembic downgrade base
           uv run alembic upgrade head
 
+      - name: Build Python sandbox image (CI test only; not for production)
+        working-directory: .
+        run: docker build -t praxis-sandbox-python:dev -f apps/worker/sandbox/Dockerfile.sandbox-python apps/worker/sandbox
+
       - name: Pytest suite (unit + PostgreSQL integration)
         run: uv run pytest
 
