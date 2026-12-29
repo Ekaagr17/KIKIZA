@@ -55,6 +55,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
+    "praxis_live",
     "practice",
     "assess",
     "revise",
@@ -63,6 +64,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
+    "praxis_live",
     "practice",
     "assess",
     "revise",
@@ -71,6 +73,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
+    "praxis_live",
     "practice",
     "assess",
     "revise",
@@ -155,6 +158,36 @@ export function resolveWorkspaceTabs(
   }
 
   return tabs;
+}
+
+const VISUAL_LAB_LANGUAGE_BY_CODE: Record<string, "python" | "c" | "java"> = {
+  cseg1041: "c",
+  cseg1021: "python",
+  cseg1043: "python",
+  cseg1044: "java",
+  cseg3053: "python",
+  cseg2060: "c",
+  cseg2080: "c",
+  cseg2072: "python",
+  cseg3040: "c",
+  cseg3056: "python",
+  csds4004p: "python",
+};
+
+/**
+ * Resolve the pre-selected PRAXIS LIVE language for programming, systems,
+ * algorithms, and numerical subjects (or null if the subject has no auto-lab).
+ */
+export function resolveVisualLabLanguage(
+  topicSlug: string,
+  subjectSlug?: string,
+): "python" | "c" | "java" | null {
+  const topicPrefix = topicSlug.split("-")[0]?.toLowerCase() ?? "";
+  if (VISUAL_LAB_LANGUAGE_BY_CODE[topicPrefix]) {
+    return VISUAL_LAB_LANGUAGE_BY_CODE[topicPrefix]!;
+  }
+  const subjPrefix = (subjectSlug ?? "").split("-")[0]?.toLowerCase() ?? "";
+  return VISUAL_LAB_LANGUAGE_BY_CODE[subjPrefix] ?? null;
 }
 
 export function chooseDefaultTab(

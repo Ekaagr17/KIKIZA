@@ -3,9 +3,14 @@
 import { useMemo, useState } from "react";
 import type { ContentBlockResponse } from "@praxis/contracts";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
+import { AutomataCompilerVisualizer } from "@/components/visualizers/AutomataCompilerVisualizer";
 import { CpuSchedulingVisualizer } from "@/components/visualizers/CpuSchedulingVisualizer";
+import { CryptoSecurityVisualizer } from "@/components/visualizers/CryptoSecurityVisualizer";
+import { DatabaseRelationalVisualizer } from "@/components/visualizers/DatabaseRelationalVisualizer";
 import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
+import { DistributedSystemVisualizer } from "@/components/visualizers/DistributedSystemVisualizer";
 import { LogicGateVisualizer } from "@/components/visualizers/LogicGateVisualizer";
+import { MathFunctionPlotter } from "@/components/visualizers/MathFunctionPlotter";
 import { NetworkPacketVisualizer } from "@/components/visualizers/NetworkPacketVisualizer";
 import { NeuralNetVisualizer } from "@/components/visualizers/NeuralNetVisualizer";
 import { SortingVisualizer } from "@/components/visualizers/SortingVisualizer";
@@ -142,6 +147,11 @@ export function VisualizerRegistry({
     if (id === "cpu-scheduling") return <CpuSchedulingVisualizer />;
     if (id === "networking") return <NetworkPacketVisualizer />;
     if (id === "neural-net") return <NeuralNetVisualizer />;
+    if (id === "math-plots") return <MathFunctionPlotter />;
+    if (id === "database-relational") return <DatabaseRelationalVisualizer />;
+    if (id === "automata-compiler") return <AutomataCompilerVisualizer />;
+    if (id === "crypto-security") return <CryptoSecurityVisualizer />;
+    if (id === "distributed-systems") return <DistributedSystemVisualizer />;
     return <LogicGateVisualizer />;
   }
 

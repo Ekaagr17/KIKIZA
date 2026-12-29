@@ -27,6 +27,7 @@ import {
 import {
   ARCHETYPE_LABELS,
   chooseDefaultTab,
+  resolveVisualLabLanguage,
   resolveWorkspaceTabs,
   type WorkspaceTabId,
 } from "@/lib/curriculum-archetypes";
@@ -124,6 +125,11 @@ export function TopicWorkspace({
     [topic.slug, topic.title, topic.subject_title, topic.unit_title, simBlock],
   );
 
+  const visualLabLanguage = useMemo(
+    () => resolveVisualLabLanguage(topic.slug, topic.subject_slug),
+    [topic.slug, topic.subject_slug],
+  );
+
   const availableTabs = useMemo(
     () =>
       resolveWorkspaceTabs({
@@ -132,7 +138,8 @@ export function TopicWorkspace({
         hasVisualize:
           (grouped.visualize?.length ?? 0) > 0 || matchedVisualizers.length > 0,
         hasExperiment: (grouped.experiment?.length ?? 0) > 0,
-        hasPraxisLive: (grouped.praxis_live?.length ?? 0) > 0,
+        hasPraxisLive:
+          (grouped.praxis_live?.length ?? 0) > 0 || visualLabLanguage !== null,
         questionCount: questions.length,
         hasAssess: (grouped.assess?.length ?? 0) > 0,
         reviseCount: grouped.revise?.length ?? 0,
@@ -142,6 +149,7 @@ export function TopicWorkspace({
       grouped,
       questions.length,
       matchedVisualizers.length,
+      visualLabLanguage,
     ],
   );
 
@@ -696,7 +704,11 @@ export function TopicWorkspace({
           aria-labelledby="tab-praxis_live"
           className="lesson-panel"
         >
-          <PraxisLiveWorkbench topic={topic} />
+          <PraxisLiveWorkbench
+            key={`${topic.slug}-${visualLabLanguage ?? "python"}`}
+            topic={topic}
+            defaultLanguage={visualLabLanguage ?? "python"}
+          />
           <div style={{ marginTop: "2rem" }}>
             <CodingExercisePanel topicSlug={topic.slug} />
           </div>

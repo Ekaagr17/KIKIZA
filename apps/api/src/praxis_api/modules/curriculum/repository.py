@@ -22,6 +22,8 @@ from praxis_api.modules.curriculum.models import (
     Unit,
 )
 
+EXCLUDED_SUBJECT_CODES: tuple[str, ...] = ("EC-6", "PROJ4146")
+
 
 class PrerequisiteCycleError(ValueError):
     """Raised when inserting a prerequisite edge would introduce a cycle."""
@@ -57,7 +59,9 @@ async def list_semesters_with_counts(
         select(Semester, func.count(Subject.id))
         .outerjoin(
             Subject,
-            (Subject.semester_id == Semester.id) & (Subject.status.in_(allowed)),
+            (Subject.semester_id == Semester.id)
+            & (Subject.status.in_(allowed))
+            & (Subject.code.notin_(EXCLUDED_SUBJECT_CODES)),
         )
         .where(Semester.curriculum_version_id == curriculum_version_id)
         .group_by(Semester.id)
@@ -89,6 +93,7 @@ async def list_approved_subjects_in_semester(
     total_stmt = select(func.count(Subject.id)).where(
         Subject.semester_id == semester_id,
         Subject.status.in_(allowed),
+        Subject.code.notin_(EXCLUDED_SUBJECT_CODES),
     )
     total = int((await session.execute(total_stmt)).scalar_one())
 
@@ -100,7 +105,11 @@ async def list_approved_subjects_in_semester(
         )
         .outerjoin(Unit, (Unit.subject_id == Subject.id) & (Unit.status.in_(allowed)))
         .outerjoin(Topic, (Topic.unit_id == Unit.id) & (Topic.status.in_(allowed)))
-        .where(Subject.semester_id == semester_id, Subject.status.in_(allowed))
+        .where(
+            Subject.semester_id == semester_id,
+            Subject.status.in_(allowed),
+            Subject.code.notin_(EXCLUDED_SUBJECT_CODES),
+        )
         .group_by(Subject.id)
         .order_by(Subject.sequence_order.asc())
         .limit(limit)
@@ -121,6 +130,7 @@ async def get_approved_subject_by_slug(
             Semester.curriculum_version_id == curriculum_version_id,
             Subject.slug == subject_slug,
             Subject.status.in_(allowed),
+            Subject.code.notin_(EXCLUDED_SUBJECT_CODES),
         )
         .limit(1)
     )
@@ -189,6 +199,7 @@ async def get_approved_topic_context(
             Topic.status.in_(allowed),
             Unit.status.in_(allowed),
             Subject.status.in_(allowed),
+            Subject.code.notin_(EXCLUDED_SUBJECT_CODES),
         )
         .limit(1)
     )

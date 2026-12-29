@@ -8,7 +8,36 @@ import {
   generateTcpTrace,
 } from "./networking.ts";
 import { evaluateNeuron, stepGradientDescent } from "./neural-net.ts";
-import { resolveVisualizersForTopic } from "./registry.ts";
+import {
+  computeDistributionBars,
+  computeEulerOde,
+  computeRegressionFit,
+  computeRiemannIntegral,
+  runMonteCarloPi,
+} from "./math-plots.ts";
+import { executeSqlJoin, traceBTreeLookup } from "./database-relational.ts";
+import {
+  computeGreedyColoring,
+  evalBoolOp,
+  runDfaTrace,
+} from "./automata-compiler.ts";
+import {
+  caesarTransform,
+  computeDemoRsa,
+  computeDiffieHellman,
+  fnv1aHex32,
+  hashBitDiff,
+} from "./crypto-security.ts";
+import {
+  computeCriticalPathDuration,
+  computeLamportTimeline,
+  createInitialRaftCluster,
+  electNextRaftLeader,
+  hashToRingAngle,
+  INITIAL_KANBAN,
+  resolveRingOwner,
+} from "./distributed-systems.ts";
+import { resolveVisualizersForTopic, SIMULATOR_CATALOG } from "./registry.ts";
 import {
   generateSortTrace,
   parseSortArrayInput,
@@ -178,5 +207,92 @@ describe("visualizer registry resolver", () => {
       resolveVisualizersForTopic({ slug: "v62-interactive-lab" }),
       [],
     );
+  });
+
+  it("covers all 22 technical subjects in praxis_v6 with >= 1 interactive visualizer", () => {
+    assert.equal(SIMULATOR_CATALOG.length, 16);
+    const twentyTwoSubjects = [
+      ["cseg1027-u1", "Problem Solving"],
+      ["cseg1041-u4", "Programming in C"],
+      ["math1059-u1", "Advanced Engineering Mathematics - 1"],
+      ["cseg1021-u2", "Python Programming"],
+      ["cseg1043-u4", "Data Structures and Algorithms"],
+      ["math1065-u5", "Advanced Engineering Mathematics - 2"],
+      ["cseg1032-u6", "Computer Organization and Architecture"],
+      ["cseg2060-u2", "Operating Systems"],
+      ["cseg2080-u5", "Data Communication and Networks"],
+      ["cseg1044-u2", "Object Oriented Programming"],
+      ["cseg2006-u2", "Discrete Mathematical Structures"],
+      ["cseg2072-u3", "Database Management Systems"],
+      ["cseg3040-u3", "Cryptography and Network Security"],
+      ["cseg3055-u1", "Formal Languages and Automata Theory"],
+      ["cseg3056-u5", "Probability, Entropy, and MC Simulation"],
+      ["cseg2064-u2", "Software Engineering"],
+      ["cseg3015-u2", "Compiler Design"],
+      ["cseg3057-u4", "Statistics and Data Analysis"],
+      ["csds4004p-u3", "Generative Artificial Intelligence"],
+      ["cseg4042-u4", "Distributed Systems"],
+      ["csmc4009-u3", "Mobile Computing"],
+      ["cseg4038-u3", "IT Ethical Practices"],
+    ] as const;
+
+    for (const [slug, subjectTitle] of twentyTwoSubjects) {
+      const resolved = resolveVisualizersForTopic({ slug, subjectTitle });
+      assert.ok(
+        resolved.length >= 1,
+        `Expected visualizer for ${slug} (${subjectTitle})`,
+      );
+    }
+  });
+});
+
+describe("five Sprint 3B simulation engines", () => {
+  it("computes calculus integral, ODE curve, distributions, Monte Carlo pi, and regression", () => {
+    const r = computeRiemannIntegral("quad", 0, 2, 40);
+    assert.ok(Math.abs(r.area - 2 / 3) < 0.05);
+    assert.ok(computeEulerOde(0.8, 0.1).length > 10);
+    assert.ok(computeDistributionBars("normal", 0, 1).length > 5);
+    const mc = runMonteCarloPi(200, 42);
+    assert.ok(mc.estimate > 2.5 && mc.estimate < 3.8);
+    const fit = computeRegressionFit(0.5, 0.5);
+    assert.ok(fit.mse > 0);
+  });
+
+  it("executes SQL joins and B+ tree lookup accurately", () => {
+    assert.equal(executeSqlJoin("INNER", 0).length, 3);
+    assert.equal(executeSqlJoin("LEFT", 0).length, 5);
+    assert.equal(executeSqlJoin("RIGHT", 0).length, 4);
+    assert.equal(traceBTreeLookup(37).found, true);
+    assert.equal(traceBTreeLookup(60).found, false);
+  });
+
+  it("traces DFA acceptance, boolean logic, and valid graph coloring", () => {
+    const acc = runDfaTrace("ends-01", "1001");
+    assert.equal(acc[acc.length - 1]?.accepted, true);
+    const rej = runDfaTrace("ends-01", "1010");
+    assert.equal(rej[rej.length - 1]?.accepted, false);
+    assert.equal(evalBoolOp("IMPLIES", true, false), false);
+    assert.equal(computeGreedyColoring(5).length, 5);
+  });
+
+  it("runs Caesar, Diffie-Hellman, RSA round-trip, and hash avalanche", () => {
+    assert.equal(caesarTransform("ABC", 3), "DEF");
+    const dh = computeDiffieHellman(23, 5, 6, 15);
+    assert.equal(dh.matched, true);
+    const rsa = computeDemoRsa(42);
+    assert.equal(rsa.decrypted, 42);
+    assert.ok(hashBitDiff(fnv1aHex32("praxis"), fnv1aHex32("praxit")) > 0);
+  });
+
+  it("runs Raft election, Lamport clocks, consistent hashing, and critical path", () => {
+    const next = electNextRaftLeader(createInitialRaftCluster());
+    assert.equal(next.filter((n) => n.role === "leader").length, 1);
+    assert.equal(computeLamportTimeline().length, 6);
+    const owner = resolveRingOwner(hashToRingAngle("k1"), [
+      { id: "A", angle: 40 },
+      { id: "B", angle: 220 },
+    ]);
+    assert.ok(owner === "A" || owner === "B");
+    assert.equal(computeCriticalPathDuration(INITIAL_KANBAN), 9);
   });
 });

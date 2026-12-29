@@ -116,12 +116,22 @@ function statusTone(status: ExecutionStatus | null): string {
   return "err";
 }
 
-export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
+export function PraxisLiveWorkbench({
+  topic,
+  defaultLanguage = "python",
+}: {
+  topic: TopicDetailResponse;
+  defaultLanguage?: WorkbenchLanguage;
+}) {
   const { user, csrfToken, isLoading: authLoading, clearSession } = useAuth();
   const lab = useMemo(() => resolvePraxisLiveConfig(topic), [topic]);
 
-  const [language, setLanguage] = useState<WorkbenchLanguage>("python");
-  const [code, setCode] = useState<string>(lab.starterCode);
+  const [language, setLanguage] = useState<WorkbenchLanguage>(defaultLanguage);
+  const [code, setCode] = useState<string>(() =>
+    defaultLanguage === "python"
+      ? lab.starterCode
+      : LANGUAGE_STARTERS[defaultLanguage].code,
+  );
   const [stdinText, setStdinText] = useState<string>(lab.defaultStdin);
   const [predictionText, setPredictionText] = useState<string>(
     lab.defaultPrediction,
