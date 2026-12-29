@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   diffFrameVarStates,
   formatTraceValueSummary,
@@ -44,6 +51,8 @@ export function MemoryCanvas({
   selectedFrameIndex,
   onSelectFrame,
 }: MemoryCanvasProps) {
+  const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const markerId = (kind: ArrowEdge["kind"]) => `mem-arrow-${reactId}-${kind}`;
   const containerRef = useRef<HTMLDivElement>(null);
   const [arrows, setArrows] = useState<ArrowEdge[]>([]);
   const [svgSize, setSvgSize] = useState<{ w: number; h: number }>({
@@ -171,21 +180,48 @@ export function MemoryCanvas({
   }, [step, danglingRefs]);
 
   useLayoutEffect(() => {
-    const raf = window.requestAnimationFrame(recomputeArrows);
-    const root = containerRef.current;
-    if (!root) return () => window.cancelAnimationFrame(raf);
-
-    const ro = new ResizeObserver(() => {
-      window.requestAnimationFrame(recomputeArrows);
+    let pendingRaf: number | null = window.requestAnimationFrame(() => {
+      pendingRaf = null;
+      recomputeArrows();
     });
-    ro.observe(root);
+    const scheduleRecompute = () => {
+      if (pendingRaf !== null) {
+        window.cancelAnimationFrame(pendingRaf);
+      }
+      pendingRaf = window.requestAnimationFrame(() => {
+        pendingRaf = null;
+        recomputeArrows();
+      });
+    };
 
-    const onScroll = () => window.requestAnimationFrame(recomputeArrows);
-    window.addEventListener("resize", onScroll);
+    const root = containerRef.current;
+    if (!root) {
+      return () => {
+        if (pendingRaf !== null) window.cancelAnimationFrame(pendingRaf);
+      };
+    }
+
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver((entries) => {
+            // Normalize WebKit/Safari borderBoxSize array vs object safely.
+            const first = entries[0];
+            if (first && "borderBoxSize" in first && first.borderBoxSize) {
+              const box = Array.isArray(first.borderBoxSize)
+                ? first.borderBoxSize[0]
+                : first.borderBoxSize;
+              void box;
+            }
+            scheduleRecompute();
+          })
+        : null;
+    ro?.observe(root);
+
+    window.addEventListener("resize", scheduleRecompute);
     return () => {
-      window.cancelAnimationFrame(raf);
-      ro.disconnect();
-      window.removeEventListener("resize", onScroll);
+      if (pendingRaf !== null) window.cancelAnimationFrame(pendingRaf);
+      ro?.disconnect();
+      window.removeEventListener("resize", scheduleRecompute);
     };
   }, [recomputeArrows]);
 
@@ -221,7 +257,7 @@ export function MemoryCanvas({
         >
           <defs>
             <marker
-              id="mem-arrow-heap"
+              id={markerId("heap")}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -232,7 +268,7 @@ export function MemoryCanvas({
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7aa2f7" />
             </marker>
             <marker
-              id="mem-arrow-stack"
+              id={markerId("stack")}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -243,7 +279,7 @@ export function MemoryCanvas({
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
             </marker>
             <marker
-              id="mem-arrow-cycle"
+              id={markerId("cycle")}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -254,7 +290,7 @@ export function MemoryCanvas({
               <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c084fc" />
             </marker>
             <marker
-              id="mem-arrow-dangling"
+              id={markerId("dangling")}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -271,7 +307,7 @@ export function MemoryCanvas({
               d={edge.d}
               fill="none"
               className={`mem-arrow mem-arrow-${edge.kind}`}
-              markerEnd={`url(#mem-arrow-${edge.kind})`}
+              markerEnd={`url(#${markerId(edge.kind)})`}
             />
           ))}
         </svg>

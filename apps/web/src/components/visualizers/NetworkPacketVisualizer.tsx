@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   calculateIpv4Subnet,
   generateGoBackNTrace,
@@ -16,6 +16,7 @@ const NODE_X = {
 } as const;
 
 export function NetworkPacketVisualizer() {
+  const arrowId = `net-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [scenario, setScenario] = useState<NetworkScenario>("tcp-handshake");
   const [dropPacket, setDropPacket] = useState(false);
   const [windowSize, setWindowSize] = useState(3);
@@ -182,7 +183,7 @@ export function NetworkPacketVisualizer() {
             >
               <defs>
                 <marker
-                  id="net-arrow"
+                  id={arrowId}
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
@@ -272,7 +273,7 @@ export function NetworkPacketVisualizer() {
                 }
                 strokeWidth={2.5}
                 strokeDasharray={step.dropped ? "5 4" : undefined}
-                markerEnd="url(#net-arrow)"
+                markerEnd={`url(#${arrowId})`}
               />
               <text
                 x={(NODE_X[step.from] + NODE_X[step.to]) / 2}
