@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-ExecutionLanguage = Literal["python"]
+ExecutionLanguage = Literal["python", "c", "java"]
 ExecutionMode = Literal["run", "trace", "submit_tests"]
 ExecutionStatus = Literal[
     "queued",

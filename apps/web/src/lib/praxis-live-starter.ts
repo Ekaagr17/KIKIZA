@@ -23,14 +23,14 @@ export const WORKBENCH_LANGUAGES: readonly LanguageMeta[] = [
     label: "C (GCC)",
     fileName: "main.c",
     editorAriaLabel: "C code editor",
-    liveExecutionSupported: false,
+    liveExecutionSupported: true,
   },
   {
     id: "java",
     label: "Java 21",
     fileName: "Main.java",
     editorAriaLabel: "Java code editor",
-    liveExecutionSupported: false,
+    liveExecutionSupported: true,
   },
 ];
 

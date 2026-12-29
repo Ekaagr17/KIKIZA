@@ -42,7 +42,7 @@ TERMINAL_JOB_STATUSES = frozenset(
 class CodingExercise(TimestampMixin, Base):
     __tablename__ = "coding_exercises"
     __table_args__ = (
-        CheckConstraint("language IN ('python')", name="lang_valid"),
+        CheckConstraint("language IN ('python', 'c', 'java')", name="lang_valid"),
         CheckConstraint("comparison_mode IN ('exact', 'trimmed_lines')", name="cmp_valid"),
         CheckConstraint("time_limit_ms BETWEEN 100 AND 5000", name="time_limit_range"),
         CheckConstraint("memory_limit_mib BETWEEN 32 AND 256", name="memory_limit_range"),
@@ -105,7 +105,7 @@ class CodingTestCase(Base):
 class ExecutionJob(Base):
     __tablename__ = "execution_jobs"
     __table_args__ = (
-        CheckConstraint("language IN ('python')", name="lang_valid"),
+        CheckConstraint("language IN ('python', 'c', 'java')", name="lang_valid"),
         CheckConstraint("mode IN ('run', 'trace', 'submit_tests')", name="mode_valid"),
         CheckConstraint("octet_length(source_code) <= 32768", name="source_size"),
         CheckConstraint("octet_length(stdin_text) <= 16384", name="stdin_size"),

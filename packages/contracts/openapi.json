@@ -2055,7 +2055,11 @@
             "type": "boolean"
           },
           "language": {
-            "const": "python",
+            "enum": [
+              "python",
+              "c",
+              "java"
+            ],
             "title": "Language",
             "type": "string"
           },
@@ -2254,7 +2258,11 @@
             "type": "boolean"
           },
           "language": {
-            "const": "python",
+            "enum": [
+              "python",
+              "c",
+              "java"
+            ],
             "title": "Language",
             "type": "string"
           },
@@ -2622,8 +2630,12 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "const": "python",
             "default": "python",
+            "enum": [
+              "python",
+              "c",
+              "java"
+            ],
             "title": "Language",
             "type": "string"
           },
@@ -3000,7 +3012,11 @@
             "type": "string"
           },
           "language": {
-            "const": "python",
+            "enum": [
+              "python",
+              "c",
+              "java"
+            ],
             "title": "Language",
             "type": "string"
           },
@@ -6022,7 +6038,11 @@
             "type": "string"
           },
           "language": {
-            "const": "python",
+            "enum": [
+              "python",
+              "c",
+              "java"
+            ],
             "title": "Language",
             "type": "string"
           },
@@ -9067,7 +9087,7 @@
             "description": "Execution disabled"
           }
         },
-        "summary": "Submit a Python execution/trace job (authenticated students only)",
+        "summary": "Submit a Python, C, or Java execution/trace job (authenticated students only)",
         "tags": [
           "execution"
         ]

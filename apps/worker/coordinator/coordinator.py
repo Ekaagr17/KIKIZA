@@ -44,6 +44,11 @@ from urllib import error as urllib_error
 from urllib import request as urllib_request
 
 SANDBOX_IMAGE = os.environ.get("PRAXIS_SANDBOX_IMAGE", "praxis-sandbox-python:dev")
+SANDBOX_IMAGE_MULTILANG = os.environ.get(
+    "PRAXIS_SANDBOX_IMAGE_MULTILANG", "praxis-sandbox-multilang:dev"
+)
+SANDBOX_IMAGE_C = os.environ.get("PRAXIS_SANDBOX_IMAGE_C", SANDBOX_IMAGE_MULTILANG)
+SANDBOX_IMAGE_JAVA = os.environ.get("PRAXIS_SANDBOX_IMAGE_JAVA", SANDBOX_IMAGE_MULTILANG)
 API_BASE = os.environ.get("PRAXIS_INTERNAL_API_URL", "http://127.0.0.1:8000").rstrip("/")
 WORKER_TOKEN = os.environ.get("PRAXIS_WORKER_TOKEN", "")
 WORKER_ID = os.environ.get("PRAXIS_WORKER_ID", f"worker-{secrets.token_hex(4)}")
@@ -189,17 +194,31 @@ def reap_orphaned_containers(max_age_seconds: int = 30) -> int:
     return removed
 
 
+def resolve_sandbox_image(language: str) -> str:
+    if language == "c":
+        return SANDBOX_IMAGE_C
+    if language == "java":
+        return SANDBOX_IMAGE_JAVA
+    return SANDBOX_IMAGE
+
+
 def build_sandbox_docker_cmd(
     container_name: str,
     job_id: str,
     limits: dict[str, Any],
     *,
     trace_volume: str | None = None,
+    language: str = "python",
 ) -> list[str]:
     """Build hardened least-privilege Docker command (zero socket/host mounts/network)."""
-    mem_mib = min(max(int(limits.get("memory_limit_mib", 128)), 32), 256)
+    is_c = language == "c"
+    is_java = language == "java"
+    default_mem = 384 if is_java else (192 if is_c else 128)
+    max_mem = 512 if is_java else 256
+    default_pids = 64 if is_java else (48 if is_c else 32)
+    mem_mib = min(max(int(limits.get("memory_limit_mib", default_mem)), 32), max_mem)
     cpus = min(max(float(limits.get("cpus", 1.0)), 0.1), 2.0)
-    pids = min(max(int(limits.get("pids_limit", 32)), 8), 64)
+    pids = min(max(int(limits.get("pids_limit", default_pids)), 8), 96 if is_java else 64)
     safe_job_id = job_id if _SAFE_LABEL_ID_RE.fullmatch(job_id) else "invalid"
 
     cmd = [
@@ -224,7 +243,7 @@ def build_sandbox_docker_cmd(
         "--pids-limit",
         str(pids),
         "--ulimit",
-        "nofile=64:64",
+        f"nofile={'128:128' if is_java else '64:64'}",
         "--ulimit",
         "core=0:0",
         "--ulimit",
@@ -242,10 +261,15 @@ def build_sandbox_docker_cmd(
         "--env",
         "HOME=/tmp",
     ]
+    if is_c:
+        # C compilation requires an isolated executable tmpfs (never a host bind mount).
+        cmd.extend(["--tmpfs", "/work:rw,exec,nosuid,nodev,size=32m"])
+    elif is_java:
+        cmd.extend(["--tmpfs", "/work:rw,nosuid,nodev,size=32m"])
     if trace_volume is not None:
         # Ephemeral Docker-managed volume (NOT a host bind mount) for visualization trace only.
         cmd.extend(["--mount", f"type=volume,src={trace_volume},dst=/praxis-trace"])
-    cmd.append(SANDBOX_IMAGE)
+    cmd.append(resolve_sandbox_image(language))
     return cmd
 
 
@@ -381,10 +405,22 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
     Student stdout/stderr are NEVER parsed as JSON or control messages.
     """
     job_id = str(job["job_id"])
+    language = str(job.get("language", "python"))
+    if language not in ("python", "c", "java"):
+        return SandboxResult(
+            status="sandbox_error",
+            error_summary={
+                "type": "UnsupportedLanguage",
+                "message": f"Language '{language}' is not supported",
+                "line": 1,
+            },
+        )
     mode = str(job.get("mode", "trace"))
     is_trace = mode == "trace"
     limits = job.get("limits") if isinstance(job.get("limits"), dict) else {}
-    hard_timeout = min(max(float(limits.get("hard_timeout_seconds", 3.0)), 0.5), 6.0)
+    max_hard = 10.0 if language == "java" else (8.0 if language == "c" else 6.0)
+    default_hard = 8.0 if language == "java" else (6.0 if language == "c" else 3.0)
+    hard_timeout = min(max(float(limits.get("hard_timeout_seconds", default_hard)), 0.5), max_hard)
     run_id = secrets.token_hex(8)
     container_name = f"praxis-sbx-{run_id}"
     trace_volume = f"praxis-trc-{run_id}" if is_trace else None
@@ -399,9 +435,12 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
             },
         )
 
-    create_cmd = build_sandbox_docker_cmd(container_name, job_id, limits, trace_volume=trace_volume)
+    create_cmd = build_sandbox_docker_cmd(
+        container_name, job_id, limits, trace_volume=trace_volume, language=language
+    )
     payload_bytes = json.dumps(
         {
+            "language": language,
             "mode": "trace" if is_trace else "run",
             "source_code": job.get("source_code", ""),
             "stdin_text": job.get("stdin_text", ""),

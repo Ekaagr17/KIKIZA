@@ -71,7 +71,7 @@ def _parse_last_event_id(raw: str | None) -> int:
         429: {"model": ErrorResponse, "description": "Rate or concurrency limit exceeded"},
         503: {"model": ErrorResponse, "description": "Execution disabled"},
     },
-    summary="Submit a Python execution/trace job (authenticated students only)",
+    summary="Submit a Python, C, or Java execution/trace job (authenticated students only)",
 )
 async def create_execution_job(
     payload: CreateExecutionJobRequest,

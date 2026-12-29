@@ -590,7 +590,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit a Python execution/trace job (authenticated students only) */
+        /** Submit a Python, C, or Java execution/trace job (authenticated students only) */
         post: operations["create_execution_job_api_v1_execution_jobs_post"];
         delete?: never;
         options?: never;
@@ -2041,9 +2041,9 @@ export interface components {
             is_demo: boolean;
             /**
              * Language
-             * @constant
+             * @enum {string}
              */
-            language: "python";
+            language: "python" | "c" | "java";
             /** Memory Limit Mib */
             memory_limit_mib: number;
             /** Prompt */
@@ -2121,9 +2121,9 @@ export interface components {
             is_demo: boolean;
             /**
              * Language
-             * @constant
+             * @enum {string}
              */
-            language: "python";
+            language: "python" | "c" | "java";
             /** Memory Limit Mib */
             memory_limit_mib: number;
             /** Sample Test Count */
@@ -2279,9 +2279,9 @@ export interface components {
             /**
              * Language
              * @default python
-             * @constant
+             * @enum {string}
              */
-            language: "python";
+            language: "python" | "c" | "java";
             /**
              * Mode
              * @default trace
@@ -2429,9 +2429,9 @@ export interface components {
             id: string;
             /**
              * Language
-             * @constant
+             * @enum {string}
              */
-            language: "python";
+            language: "python" | "c" | "java";
             /**
              * Mode
              * @enum {string}
@@ -3614,9 +3614,9 @@ export interface components {
             job_id: string;
             /**
              * Language
-             * @constant
+             * @enum {string}
              */
-            language: "python";
+            language: "python" | "c" | "java";
             /** Lease Token */
             lease_token: string;
             limits: components["schemas"]["WorkerLimits"];

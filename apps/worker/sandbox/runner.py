@@ -112,13 +112,77 @@ def main() -> None:
     source_raw = req.get("source_code", "")
     stdin_raw = req.get("stdin_text", "")
     mode_raw = req.get("mode", "run")
-    if type(source_raw) is not str or type(stdin_raw) is not str or type(mode_raw) is not str:
+    lang_raw = req.get("language", "python")
+    if (
+        type(source_raw) is not str
+        or type(stdin_raw) is not str
+        or type(mode_raw) is not str
+        or type(lang_raw) is not str
+    ):
         sys.stderr.write("Invalid job field type\n")
+        sys.stderr.flush()
+        raise SystemExit(2)
+
+    if lang_raw not in ("python", "c", "java"):
+        sys.stderr.write(f"Unsupported language: {lang_raw}\n")
         sys.stderr.flush()
         raise SystemExit(2)
 
     capture_trace = mode_raw == "trace"
     limits_raw = req.get("limits") if isinstance(req.get("limits"), dict) else {}
+
+    if lang_raw == "c":
+        from c_tracer import CTraceLimits, run_c_source
+
+        c_limits = CTraceLimits(
+            max_steps=max(1, min(int(limits_raw.get("max_steps", 500)), 500)),
+            max_trace_bytes=max(
+                1024, min(int(limits_raw.get("max_trace_bytes", 512 * 1024)), 512 * 1024)
+            ),
+            max_wall_seconds=max(0.2, min(float(limits_raw.get("max_wall_seconds", 3.0)), 4.0)),
+        )
+        trace_payload, out_str, err_str, exit_code = run_c_source(
+            source_raw, stdin_raw, capture_trace=capture_trace, limits=c_limits
+        )
+        if out_str:
+            sys.stdout.write(out_str)
+            sys.stdout.flush()
+        if err_str:
+            sys.stderr.write(err_str)
+            sys.stderr.flush()
+        if capture_trace:
+            with contextlib.suppress(OSError, TypeError, ValueError):
+                _write_trace_file(trace_payload)
+        if exit_code != 0:
+            raise SystemExit(exit_code)
+        return
+
+    if lang_raw == "java":
+        from java_tracer import JavaTraceLimits, run_java_source
+
+        j_limits = JavaTraceLimits(
+            max_steps=max(1, min(int(limits_raw.get("max_steps", 500)), 500)),
+            max_trace_bytes=max(
+                1024, min(int(limits_raw.get("max_trace_bytes", 512 * 1024)), 512 * 1024)
+            ),
+            max_wall_seconds=max(0.5, min(float(limits_raw.get("max_wall_seconds", 4.0)), 5.0)),
+        )
+        trace_payload, out_str, err_str, exit_code = run_java_source(
+            source_raw, stdin_raw, capture_trace=capture_trace, limits=j_limits
+        )
+        if out_str:
+            sys.stdout.write(out_str)
+            sys.stdout.flush()
+        if err_str:
+            sys.stderr.write(err_str)
+            sys.stderr.flush()
+        if capture_trace:
+            with contextlib.suppress(OSError, TypeError, ValueError):
+                _write_trace_file(trace_payload)
+        if exit_code != 0:
+            raise SystemExit(exit_code)
+        return
+
     limits = TraceLimits(
         max_steps=max(1, min(int(limits_raw.get("max_steps", 500)), 500)),
         max_trace_bytes=max(

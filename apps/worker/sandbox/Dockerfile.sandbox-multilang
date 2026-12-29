@@ -1,0 +1,33 @@
+# Multi-language ephemeral untrusted sandbox image (Python 3.14 + GCC/GDB + OpenJDK 21).
+# LOCAL DEVELOPMENT ONLY: Plain Docker (runc) is NOT sufficient for production
+# arbitrary-code execution; production requires gVisor, Firecracker, or Kata Containers.
+FROM eclipse-temurin:21-jdk-jammy AS jdk
+
+FROM python:3.14-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONNOUSERSITE=1 \
+    JAVA_HOME=/opt/java/openjdk \
+    PATH="/opt/java/openjdk/bin:${PATH}" \
+    HOME=/tmp
+
+COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc libc6-dev gdb && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /sandbox
+COPY tracer.py runner.py c_tracer.py java_tracer.py PraxisJdiTracer.java /sandbox/
+
+RUN mkdir -p /sandbox/jdi /praxis-trace /work && \
+    javac -g -d /sandbox/jdi /sandbox/PraxisJdiTracer.java && \
+    chown 65532:65532 /praxis-trace /work && \
+    chmod 0700 /praxis-trace /work && \
+    chmod 0444 /sandbox/*.py /sandbox/*.java /sandbox/jdi/*.class && \
+    chmod 0555 /sandbox /sandbox/jdi
+
+# Run strictly as unprivileged UID/GID 65532 (nobody/nogroup style).
+USER 65532:65532
+ENTRYPOINT ["python3", "-I", "/sandbox/runner.py"]

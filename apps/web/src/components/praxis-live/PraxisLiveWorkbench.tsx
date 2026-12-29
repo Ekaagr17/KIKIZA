@@ -370,22 +370,18 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       setDemoStdout("");
       setSelectedFrameIndex(null);
 
-      if (language !== "python") {
-        setUiError(
-          `Live sandbox execution for ${LANGUAGE_META_BY_ID[language].label} is not yet enabled on the backend. Click "Demo Trace" to step through the visual memory & pointer graph immediately.`,
-        );
-        setUiErrorStatus(503);
-        return;
-      }
-
       if (!user || !csrfToken) {
-        setUiError("Sign in to run or trace Python code in the sandbox.");
+        setUiError(
+          `Sign in to run or trace ${LANGUAGE_META_BY_ID[language].label} code in the sandbox.`,
+        );
         setUiErrorStatus(401);
         return;
       }
 
       if (!code.trim()) {
-        setUiError("Editor is empty. Write Python code before running.");
+        setUiError(
+          `Editor is empty. Write ${LANGUAGE_META_BY_ID[language].label} code before running.`,
+        );
         setUiErrorStatus(400);
         return;
       }
@@ -399,7 +395,7 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       try {
         const accepted = await submitExecutionJob(
           {
-            language: "python",
+            language,
             mode,
             source_code: code,
             stdin_text: stdinText,
