@@ -13,17 +13,10 @@ import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbenc
 import { MathText } from "@/components/MathText";
 import { MermaidDiagram } from "@/components/MermaidDiagram";
 import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
-import { SearchVisualizer } from "@/components/SearchVisualizer";
 import { SimpleProse } from "@/components/SimpleProse";
 import { StudentWorkspaceTools } from "@/components/StudentWorkspaceTools";
-import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
-import type { VisualizerKind } from "@/lib/simulations/data-structures";
-
-const TOPIC_VISUALIZER_MAP: Record<string, VisualizerKind[]> = {
-  "stacks-and-queues": ["stack", "queue"],
-  "demo-sem3-concept-slot": ["bst"],
-  "shortest-paths-dijkstra": ["dijkstra"],
-};
+import { VisualizerRegistry } from "@/components/visualizers/VisualizerRegistry";
+import { resolveVisualizersForTopic } from "@/lib/simulations/registry";
 import {
   ApiError,
   checkDemoPracticeAnswer,
@@ -40,7 +33,6 @@ import {
 import {
   generateBinarySearchTrace,
   worstCaseComparisons,
-  type SearchAlgorithm,
 } from "@/lib/simulations/searching";
 
 const STORAGE_PREFIX = "praxis-demo-progress:";
@@ -75,23 +67,6 @@ function writeLocalCompletion(slug: string, completed: boolean): void {
   }
 }
 
-function parseSimConfig(block: ContentBlockResponse): {
-  algorithm: SearchAlgorithm;
-  defaultArray: number[];
-  defaultTarget: number;
-} {
-  const payload = block.payload_json;
-  const rawAlgo = payload.algorithm;
-  const algorithm: SearchAlgorithm =
-    rawAlgo === "linear-search" ? "linear-search" : "binary-search";
-  const rawArr = Array.isArray(payload.defaultArray)
-    ? payload.defaultArray.filter((v): v is number => typeof v === "number")
-    : [4, 9, 13, 18, 25, 31, 37, 44, 52, 60];
-  const rawTarget =
-    typeof payload.defaultTarget === "number" ? payload.defaultTarget : 37;
-  return { algorithm, defaultArray: rawArr, defaultTarget: rawTarget };
-}
-
 export function TopicWorkspace({
   topic,
   questions,
@@ -116,9 +91,37 @@ export function TopicWorkspace({
     return byPillar;
   }, [topic.content_blocks]);
 
-  const extraVisualizers = TOPIC_VISUALIZER_MAP[topic.slug] ?? [];
-  const [selectedDsViz, setSelectedDsViz] = useState<VisualizerKind>(
-    extraVisualizers[0] ?? "stack",
+  const simBlock = useMemo(
+    () =>
+      (grouped.visualize ?? []).find(
+        (b) => b.content_kind === "simulation_ref",
+      ) ?? null,
+    [grouped.visualize],
+  );
+
+  const diagramBlocks = useMemo(
+    () =>
+      (grouped.visualize ?? []).filter(
+        (b) =>
+          b.content_kind === "diagram_spec" &&
+          typeof b.payload_json?.code === "string",
+      ),
+    [grouped.visualize],
+  );
+
+  const matchedVisualizers = useMemo(
+    () =>
+      resolveVisualizersForTopic({
+        slug: topic.slug,
+        title: topic.title,
+        subjectTitle: topic.subject_title,
+        unitTitle: topic.unit_title,
+        simulationRef:
+          simBlock && typeof simBlock.payload_json?.algorithm === "string"
+            ? simBlock.payload_json.algorithm
+            : null,
+      }),
+    [topic.slug, topic.title, topic.subject_title, topic.unit_title, simBlock],
   );
 
   const availableTabs = useMemo(
@@ -127,14 +130,19 @@ export function TopicWorkspace({
         archetype: topic.topic_archetype,
         learnCount: grouped.learn?.length ?? 0,
         hasVisualize:
-          (grouped.visualize?.length ?? 0) > 0 || extraVisualizers.length > 0,
+          (grouped.visualize?.length ?? 0) > 0 || matchedVisualizers.length > 0,
         hasExperiment: (grouped.experiment?.length ?? 0) > 0,
         hasPraxisLive: (grouped.praxis_live?.length ?? 0) > 0,
         questionCount: questions.length,
         hasAssess: (grouped.assess?.length ?? 0) > 0,
         reviseCount: grouped.revise?.length ?? 0,
       }),
-    [topic.topic_archetype, grouped, questions.length, extraVisualizers.length],
+    [
+      topic.topic_archetype,
+      grouped,
+      questions.length,
+      matchedVisualizers.length,
+    ],
   );
 
   // Binary Search still opens directly on its interactive visualizer centrepiece.
@@ -278,8 +286,6 @@ export function TopicWorkspace({
     }
   }
 
-  const simBlock = grouped.visualize?.[0];
-  const simConfig = simBlock ? parseSimConfig(simBlock) : null;
   const expBlock = grouped.experiment?.[0];
   const subtopics = topic.subtopics ?? [];
 
@@ -500,7 +506,7 @@ export function TopicWorkspace({
                   )}
                 </article>
               ))}
-              {simConfig && (
+              {(simBlock || matchedVisualizers.length > 0) && (
                 <div className="lesson-cta">
                   <button
                     type="button"
@@ -527,92 +533,34 @@ export function TopicWorkspace({
           aria-labelledby="tab-visualize"
           className="lesson-panel"
         >
-          {simBlock && simConfig ? (
-            <div>
-              <div className="viz-intro">
-                <h2 className="lesson-heading">{simBlock.title}</h2>
-                {simBlock.body_markdown && (
-                  <p className="viz-sub">{simBlock.body_markdown}</p>
-                )}
+          <div style={{ display: "grid", gap: "1rem" }}>
+            <VisualizerRegistry
+              key={topic.slug}
+              topicSlug={topic.slug}
+              topicTitle={topic.title}
+              subjectTitle={topic.subject_title}
+              unitTitle={topic.unit_title}
+              simulationBlock={simBlock}
+            />
+            {diagramBlocks.length > 0 && (
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {diagramBlocks.map((b) => (
+                  <MermaidDiagram
+                    key={b.id}
+                    title={b.title}
+                    code={String(b.payload_json.code)}
+                  />
+                ))}
               </div>
-              <SearchVisualizer
-                algorithm={simConfig.algorithm}
-                defaultArray={simConfig.defaultArray}
-                defaultTarget={simConfig.defaultTarget}
-              />
-            </div>
-          ) : extraVisualizers.length > 0 ? (
-            <div>
-              {extraVisualizers.length > 1 && (
-                <div
-                  className="predict-options"
-                  role="group"
-                  aria-label="Choose interactive visualizer"
-                  style={{ marginBottom: "1rem" }}
-                >
-                  {extraVisualizers.map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      className={
-                        selectedDsViz === kind
-                          ? "action-button action-selected"
-                          : "action-button"
-                      }
-                      onClick={() => setSelectedDsViz(kind)}
-                    >
-                      {kind === "stack"
-                        ? "Stack (LIFO)"
-                        : kind === "queue"
-                          ? "Queue (FIFO)"
-                          : kind.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <DataStructureVisualizer kind={selectedDsViz} />
-            </div>
-          ) : (
-            (() => {
-              const diagramBlocks = (grouped.visualize ?? []).filter(
-                (b) =>
-                  b.content_kind === "diagram_spec" &&
-                  typeof b.payload_json?.code === "string",
-              );
-              if (diagramBlocks.length > 0) {
-                return (
-                  <div style={{ display: "grid", gap: "1rem" }}>
-                    {diagramBlocks.map((b) => (
-                      <MermaidDiagram
-                        key={b.id}
-                        title={b.title}
-                        code={String(b.payload_json.code)}
-                      />
-                    ))}
-                  </div>
-                );
-              }
-              return (
+            )}
+            {!simBlock &&
+              matchedVisualizers.length === 0 &&
+              diagramBlocks.length === 0 && (
                 <p className="muted-note">
                   No visualization configured for this topic yet.
                 </p>
-              );
-            })()
-          )}
-          {simBlock &&
-            (grouped.visualize ?? [])
-              .filter(
-                (b) =>
-                  b.content_kind === "diagram_spec" &&
-                  typeof b.payload_json?.code === "string",
-              )
-              .map((b) => (
-                <MermaidDiagram
-                  key={b.id}
-                  title={b.title}
-                  code={String(b.payload_json.code)}
-                />
-              ))}
+              )}
+          </div>
         </div>
       )}
 
