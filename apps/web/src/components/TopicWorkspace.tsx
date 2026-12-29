@@ -13,8 +13,9 @@ import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbenc
 import { MathText } from "@/components/MathText";
 import { MermaidDiagram } from "@/components/MermaidDiagram";
 import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
-import { SimpleProse } from "@/components/SimpleProse";
+import { StructuredLessonContent } from "@/components/StructuredLessonContent";
 import { StudentWorkspaceTools } from "@/components/StudentWorkspaceTools";
+import { humanizeBlockTitle } from "@/lib/lesson-content-parser";
 import { VisualizerRegistry } from "@/components/visualizers/VisualizerRegistry";
 import { resolveVisualizersForTopic } from "@/lib/simulations/registry";
 import {
@@ -25,12 +26,15 @@ import {
   updateTopicProgress,
 } from "@/lib/api";
 import {
-  ARCHETYPE_LABELS,
   chooseDefaultTab,
   resolveVisualLabLanguage,
   resolveWorkspaceTabs,
   type WorkspaceTabId,
 } from "@/lib/curriculum-archetypes";
+import {
+  getTopicBlueprint,
+  type TopicCodeChallenge,
+} from "@/lib/simulations/topic-blueprints";
 import {
   generateBinarySearchTrace,
   worstCaseComparisons,
@@ -110,20 +114,35 @@ export function TopicWorkspace({
     [grouped.visualize],
   );
 
-  const matchedVisualizers = useMemo(
-    () =>
-      resolveVisualizersForTopic({
-        slug: topic.slug,
-        title: topic.title,
-        subjectTitle: topic.subject_title,
-        unitTitle: topic.unit_title,
-        simulationRef:
-          simBlock && typeof simBlock.payload_json?.algorithm === "string"
-            ? simBlock.payload_json.algorithm
-            : null,
-      }),
-    [topic.slug, topic.title, topic.subject_title, topic.unit_title, simBlock],
+  const topicBlueprint = useMemo(
+    () => getTopicBlueprint(topic.slug),
+    [topic.slug],
   );
+
+  const matchedVisualizers = useMemo(() => {
+    if (topicBlueprint) return [topicBlueprint.simulatorId];
+    return resolveVisualizersForTopic({
+      slug: topic.slug,
+      title: topic.title,
+      subjectTitle: topic.subject_title,
+      unitTitle: topic.unit_title,
+      simulationRef:
+        simBlock && typeof simBlock.payload_json?.algorithm === "string"
+          ? simBlock.payload_json.algorithm
+          : null,
+    });
+  }, [
+    topicBlueprint,
+    topic.slug,
+    topic.title,
+    topic.subject_title,
+    topic.unit_title,
+    simBlock,
+  ]);
+
+  const [launchedChallenge, setLaunchedChallenge] =
+    useState<TopicCodeChallenge | null>(null);
+  const [challengeSeq, setChallengeSeq] = useState(0);
 
   const visualLabLanguage = useMemo(
     () => resolveVisualLabLanguage(topic.slug, topic.subject_slug),
@@ -139,7 +158,9 @@ export function TopicWorkspace({
           (grouped.visualize?.length ?? 0) > 0 || matchedVisualizers.length > 0,
         hasExperiment: (grouped.experiment?.length ?? 0) > 0,
         hasPraxisLive:
-          (grouped.praxis_live?.length ?? 0) > 0 || visualLabLanguage !== null,
+          (grouped.praxis_live?.length ?? 0) > 0 ||
+          visualLabLanguage !== null ||
+          Boolean(topicBlueprint?.codeChallenge),
         questionCount: questions.length,
         hasAssess: (grouped.assess?.length ?? 0) > 0,
         reviseCount: grouped.revise?.length ?? 0,
@@ -150,6 +171,7 @@ export function TopicWorkspace({
       questions.length,
       matchedVisualizers.length,
       visualLabLanguage,
+      topicBlueprint,
     ],
   );
 
@@ -327,8 +349,6 @@ export function TopicWorkspace({
   }, [expBlock]);
 
   const isCompleted = user ? serverCompleted : completedLocal;
-  const archetypeLabel =
-    ARCHETYPE_LABELS[topic.topic_archetype] ?? topic.topic_archetype;
 
   return (
     <div className="workspace-container">
@@ -353,24 +373,9 @@ export function TopicWorkspace({
       <header className="topic-header">
         <div className="topic-header-main">
           <p className="eyebrow">
-            Semester {topic.semester_number} · Unit {topic.unit_number}:{" "}
-            {topic.unit_title}
-            {topic.parent_topic_slug ? " · Subtopic" : ""}
+            Semester {topic.semester_number} · {topic.subject_title}
           </p>
           <h1 className="topic-title">{topic.title}</h1>
-          {topic.summary && <p className="topic-summary">{topic.summary}</p>}
-          <div className="topic-meta-row">
-            <span className="meta-pill meta-pill-subtle">{archetypeLabel}</span>
-            <span className="meta-pill">{topic.difficulty}</span>
-            {topic.estimated_minutes !== null && (
-              <span className="meta-pill mono">
-                {topic.estimated_minutes} min
-              </span>
-            )}
-            {topic.is_demo && (
-              <span className="meta-pill meta-pill-demo">Synthetic Demo</span>
-            )}
-          </div>
           {topic.prerequisites.length > 0 && (
             <p className="prereq-line">
               Prerequisite:{" "}
@@ -508,9 +513,15 @@ export function TopicWorkspace({
                   <p className="eyebrow">
                     {block.content_kind.replace("_", " ")}
                   </p>
-                  <h2 className="lesson-heading">{block.title}</h2>
+                  <h2 className="lesson-heading">
+                    {humanizeBlockTitle(block.title)}
+                  </h2>
                   {block.body_markdown && (
-                    <SimpleProse markdown={block.body_markdown} />
+                    <StructuredLessonContent
+                      content={block.body_markdown}
+                      title={humanizeBlockTitle(block.title)}
+                      contentKind={block.content_kind}
+                    />
                   )}
                 </article>
               ))}
@@ -549,6 +560,11 @@ export function TopicWorkspace({
               subjectTitle={topic.subject_title}
               unitTitle={topic.unit_title}
               simulationBlock={simBlock}
+              onLaunchCodeChallenge={(challenge) => {
+                setLaunchedChallenge(challenge);
+                setChallengeSeq((n) => n + 1);
+                setActiveTab("praxis_live");
+              }}
             />
             {diagramBlocks.length > 0 && (
               <div style={{ display: "grid", gap: "1rem" }}>
@@ -582,9 +598,15 @@ export function TopicWorkspace({
           <div className="experiment-layout">
             <article className="lesson-block">
               <p className="eyebrow">Predict Before Stepping</p>
-              <h2 className="lesson-heading">{expBlock?.title}</h2>
+              <h2 className="lesson-heading">
+                {expBlock?.title ? humanizeBlockTitle(expBlock.title) : ""}
+              </h2>
               {expBlock?.body_markdown && (
-                <SimpleProse markdown={expBlock.body_markdown} />
+                <StructuredLessonContent
+                  content={expBlock.body_markdown}
+                  title={humanizeBlockTitle(expBlock.title)}
+                  contentKind={expBlock.content_kind}
+                />
               )}
 
               <div className="predict-card">
@@ -705,9 +727,10 @@ export function TopicWorkspace({
           className="lesson-panel"
         >
           <PraxisLiveWorkbench
-            key={`${topic.slug}-${visualLabLanguage ?? "python"}`}
+            key={`${topic.slug}-${visualLabLanguage ?? "python"}-${challengeSeq}`}
             topic={topic}
             defaultLanguage={visualLabLanguage ?? "python"}
+            injectedChallenge={launchedChallenge}
           />
           <div style={{ marginTop: "2rem" }}>
             <CodingExercisePanel topicSlug={topic.slug} />
@@ -936,9 +959,15 @@ export function TopicWorkspace({
                 <p className="eyebrow">
                   {block.content_kind.replace("_", " ")}
                 </p>
-                <h2 className="lesson-heading">{block.title}</h2>
+                <h2 className="lesson-heading">
+                  {humanizeBlockTitle(block.title)}
+                </h2>
                 {block.body_markdown && (
-                  <SimpleProse markdown={block.body_markdown} />
+                  <StructuredLessonContent
+                    content={block.body_markdown}
+                    title={humanizeBlockTitle(block.title)}
+                    contentKind={block.content_kind}
+                  />
                 )}
               </article>
             ))}
@@ -959,9 +988,15 @@ export function TopicWorkspace({
                 <p className="eyebrow">
                   {block.content_kind.replace("_", " ")}
                 </p>
-                <h2 className="lesson-heading">{block.title}</h2>
+                <h2 className="lesson-heading">
+                  {humanizeBlockTitle(block.title)}
+                </h2>
                 {block.body_markdown && (
-                  <SimpleProse markdown={block.body_markdown} />
+                  <StructuredLessonContent
+                    content={block.body_markdown}
+                    title={humanizeBlockTitle(block.title)}
+                    contentKind={block.content_kind}
+                  />
                 )}
               </article>
             ))}

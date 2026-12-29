@@ -390,7 +390,9 @@ test("PRAXIS LIVE mounts CodeMirror, replays trace over SSE with reconnect, sani
   await page.getByRole("button", { name: "Step →" }).click();
   await expect(page.getByText("changed").first()).toBeVisible();
   await page.getByRole("button", { name: "Step out" }).click();
-  await expect(page.getByText("alias", { exact: true })).toBeVisible();
+  await expect(
+    page.getByTestId("memory-canvas").getByText("alias", { exact: true }),
+  ).toBeVisible();
 
   // Prediction check (matches default "6").
   await page.getByRole("tab", { name: /Predict vs Actual/i }).click();
@@ -437,7 +439,7 @@ test("PRAXIS LIVE mounts CodeMirror, replays trace over SSE with reconnect, sani
   // 5. Execution disabled (503) notice.
   nextScenario = "disabled_503";
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByText(/Execution disabled:/i)).toBeVisible();
+  await expect(page.getByText(/Live compiler worker offline/i)).toBeVisible();
 
   // 6. Auth expiry (401) notice.
   nextScenario = "auth_401";

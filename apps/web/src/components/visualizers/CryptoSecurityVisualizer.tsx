@@ -11,8 +11,12 @@ import {
 } from "@/lib/simulations/crypto-security";
 import styles from "./ConceptVisualizers.module.css";
 
-export function CryptoSecurityVisualizer() {
-  const [mode, setMode] = useState<CryptoMode>("caesar");
+export function CryptoSecurityVisualizer({
+  initialMode = "caesar",
+}: {
+  initialMode?: CryptoMode;
+} = {}) {
+  const [mode, setMode] = useState<CryptoMode>(initialMode);
   const [plain, setPlain] = useState("PRAXIS SECURITY");
   const [shift, setShift] = useState(5);
 

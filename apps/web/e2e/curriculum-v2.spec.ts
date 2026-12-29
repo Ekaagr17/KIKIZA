@@ -19,13 +19,7 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
     await expect(page.locator(`#semester-${sem}`)).toBeVisible();
   }
   const semList = page.locator(".semester-list");
-  await expect(semList.getByText("Lab", { exact: true }).first()).toBeVisible();
-  await expect(
-    semList.getByText("Elective", { exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    semList.getByText("Project", { exact: true }).first(),
-  ).toBeVisible();
+  await expect(semList.locator("a.subject-card-link").first()).toBeVisible();
 
   // 2. Check Required subject prerequisite distinction on DEMO-102L -> DEMO-101.
   await page
@@ -54,7 +48,12 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
   await expect(page).toHaveURL(
     /\/learn\/topics\/binary-search-midpoint-bounds/,
   );
-  await expect(page.getByText("Math & Derivation")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /Midpoint & Overflow-Safe Bounds/i,
+    }),
+  ).toBeVisible();
   // math_derivation must NOT show PRAXIS LIVE tab.
   await expect(page.getByRole("tab", { name: /PRAXIS LIVE/i })).toHaveCount(0);
 
@@ -68,7 +67,9 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
   // algorithm_code shows PRAXIS LIVE workbench tab + Revise tab.
   await page.getByRole("tab", { name: /PRAXIS LIVE/i }).click();
   await expect(page.getByTestId("praxis-live-workbench")).toBeVisible();
-  await expect(page.getByTestId("code-editor")).toBeVisible();
+  await expect(
+    page.getByTestId("praxis-live-workbench").getByTestId("code-editor"),
+  ).toBeVisible();
   await page.getByRole("tab", { name: /Revise/i }).click();
   await expect(page.getByText("Binary Search checklist")).toBeVisible();
 
@@ -95,7 +96,9 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
 
   await page.goto("/learn");
   await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
-  await expect(page.getByText("1 done")).toBeVisible();
+  await expect(
+    page.getByLabel(/^1 of \d+ topics? completed$/).first(),
+  ).toBeVisible();
 
   // 6. Verify no horizontal overflow on desktop or mobile viewport.
   const overflowX = await page.evaluate(

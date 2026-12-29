@@ -21,8 +21,12 @@ const RING_NODES = [
   { id: "Node-C", angle: 285 },
 ];
 
-export function DistributedSystemVisualizer() {
-  const [mode, setMode] = useState<DistMode>("raft");
+export function DistributedSystemVisualizer({
+  initialMode = "raft",
+}: {
+  initialMode?: DistMode;
+} = {}) {
+  const [mode, setMode] = useState<DistMode>(initialMode);
   const [nodes, setNodes] = useState<RaftNode[]>(() =>
     createInitialRaftCluster(),
   );

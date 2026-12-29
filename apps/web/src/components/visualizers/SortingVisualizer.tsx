@@ -24,6 +24,7 @@ const PRESETS = [
 
 export function SortingVisualizer() {
   const [algo, setAlgo] = useState<SortAlgorithm>("bubble");
+  const [showCustomize, setShowCustomize] = useState(false);
   const [inputText, setInputText] = useState("28, 11, 45, 7, 34, 19, 52, 14");
   const [values, setValues] = useState<number[]>([
     28, 11, 45, 7, 34, 19, 52, 14,
@@ -38,6 +39,7 @@ export function SortingVisualizer() {
   const step = trace.steps[safeIdx]!;
   const atStart = safeIdx === 0;
   const atEnd = safeIdx >= trace.steps.length - 1;
+  const maxVal = Math.max(1, ...step.array.map((v) => Math.abs(v)));
 
   useEffect(() => {
     if (!isPlaying || atEnd) return;
@@ -46,16 +48,14 @@ export function SortingVisualizer() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = window.setTimeout(
       () => {
-        setStepIdx((p) => {
-          const next = Math.min(p + 1, trace.steps.length - 1);
-          if (next >= trace.steps.length - 1) setIsPlaying(false);
-          return next;
-        });
+        const next = Math.min(safeIdx + 1, trace.steps.length - 1);
+        setStepIdx(next);
+        if (next >= trace.steps.length - 1) setIsPlaying(false);
       },
       reduced ? 180 : speedMs,
     );
     return () => window.clearTimeout(timer);
-  }, [isPlaying, atEnd, speedMs, trace.steps.length, safeIdx]);
+  }, [isPlaying, atEnd, safeIdx, speedMs, trace.steps.length]);
 
   function handleApply(e: React.FormEvent) {
     e.preventDefault();
@@ -71,7 +71,7 @@ export function SortingVisualizer() {
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLElement>) {
-    const tag = (e.target as HTMLElement).tagName;
+    const tag = (e.target as HTMLElement)?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -88,245 +88,223 @@ export function SortingVisualizer() {
     }
   }
 
-  const maxAbs = Math.max(1, ...step.array.map((v) => Math.abs(v)));
-  const svgW = 680;
-  const svgH = 220;
-  const n = step.array.length;
-  const gap = 8;
-  const barW = Math.max(18, (svgW - 40 - gap * (n - 1)) / n);
-
   return (
     <section
       className={styles.shell}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      aria-label="Sorting algorithm interactive visualizer"
+      aria-label="Interactive sorting visualizer"
     >
       <div className={styles.header}>
-        <div>
-          <h3 className={styles.title}>Sorting Algorithms Suite</h3>
-          <p className={styles.subtitle}>
-            Compare active comparisons, swaps/writes, and pivots step by step.
-          </p>
-        </div>
-        <div className={styles.tabRow} role="group" aria-label="Algorithm">
-          {ALGOS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className={
-                algo === a.id
-                  ? `${styles.pill} ${styles.pillActive}`
-                  : styles.pill
-              }
-              aria-pressed={algo === a.id}
-              onClick={() => {
-                setAlgo(a.id);
-                setIsPlaying(false);
-                setStepIdx(0);
-              }}
-            >
-              {a.label}
-            </button>
-          ))}
-        </div>
+        <h3 className={styles.title}>
+          {ALGOS.find((a) => a.id === algo)?.label ?? "Sorting Suite"}
+        </h3>
+        <button
+          type="button"
+          className={
+            showCustomize ? `${styles.pill} ${styles.pillActive}` : styles.pill
+          }
+          aria-expanded={showCustomize}
+          onClick={() => setShowCustomize((open) => !open)}
+        >
+          {showCustomize ? "Done" : "Customize"}
+        </button>
       </div>
 
-      <form className={styles.row} onSubmit={handleApply}>
-        <label className={`${styles.field} ${styles.fieldGrow}`}>
-          <span className={styles.label}>Array values (comma-separated)</span>
-          <input
-            type="text"
-            className={styles.input}
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="action-button action-primary">
-          Apply
-        </button>
-        {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            className={styles.pill}
-            onClick={() => {
-              setIsPlaying(false);
-              setError(null);
-              setValues(p.values);
-              setInputText(p.values.join(", "));
-              setStepIdx(0);
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </form>
+      {showCustomize && (
+        <div className={styles.customizeDrawer}>
+          <div className={styles.tabRow} role="group" aria-label="Algorithm">
+            {ALGOS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className={
+                  algo === a.id
+                    ? `${styles.pill} ${styles.pillActive}`
+                    : styles.pill
+                }
+                aria-pressed={algo === a.id}
+                onClick={() => {
+                  setAlgo(a.id);
+                  setStepIdx(0);
+                  setIsPlaying(false);
+                }}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
 
-      {error && (
-        <div className={styles.errorBox} role="alert">
-          {error}
+          <form className={styles.row} onSubmit={handleApply}>
+            <label className={`${styles.field} ${styles.fieldGrow}`}>
+              <span className={styles.label}>Custom array</span>
+              <input
+                type="text"
+                className={styles.input}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+              />
+            </label>
+            <button type="submit" className={styles.pill}>
+              Apply
+            </button>
+            <div className={styles.tabRow}>
+              {PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className={styles.pill}
+                  onClick={() => {
+                    setError(null);
+                    setInputText(p.values.join(", "));
+                    setValues([...p.values]);
+                    setStepIdx(0);
+                    setIsPlaying(false);
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </form>
+
+          <label className={styles.sliderWrap}>
+            <span>Speed</span>
+            <input
+              type="range"
+              className={styles.slider}
+              min={120}
+              max={900}
+              step={40}
+              value={1020 - speedMs}
+              onChange={(e) => setSpeedMs(1020 - Number(e.target.value))}
+            />
+          </label>
+          {error && <p className={styles.errorBox}>{error}</p>}
         </div>
       )}
 
-      <div className={styles.metrics}>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}>Step</span>
-          <span className={styles.metricVal}>
-            {safeIdx + 1} / {trace.steps.length}
-          </span>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}>Comparisons</span>
-          <span className={`${styles.metricVal} ${styles.accentWarn}`}>
-            {step.comparisons}
-          </span>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}>Swaps / Writes</span>
-          <span className={`${styles.metricVal} ${styles.accentErr}`}>
-            {step.swaps}
-          </span>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}>Sorted</span>
-          <span className={`${styles.metricVal} ${styles.accentOk}`}>
-            {step.sorted.length} / {n}
-          </span>
-        </div>
-      </div>
-
       <div className={styles.stage}>
-        <svg
-          viewBox={`0 0 ${svgW} ${svgH}`}
-          className={styles.svg}
-          role="img"
-          aria-label={`Sorting array state: ${step.array.join(", ")}`}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            gap: "0.7rem",
+            height: "200px",
+            padding: "0 0.5rem",
+          }}
         >
           {step.array.map((val, idx) => {
-            const h = Math.max(18, (Math.abs(val) / maxAbs) * 150);
-            const x = 20 + idx * (barW + gap);
-            const y = svgH - 36 - h;
-            const isSwap = step.swapping.includes(idx);
-            const isCmp = step.comparing.includes(idx);
-            const isPivot = step.pivot === idx;
             const isSorted = step.sorted.includes(idx);
-
-            const fill = isSwap
-              ? "#f87171"
-              : isCmp
-                ? "#d8a657"
+            const isSwapping = step.swapping.includes(idx);
+            const isComparing = step.comparing.includes(idx);
+            const isPivot = step.pivot === idx;
+            const fill = isSorted
+              ? "#30d158"
+              : isSwapping || isComparing
+                ? "#ff9f0a"
                 : isPivot
-                  ? "#c084fc"
-                  : isSorted
-                    ? "#34d399"
-                    : "#3b82f6";
-
+                  ? "#0a84ff"
+                  : "#2c2c34";
+            const pct = Math.max(16, (Math.abs(val) / maxVal) * 100);
             return (
-              <g key={idx}>
-                <rect
-                  x={x}
-                  y={y}
-                  width={barW}
-                  height={h}
-                  rx={3}
-                  fill={fill}
-                  opacity={isSorted || isSwap || isCmp || isPivot ? 0.92 : 0.72}
-                  className={styles.svgTransition}
+              <div
+                key={idx}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  height: "100%",
+                  flex: "1 1 2.2rem",
+                  maxWidth: "4rem",
+                  gap: "0.4rem",
+                }}
+              >
+                <div
+                  className={styles.cellMotion}
+                  style={{
+                    width: "100%",
+                    height: `${pct}%`,
+                    borderRadius: "10px 10px 4px 4px",
+                    background: fill,
+                  }}
                 />
-                <text
-                  x={x + barW / 2}
-                  y={y - 6}
-                  textAnchor="middle"
-                  fill="#f4f4f5"
-                  fontFamily="var(--font-mono)"
-                  fontSize={12}
+                <span
+                  className="mono"
+                  style={{
+                    fontSize: "0.78rem",
+                    fontWeight: 600,
+                    color: "#f5f5f7",
+                  }}
                 >
                   {val}
-                </text>
-                <text
-                  x={x + barW / 2}
-                  y={svgH - 16}
-                  textAnchor="middle"
-                  fill="#7b7b86"
-                  fontFamily="var(--font-mono)"
-                  fontSize={10}
-                >
-                  {idx}
-                </text>
-              </g>
+                </span>
+              </div>
             );
           })}
-        </svg>
+        </div>
       </div>
 
-      <div className={styles.playback}>
-        <button
-          type="button"
-          className="action-button"
-          disabled={atStart}
-          onClick={() => {
-            setIsPlaying(false);
-            setStepIdx(0);
-          }}
-        >
-          Reset
-        </button>
-        <button
-          type="button"
-          className="action-button"
-          disabled={atStart}
-          onClick={() => {
-            setIsPlaying(false);
-            setStepIdx((p) => Math.max(0, p - 1));
-          }}
-        >
-          Step Back
-        </button>
-        <button
-          type="button"
-          className="action-button action-primary"
-          onClick={() => {
-            if (atEnd) setStepIdx(0);
-            setIsPlaying((p) => !p);
-          }}
-        >
-          {isPlaying ? "Pause" : atEnd ? "Replay" : "Play"}
-        </button>
-        <button
-          type="button"
-          className="action-button"
-          disabled={atEnd}
-          onClick={() => {
-            setIsPlaying(false);
-            setStepIdx((p) => Math.min(trace.steps.length - 1, p + 1));
-          }}
-        >
-          Step Forward
-        </button>
-        <label className={styles.sliderWrap}>
-          <span>Speed</span>
-          <input
-            type="range"
-            min={100}
-            max={1000}
-            step={50}
-            value={1100 - speedMs}
-            onChange={(e) => setSpeedMs(1100 - Number(e.target.value))}
-            className={styles.slider}
-          />
-        </label>
-      </div>
-
-      <div className={styles.narration} aria-live="polite">
-        <p className={styles.headline}>{step.headline}</p>
-        <p className={styles.explanation}>{step.explanation}</p>
-      </div>
-      <p className={styles.hint}>
-        Keys: <kbd>←</kbd> / <kbd>→</kbd> step · <kbd>Space</kbd> play/pause.
-        Colors: amber = compare, red = swap/write, violet = pivot, emerald =
-        sorted.
+      <p className={styles.caption}>
+        Step {safeIdx + 1} of {trace.steps.length}: {step.headline}
       </p>
+
+      <div className={styles.dockRow}>
+        <div
+          className={styles.dock}
+          role="group"
+          aria-label="Playback controls"
+        >
+          <button
+            type="button"
+            className={styles.dockBtn}
+            disabled={atStart}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx((p) => Math.max(0, p - 1));
+            }}
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            className={`${styles.dockBtn} ${styles.dockPrimary}`}
+            onClick={() => {
+              if (atEnd) {
+                setStepIdx(0);
+                setIsPlaying(true);
+              } else {
+                setIsPlaying((p) => !p);
+              }
+            }}
+          >
+            {isPlaying && !atEnd ? "Pause" : atEnd ? "Replay" : "Play"}
+          </button>
+          <button
+            type="button"
+            className={styles.dockBtn}
+            disabled={atEnd}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx((p) => Math.min(trace.steps.length - 1, p + 1));
+            }}
+          >
+            Next →
+          </button>
+          <button
+            type="button"
+            className={styles.dockBtn}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx(0);
+            }}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

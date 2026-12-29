@@ -1,63 +1,27 @@
 .hub {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
-.modeBanner {
+.hubTopRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.9rem 1.15rem;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-recessed);
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-.modeBannerDemo {
-  border-color: rgba(216, 166, 87, 0.38);
-}
-
-.modeBannerLeft {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.modeTag {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  padding: 0.18rem 0.48rem;
-  border: 1px solid rgba(216, 166, 87, 0.45);
-  color: var(--accent-warn);
-  white-space: nowrap;
-}
-
-.modeTagSignedIn {
-  border-color: rgba(82, 196, 140, 0.45);
-  color: var(--accent-ok);
-}
-
-.modeActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .tabBar {
   display: flex;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--border-hairline);
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scrollbar-width: none;
+}
+
+.tabBar::-webkit-scrollbar {
+  display: none;
 }
 
 .tabButton {
@@ -67,15 +31,16 @@
   border-bottom: 2px solid transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  padding: 0.85rem 1.2rem;
-  min-height: 46px;
+  padding: 0.7rem 1rem;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition:
     color 140ms ease,
     border-color 140ms ease;
@@ -92,141 +57,290 @@
 
 .tabActive {
   color: var(--text-primary);
-  border-bottom-color: var(--accent-warn);
+  border-bottom-color: var(--accent);
 }
 
 .tabBadge {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 0.1rem 0.42rem;
-  border: 1px solid var(--border-hairline);
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .tabBadgeWarn {
-  border-color: rgba(224, 108, 108, 0.5);
   color: var(--accent-err);
+}
+
+.modeNote {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+}
+
+.modeLink {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.modeLink:hover {
+  color: var(--accent-hover);
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-.filterBar {
+/* Segmented Semester Pill Bar */
+.semesterBar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  max-width: fit-content;
+  scrollbar-width: none;
+}
+
+.semesterBar::-webkit-scrollbar {
+  display: none;
+}
+
+.semPill {
+  appearance: none;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0.45rem 0.85rem;
+  min-height: 36px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.semPill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.semPillActive {
+  background: var(--accent-ui-tint);
+  color: var(--accent-hover);
+}
+
+/* Subject Grid */
+.subjectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: 1rem;
+}
+
+.subjectCard {
+  appearance: none;
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  gap: 0.65rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
-.filterRow {
+.subjectCard:hover {
+  border-color: hsla(214 100% 54% / 0.45);
+  background: var(--surface-elevated);
+  transform: translateY(-1px);
+}
+
+.subjectCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.subjectCode {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent-hover);
+}
+
+.subjectCount {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.subjectTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+/* Selected Subject Header + Difficulty Pills */
+.subjectBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
+}
+
+.subjectHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.backBtn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0.42rem 0.75rem;
+  min-height: 36px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.backBtn:hover {
+  color: var(--text-primary);
+  background: var(--surface-elevated);
+}
+
+.activeSubjectTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .chipGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.chipLabel {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-  margin-right: 0.25rem;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .chip {
   appearance: none;
-  background: var(--bg-recessed);
-  border: 1px solid var(--border-strong);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
   color: var(--text-secondary);
   font: inherit;
   font-size: 0.8125rem;
-  padding: 0.42rem 0.8rem;
-  min-height: 36px;
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  min-height: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  text-transform: capitalize;
   transition:
-    border-color 140ms ease,
     background-color 140ms ease,
     color 140ms ease;
 }
 
 .chip:hover {
-  border-color: var(--text-secondary);
   color: var(--text-primary);
 }
 
 .chipActive {
   background: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--bg-canvas);
-  font-weight: 500;
+  color: var(--bg);
 }
 
-.searchRow {
+.topicSection {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
-.searchInput {
-  flex: 1 1 16rem;
-  min-height: 44px;
-  padding: 0.55rem 0.85rem;
-  background: var(--bg-recessed);
-  border: 1px solid var(--border-strong);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.9rem;
+.topicGroupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.35rem;
 }
 
-.searchInput::placeholder {
-  color: var(--text-muted);
+.topicGroupTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.searchInput:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.topicGroupLink {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.resultSummary {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
+.topicGroupLink:hover {
+  color: var(--accent-hover);
 }
 
 .questionList {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.9rem;
 }
 
 .card {
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 1.25rem 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 0.85rem;
 }
 
 .cardResolved {
-  border-color: rgba(82, 196, 140, 0.45);
-  background: rgba(82, 196, 140, 0.04);
+  border-color: hsla(142 66% 50% / 0.45);
+  background: hsla(142 66% 50% / 0.04);
 }
 
 .cardMetaRow {
@@ -246,39 +360,30 @@
 
 .cardContext {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .diffPill {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-transform: lowercase;
+  font-size: 0.75rem;
   padding: 0.14rem 0.48rem;
-  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-elevated);
   color: var(--text-secondary);
 }
 
-.diffIntro {
-  border-color: rgba(82, 196, 140, 0.45);
+.diffIntro,
+.diffFound {
   color: var(--accent-ok);
 }
 
-.diffFound {
-  border-color: rgba(148, 163, 184, 0.45);
-  color: var(--text-secondary);
-}
-
 .diffInter {
-  border-color: rgba(216, 166, 87, 0.45);
   color: var(--accent-warn);
 }
 
 .diffAdv {
-  border-color: rgba(224, 108, 108, 0.45);
   color: var(--accent-err);
 }
 
@@ -286,7 +391,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -294,22 +399,23 @@
 
 .wrongBadge {
   padding: 0.14rem 0.48rem;
-  border: 1px solid rgba(224, 108, 108, 0.5);
+  border-radius: 6px;
+  background: hsla(4 90% 60% / 0.12);
   color: var(--accent-err);
 }
 
 .prompt {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--text-primary);
 }
 
 .options {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .optionButton {
@@ -319,13 +425,14 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.7rem 0.95rem;
-  min-height: 44px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-recessed);
+  padding: 0.65rem 0.9rem;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-elevated);
   color: var(--text-primary);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.92rem;
   line-height: 1.45;
   cursor: pointer;
   transition:
@@ -334,8 +441,7 @@
 }
 
 .optionButton:hover:not(:disabled) {
-  border-color: var(--text-secondary);
-  background: var(--bg-subtle);
+  border-color: var(--border-strong);
 }
 
 .optionButton:disabled {
@@ -344,48 +450,53 @@
 }
 
 .optionChosen {
-  border-color: var(--accent-warn);
-  background: rgba(216, 166, 87, 0.08);
+  border-color: var(--accent);
+  background: var(--accent-ui-tint);
 }
 
 .optionCorrect {
   border-color: var(--accent-ok);
-  background: rgba(82, 196, 140, 0.1);
+  background: hsla(142 66% 50% / 0.1);
 }
 
 .optionIncorrect {
   border-color: var(--accent-err);
-  background: rgba(224, 108, 108, 0.1);
+  background: hsla(4 90% 60% / 0.1);
 }
 
 .optionKey {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  padding-top: 0.1rem;
+  padding-top: 0.08rem;
   min-width: 1.25rem;
   flex-shrink: 0;
 }
 
+.numForm {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .feedbackWrap {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-recessed);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: var(--surface-elevated);
   font-size: 0.9rem;
   line-height: 1.55;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 
 .feedbackOk {
-  border-color: rgba(82, 196, 140, 0.5);
-  background: rgba(82, 196, 140, 0.06);
+  border-left: 3px solid var(--accent-ok);
 }
 
 .feedbackErr {
-  border-color: rgba(224, 108, 108, 0.5);
-  background: rgba(224, 108, 108, 0.06);
+  border-left: 3px solid var(--accent-err);
 }
 
 .feedbackFooter {
@@ -395,19 +506,19 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   font-size: 0.8125rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .savedTag {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--accent-ok);
 }
 
 .demoTag {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--accent-warn);
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .retryRow {
@@ -416,14 +527,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-top: 0.25rem;
 }
 
 .tableWrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .historyTable {
@@ -435,20 +546,17 @@
 
 .historyTable th,
 .historyTable td {
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 1rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 
 .historyTable th {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
-  background: var(--bg-recessed);
+  background: var(--surface-elevated);
 }
 
 .historyTable tbody tr:last-child td {
@@ -458,35 +566,36 @@
 .resultOk {
   color: var(--accent-ok);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .resultErr {
   color: var(--accent-err);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .timestampCell {
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .stateBox {
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  padding: 2rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 1.75rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.65rem;
   align-items: flex-start;
 }
 
 .stateTitle {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--text-primary);
 }
@@ -499,9 +608,10 @@
 }
 
 .errorBox {
-  border: 1px solid rgba(224, 108, 108, 0.45);
-  background: rgba(224, 108, 108, 0.06);
-  padding: 1rem 1.2rem;
+  border: 1px solid hsla(4 90% 60% / 0.4);
+  border-radius: 10px;
+  background: hsla(4 90% 60% / 0.08);
+  padding: 0.85rem 1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -514,21 +624,23 @@
 .skeletonList {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .skeletonCard {
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 1.25rem 1.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.65rem;
 }
 
 .skeletonBar {
-  height: 0.9rem;
-  background: var(--bg-subtle);
+  height: 0.85rem;
+  border-radius: 6px;
+  background: var(--surface-elevated);
 }
 
 .resolvedList {
@@ -539,34 +651,37 @@
 
 .sectionLabel {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-muted);
+}
+
+.modeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 @media (max-width: 640px) {
   .card {
-    padding: 1.15rem 1rem;
-  }
-
-  .filterBar {
     padding: 1rem;
   }
 
-  .modeBanner {
-    padding: 0.85rem 1rem;
+  .subjectBar {
+    align-items: flex-start;
   }
 
-  .searchRow {
-    flex-direction: column;
-    align-items: stretch;
+  .semesterBar {
+    max-width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tabButton,
+  .semPill,
+  .subjectCard,
+  .backBtn,
   .chip,
   .optionButton {
     transition: none;

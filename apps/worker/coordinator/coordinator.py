@@ -263,9 +263,19 @@ def build_sandbox_docker_cmd(
     ]
     if is_c:
         # C compilation requires an isolated executable tmpfs (never a host bind mount).
-        cmd.extend(["--tmpfs", "/work:rw,exec,nosuid,nodev,size=32m"])
+        cmd.extend(
+            [
+                "--tmpfs",
+                "/work:rw,exec,nosuid,nodev,size=32m,uid=65532,gid=65532,mode=0700",
+            ]
+        )
     elif is_java:
-        cmd.extend(["--tmpfs", "/work:rw,nosuid,nodev,size=32m"])
+        cmd.extend(
+            [
+                "--tmpfs",
+                "/work:rw,nosuid,nodev,size=32m,uid=65532,gid=65532,mode=0700",
+            ]
+        )
     if trace_volume is not None:
         # Ephemeral Docker-managed volume (NOT a host bind mount) for visualization trace only.
         cmd.extend(["--mount", f"type=volume,src={trace_volume},dst=/praxis-trace"])

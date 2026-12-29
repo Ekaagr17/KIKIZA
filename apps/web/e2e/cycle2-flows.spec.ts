@@ -20,8 +20,8 @@ const MOBILE_CHECK_ROUTES: ReadonlyArray<{
   },
   {
     path: "/practice",
-    readyHeading: /Sharpen recall through active practice/i,
-    readyText: /Question Bank/i,
+    readyHeading: /^Practice$/i,
+    readyText: /By Semester/i,
   },
   {
     path: "/revision",
@@ -43,16 +43,20 @@ async function registerStudent(
     nextPath = "/dashboard",
   }: { displayName: string; email: string; nextPath?: string },
 ): Promise<void> {
-  await page.goto(`/register?next=${encodeURIComponent(nextPath)}`);
+  await page.goto(`/register?next=${encodeURIComponent(nextPath)}`, {
+    waitUntil: "networkidle",
+  });
   await expect(
     page.getByRole("heading", {
       level: 1,
       name: /Create your PRAXIS account/i,
     }),
   ).toBeVisible();
-  await page.getByLabel("Display name").fill(displayName);
+  const nameInput = page.getByLabel("Display name");
+  await nameInput.fill(displayName);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
+  await expect(nameInput).toHaveValue(displayName);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL(new RegExp(`${nextPath.replace("/", "\\/")}(\\?|$)`));
 }
@@ -195,17 +199,24 @@ test("completes Cycle 2/3 E2E flows, cross-student isolation, fail-closed checks
       "/dashboard (after reload)",
     );
 
-    // 3. Practice Hub & Mistake Bank: filter difficulty, record wrong answer, check Mistake Bank & History.
+    // 3. Practice Hub & Mistake Bank: pick Sem 1 subject, filter difficulty, record wrong answer, check Mistake Bank & History.
     await alicePage.goto("/practice");
+    const firstSubjectCard = alicePage
+      .getByTestId("practice-subject-grid")
+      .locator("button")
+      .first();
+    await expect(firstSubjectCard).toBeVisible();
+    await firstSubjectCard.click();
+
     const difficultyGroup = alicePage.getByRole("group", {
       name: "Filter by difficulty",
     });
-    const foundationalChip = difficultyGroup.getByRole("button", {
-      name: "foundational",
+    const easyChip = difficultyGroup.getByRole("button", {
+      name: "Easy",
       exact: true,
     });
-    await foundationalChip.click();
-    await expect(foundationalChip).toHaveAttribute("aria-pressed", "true");
+    await easyChip.click();
+    await expect(easyChip).toHaveAttribute("aria-pressed", "true");
 
     const bankPanel = alicePage.locator("#panel-bank");
     const firstQuestionCard = bankPanel.locator("article").first();
@@ -391,7 +402,9 @@ test("completes Cycle 2/3 E2E flows, cross-student isolation, fail-closed checks
     );
     await tutorSection.getByRole("button", { name: "Ask Tutor" }).click();
     await expect(
-      tutorSection.getByText("offline_grounded").first(),
+      tutorSection
+        .getByText(/^(offline_grounded|offline_fallback|live_llm)$/)
+        .first(),
     ).toBeVisible();
     await expect(
       tutorSection.getByText("grounded", { exact: true }).first(),

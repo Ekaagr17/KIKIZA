@@ -28,6 +28,7 @@ import {
   WORKBENCH_LANGUAGES,
   type WorkbenchLanguage,
 } from "@/lib/praxis-live-starter";
+import type { TopicCodeChallenge } from "@/lib/simulations/topic-blueprints";
 import {
   comparePrediction,
   sanitizeUntrustedText,
@@ -119,18 +120,23 @@ function statusTone(status: ExecutionStatus | null): string {
 export function PraxisLiveWorkbench({
   topic,
   defaultLanguage = "python",
+  injectedChallenge = null,
 }: {
   topic: TopicDetailResponse;
   defaultLanguage?: WorkbenchLanguage;
+  injectedChallenge?: TopicCodeChallenge | null;
 }) {
   const { user, csrfToken, isLoading: authLoading, clearSession } = useAuth();
   const lab = useMemo(() => resolvePraxisLiveConfig(topic), [topic]);
 
-  const [language, setLanguage] = useState<WorkbenchLanguage>(defaultLanguage);
+  const initialLang = injectedChallenge?.language ?? defaultLanguage;
+  const [language, setLanguage] = useState<WorkbenchLanguage>(initialLang);
   const [code, setCode] = useState<string>(() =>
-    defaultLanguage === "python"
-      ? lab.starterCode
-      : LANGUAGE_STARTERS[defaultLanguage].code,
+    injectedChallenge
+      ? injectedChallenge.starterCode
+      : defaultLanguage === "python"
+        ? lab.starterCode
+        : LANGUAGE_STARTERS[defaultLanguage].code,
   );
   const [stdinText, setStdinText] = useState<string>(lab.defaultStdin);
   const [predictionText, setPredictionText] = useState<string>(
@@ -167,7 +173,7 @@ export function PraxisLiveWorkbench({
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [bpNotice, setBpNotice] = useState<string | null>(null);
 
-  const [showBrief, setShowBrief] = useState<boolean>(true);
+  const [showBrief, setShowBrief] = useState<boolean>(false);
   const [showRightPanel, setShowRightPanel] = useState<boolean>(true);
   const [showBottomPanel, setShowBottomPanel] = useState<boolean>(true);
   const [bottomTab, setBottomTab] = useState<"output" | "stdin" | "predict">(
@@ -667,7 +673,20 @@ export function PraxisLiveWorkbench({
       <div className="live-topbar">
         <div className="live-topbar-title">
           <span className="live-label">PRAXIS LIVE · {langMeta.label}</span>
-          <h2 className="live-heading">{lab.title}</h2>
+          <h2 className="live-heading">
+            {injectedChallenge ? injectedChallenge.title : lab.title}
+          </h2>
+          {injectedChallenge && (
+            <p
+              style={{
+                margin: "0.2rem 0 0",
+                fontSize: "0.82rem",
+                color: "#8e8e93",
+              }}
+            >
+              {injectedChallenge.prompt}
+            </p>
+          )}
         </div>
 
         <div
@@ -831,6 +850,13 @@ export function PraxisLiveWorkbench({
         </div>
       )}
 
+      {jobStatus === "worker_unavailable" && !uiError && (
+        <div className="live-notice live-notice-warn" role="status">
+          Live compiler worker offline — click <strong>Demo Trace</strong> to
+          step through memory locally.
+        </div>
+      )}
+
       {uiError && (
         <div
           className={
@@ -842,13 +868,16 @@ export function PraxisLiveWorkbench({
         >
           <strong>
             {uiErrorStatus === 503
-              ? "Execution disabled:"
+              ? "Live compiler worker offline —"
               : uiErrorStatus === 401
                 ? "Authentication required:"
                 : "Execution error:"}
           </strong>{" "}
           <span>
-            {sanitizeUntrustedText(uiError, { preserveNewlines: false }).text}
+            {uiErrorStatus === 503
+              ? "click Demo Trace to step through memory locally."
+              : sanitizeUntrustedText(uiError, { preserveNewlines: false })
+                  .text}
           </span>
           {uiErrorStatus === 401 && (
             <>

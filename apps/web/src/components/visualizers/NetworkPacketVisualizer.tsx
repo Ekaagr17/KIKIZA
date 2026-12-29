@@ -15,9 +15,13 @@ const NODE_X = {
   server: 585,
 } as const;
 
-export function NetworkPacketVisualizer() {
+export function NetworkPacketVisualizer({
+  initialMode = "tcp-handshake",
+}: {
+  initialMode?: NetworkScenario;
+} = {}) {
   const arrowId = `net-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [scenario, setScenario] = useState<NetworkScenario>("tcp-handshake");
+  const [scenario, setScenario] = useState<NetworkScenario>(initialMode);
   const [dropPacket, setDropPacket] = useState(false);
   const [windowSize, setWindowSize] = useState(3);
   const [cidr, setCidr] = useState("192.168.10.42/24");

@@ -31,11 +31,11 @@ def test_multilang_docker_cmd_preserves_least_privilege() -> None:
         assert cmd[-1] == coordinator.resolve_sandbox_image(lang)
 
     py_cmd = coordinator.build_sandbox_docker_cmd("sbx-py", "job-1", {}, language="python")
-    assert "/work:rw,exec,nosuid,nodev,size=32m" not in py_cmd
+    assert not any(arg.startswith("/work:") for arg in py_cmd)
     c_cmd = coordinator.build_sandbox_docker_cmd("sbx-c", "job-2", {}, language="c")
-    assert "/work:rw,exec,nosuid,nodev,size=32m" in c_cmd
-    j_cmd = coordinator.build_sandbox_docker_cmd("sbx-j", "job-3", {}, language="java")
-    assert "/work:rw,nosuid,nodev,size=32m" in j_cmd
+    assert "/work:rw,exec,nosuid,nodev,size=32m,uid=65532,gid=65532,mode=0700" in c_cmd
+    java_cmd = coordinator.build_sandbox_docker_cmd("sbx-java", "job-3", {}, language="java")
+    assert "/work:rw,nosuid,nodev,size=32m,uid=65532,gid=65532,mode=0700" in java_cmd
 
 
 def test_execute_in_sandbox_rejects_unknown_language() -> None:

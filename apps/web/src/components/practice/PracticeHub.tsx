@@ -6,6 +6,8 @@ import type {
   AttemptHistoryItem,
   MistakeItem,
   PracticeCatalogItem,
+  SemesterSummary,
+  SubjectSummary,
 } from "@praxis/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { MathText } from "@/components/MathText";
@@ -13,24 +15,24 @@ import {
   ApiError,
   checkDemoPracticeAnswer,
   fetchMyAttempts,
+  fetchSemesters,
+  fetchSemesterSubjects,
   submitQuestionAttempt,
 } from "@/lib/api";
 import { fetchMyMistakes, fetchPracticeCatalog } from "@/lib/cycle2-api";
 import styles from "./practice.module.css";
 
 type HubTab = "bank" | "mistakes" | "history";
-type DifficultyFilter =
-  "all" | "introductory" | "foundational" | "intermediate" | "advanced";
+type DifficultyTier = "all" | "easy" | "medium" | "hard";
 
-const DIFFICULTY_OPTIONS: ReadonlyArray<{
-  value: DifficultyFilter;
+const DIFFICULTY_PILLS: ReadonlyArray<{
+  value: DifficultyTier;
   label: string;
 }> = [
   { value: "all", label: "All" },
-  { value: "introductory", label: "introductory" },
-  { value: "foundational", label: "foundational" },
-  { value: "intermediate", label: "intermediate" },
-  { value: "advanced", label: "advanced" },
+  { value: "easy", label: "Easy" },
+  { value: "medium", label: "Medium" },
+  { value: "hard", label: "Hard" },
 ];
 
 interface FeedbackState {
@@ -47,6 +49,26 @@ interface ResolvedMistake {
   topicTitle: string;
   prompt: string;
   explanation: string;
+}
+
+function matchesDifficultyTier(
+  difficulty: string,
+  tier: DifficultyTier,
+): boolean {
+  if (tier === "all") return true;
+  if (tier === "easy") {
+    return difficulty === "introductory" || difficulty === "foundational";
+  }
+  if (tier === "medium") return difficulty === "intermediate";
+  return difficulty === "advanced";
+}
+
+function difficultyLabel(difficulty: string): string {
+  if (difficulty === "introductory" || difficulty === "foundational") {
+    return "Easy";
+  }
+  if (difficulty === "intermediate") return "Medium";
+  return "Hard";
 }
 
 function difficultyClass(difficulty: string): string {
@@ -79,23 +101,39 @@ export function PracticeHub() {
 
   const [activeTab, setActiveTab] = useState<HubTab>("bank");
 
-  // --- Question Bank State ---
-  const [difficulty, setDifficulty] = useState<DifficultyFilter>("all");
-  const [topicQuery, setTopicQuery] = useState<string>("");
-  const [exactTopicSlug, setExactTopicSlug] = useState<string | null>(null);
-  const [catalogTick, setCatalogTick] = useState<number>(0);
-  const catalogRequestKey = `${difficulty}|${exactTopicSlug ?? ""}|${catalogTick}`;
+  // --- Curriculum hierarchy state (Sem 1-8 -> Subjects -> Questions) ---
+  const [semesters, setSemesters] = useState<SemesterSummary[]>([]);
+  const [semestersLoaded, setSemestersLoaded] = useState(false);
+  const [semestersError, setSemestersError] = useState<string | null>(null);
+  const [selectedSemNum, setSelectedSemNum] = useState<number>(1);
+  const [subjectsBySem, setSubjectsBySem] = useState<
+    Record<number, SubjectSummary[]>
+  >({});
+  const [subjectsError, setSubjectsError] = useState<string | null>(null);
+  const [questionCountsBySubject, setQuestionCountsBySubject] = useState<
+    Record<string, number>
+  >({});
+
+  const [selectedSubject, setSelectedSubject] = useState<SubjectSummary | null>(
+    null,
+  );
+  const [difficulty, setDifficulty] = useState<DifficultyTier>("all");
+
+  // --- Questions for selected subject ---
+  const [subjectTick, setSubjectTick] = useState<number>(0);
+  const catalogRequestKey = selectedSubject
+    ? `${selectedSubject.slug}|${subjectTick}`
+    : "";
   const [catalogResult, setCatalogResult] = useState<{
     key: string;
     items: PracticeCatalogItem[];
-    total: number;
     error: string | null;
-  }>({ key: "", items: [], total: 0, error: null });
+  }>({ key: "", items: [], error: null });
 
-  const catalogLoading = catalogResult.key !== catalogRequestKey;
-  const catalogItems = catalogResult.items;
-  const catalogTotal = catalogResult.total;
-  const catalogError = catalogLoading ? null : catalogResult.error;
+  const catalogLoading =
+    Boolean(selectedSubject) && catalogResult.key !== catalogRequestKey;
+  const catalogError =
+    selectedSubject && !catalogLoading ? catalogResult.error : null;
 
   const [feedbackByQuestion, setFeedbackByQuestion] = useState<
     Record<string, FeedbackState>
@@ -159,59 +197,126 @@ export function PracticeHub() {
   const attemptsTotal = user ? attemptsResult.total : 0;
   const attemptsError = user && !attemptsLoading ? attemptsResult.error : null;
 
-  // Load Question Bank catalog from backend.
+  // Load semesters once.
   useEffect(() => {
+    const controller = new AbortController();
+    fetchSemesters(controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        const sorted = [...res.items].sort(
+          (a, b) => a.semester_number - b.semester_number,
+        );
+        setSemesters(sorted);
+        setSemestersLoaded(true);
+        setSemestersError(null);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setSemestersLoaded(true);
+        setSemestersError(
+          err instanceof ApiError
+            ? err.message
+            : "Unable to load curriculum semesters.",
+        );
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Load subjects for the active semester when needed.
+  const activeSemester = useMemo(
+    () => semesters.find((s) => s.semester_number === selectedSemNum) ?? null,
+    [semesters, selectedSemNum],
+  );
+
+  useEffect(() => {
+    if (!activeSemester) return;
+    if (subjectsBySem[activeSemester.semester_number]) return;
+
+    const controller = new AbortController();
+    fetchSemesterSubjects(activeSemester.id, controller.signal)
+      .then(async (res) => {
+        if (controller.signal.aborted) return;
+        setSubjectsBySem((prev) => ({
+          ...prev,
+          [activeSemester.semester_number]: res.items,
+        }));
+        setSubjectsError(null);
+
+        // Fetch exact question count per subject in parallel (limit=1 returns `total`).
+        const countEntries = await Promise.all(
+          res.items.map(async (subj) => {
+            try {
+              const cat = await fetchPracticeCatalog(
+                { subjectSlug: subj.slug, limit: 1 },
+                controller.signal,
+              );
+              return [subj.slug, cat.total] as const;
+            } catch {
+              return [subj.slug, 0] as const;
+            }
+          }),
+        );
+        if (controller.signal.aborted) return;
+        setQuestionCountsBySubject((prev) => {
+          const next = { ...prev };
+          for (const [slug, total] of countEntries) next[slug] = total;
+          return next;
+        });
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setSubjectsError(
+          err instanceof ApiError
+            ? err.message
+            : "Unable to load subjects for this semester.",
+        );
+      });
+    return () => controller.abort();
+  }, [activeSemester, subjectsBySem]);
+
+  // Load questions for the selected subject.
+  useEffect(() => {
+    if (!selectedSubject) return;
     const controller = new AbortController();
     const requestKey = catalogRequestKey;
 
     fetchPracticeCatalog(
-      {
-        difficulty: difficulty === "all" ? undefined : difficulty,
-        topicSlug: exactTopicSlug ?? undefined,
-        limit: 50,
-      },
+      { subjectSlug: selectedSubject.slug, limit: 100 },
       controller.signal,
     )
       .then((res) => {
         if (controller.signal.aborted) return;
-        setCatalogResult({
-          key: requestKey,
-          items: res.items,
-          total: res.total,
-          error: null,
-        });
+        setCatalogResult({ key: requestKey, items: res.items, error: null });
+        setQuestionCountsBySubject((prev) => ({
+          ...prev,
+          [selectedSubject.slug]: res.total,
+        }));
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
         setCatalogResult({
           key: requestKey,
           items: [],
-          total: 0,
           error:
             err instanceof ApiError
               ? err.message
-              : "Unable to load practice questions from API.",
+              : "Unable to load practice questions.",
         });
       });
 
     return () => controller.abort();
-  }, [difficulty, exactTopicSlug, catalogRequestKey]);
+  }, [selectedSubject, catalogRequestKey]);
 
-  // Load Mistake Bank for signed-in users (also provides badge count).
+  // Load Mistake Bank for signed-in users.
   useEffect(() => {
     if (authLoading || !user) return;
-
     const controller = new AbortController();
     const requestKey = mistakesRequestKey;
 
     fetchMyMistakes(controller.signal)
       .then((res) => {
         if (controller.signal.aborted) return;
-        setMistakesResult({
-          key: requestKey,
-          items: res.items,
-          error: null,
-        });
+        setMistakesResult({ key: requestKey, items: res.items, error: null });
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -228,10 +333,9 @@ export function PracticeHub() {
     return () => controller.abort();
   }, [authLoading, user, mistakesRequestKey]);
 
-  // Load Attempt History when signed in and tab is active (or refreshed).
+  // Load Attempt History when signed in and History tab is active.
   useEffect(() => {
     if (authLoading || !user || activeTab !== "history") return;
-
     const controller = new AbortController();
     const requestKey = attemptsRequestKey;
 
@@ -261,24 +365,36 @@ export function PracticeHub() {
     return () => controller.abort();
   }, [authLoading, user, activeTab, attemptsRequestKey]);
 
-  const filteredCatalog = useMemo(() => {
-    const trimmed = topicQuery.trim().toLowerCase();
-    if (!trimmed) return catalogItems;
-    return catalogItems.filter(
-      (item) =>
-        item.topic_slug.toLowerCase().includes(trimmed) ||
-        item.topic_title.toLowerCase().includes(trimmed) ||
-        item.subject_title.toLowerCase().includes(trimmed) ||
-        item.subject_slug.toLowerCase().includes(trimmed) ||
-        item.prompt.toLowerCase().includes(trimmed),
-    );
-  }, [catalogItems, topicQuery]);
+  const activeSubjects = subjectsBySem[selectedSemNum] ?? [];
+  const subjectsLoading =
+    Boolean(activeSemester) && !subjectsBySem[selectedSemNum] && !subjectsError;
 
-  function handleClearFilters() {
-    setDifficulty("all");
-    setTopicQuery("");
-    setExactTopicSlug(null);
-  }
+  const groupedByTopic = useMemo(() => {
+    const sourceItems = selectedSubject ? catalogResult.items : [];
+    const filtered = sourceItems.filter((q) =>
+      matchesDifficultyTier(q.difficulty, difficulty),
+    );
+    const map = new Map<
+      string,
+      {
+        topicSlug: string;
+        topicTitle: string;
+        questions: PracticeCatalogItem[];
+      }
+    >();
+    for (const q of filtered) {
+      const existing = map.get(q.topic_slug);
+      if (existing) existing.questions.push(q);
+      else {
+        map.set(q.topic_slug, {
+          topicSlug: q.topic_slug,
+          topicTitle: q.topic_title,
+          questions: [q],
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [selectedSubject, catalogResult.items, difficulty]);
 
   async function handleAnswerCatalogQuestion(
     question: PracticeCatalogItem,
@@ -399,119 +515,83 @@ export function PracticeHub() {
 
   return (
     <div className={styles.hub}>
-      {/* Mode strip */}
-      <div
-        className={
-          !authLoading && !user
-            ? `${styles.modeBanner} ${styles.modeBannerDemo}`
-            : styles.modeBanner
-        }
-        role="note"
-      >
-        <div className={styles.modeBannerLeft}>
-          <span
+      <div className={styles.hubTopRow}>
+        <div
+          className={styles.tabBar}
+          role="tablist"
+          aria-label="Practice sections"
+        >
+          <button
+            id="tab-bank"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "bank"}
+            aria-controls="panel-bank"
             className={
-              !authLoading && user
-                ? `${styles.modeTag} ${styles.modeTagSignedIn}`
-                : styles.modeTag
+              activeTab === "bank"
+                ? `${styles.tabButton} ${styles.tabActive}`
+                : styles.tabButton
             }
+            onClick={() => setActiveTab("bank")}
           >
-            {authLoading
-              ? "Checking session"
-              : user
-                ? "Account Sync"
-                : "Demo Mode"}
-          </span>
-          <span>
-            {authLoading
-              ? "Loading session status..."
-              : user
-                ? "Attempts are graded server-side, saved to your Mistake Bank & history, and award XP."
-                : "Demo mode — sign in to save attempts & earn XP."}
-          </span>
+            By Semester
+          </button>
+
+          <button
+            id="tab-mistakes"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "mistakes"}
+            aria-controls="panel-mistakes"
+            className={
+              activeTab === "mistakes"
+                ? `${styles.tabButton} ${styles.tabActive}`
+                : styles.tabButton
+            }
+            onClick={() => setActiveTab("mistakes")}
+          >
+            Mistake Bank
+            {user && mistakesLoaded && (
+              <span
+                className={
+                  mistakes.length > 0
+                    ? `${styles.tabBadge} ${styles.tabBadgeWarn}`
+                    : styles.tabBadge
+                }
+              >
+                {mistakes.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            id="tab-history"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "history"}
+            aria-controls="panel-history"
+            className={
+              activeTab === "history"
+                ? `${styles.tabButton} ${styles.tabActive}`
+                : styles.tabButton
+            }
+            onClick={() => setActiveTab("history")}
+          >
+            Attempt History
+          </button>
         </div>
+
         {!authLoading && !user && (
-          <div className={styles.modeActions}>
-            <Link href="/login" className="inline-link">
-              Sign in
+          <span className={styles.modeNote}>
+            <span>Guest mode</span>
+            <Link href="/login" className={styles.modeLink}>
+              Sign in to save
             </Link>
-            <Link href="/register" className="action-button">
-              Create account
-            </Link>
-          </div>
+          </span>
         )}
       </div>
 
-      {/* Tabs */}
-      <div
-        className={styles.tabBar}
-        role="tablist"
-        aria-label="Practice sections"
-      >
-        <button
-          id="tab-bank"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "bank"}
-          aria-controls="panel-bank"
-          className={
-            activeTab === "bank"
-              ? `${styles.tabButton} ${styles.tabActive}`
-              : styles.tabButton
-          }
-          onClick={() => setActiveTab("bank")}
-        >
-          Question Bank
-          {!catalogLoading && !catalogError && (
-            <span className={styles.tabBadge}>{catalogTotal}</span>
-          )}
-        </button>
-
-        <button
-          id="tab-mistakes"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "mistakes"}
-          aria-controls="panel-mistakes"
-          className={
-            activeTab === "mistakes"
-              ? `${styles.tabButton} ${styles.tabActive}`
-              : styles.tabButton
-          }
-          onClick={() => setActiveTab("mistakes")}
-        >
-          Mistake Bank
-          {user && mistakesLoaded && (
-            <span
-              className={
-                mistakes.length > 0
-                  ? `${styles.tabBadge} ${styles.tabBadgeWarn}`
-                  : styles.tabBadge
-              }
-            >
-              {mistakes.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          id="tab-history"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "history"}
-          aria-controls="panel-history"
-          className={
-            activeTab === "history"
-              ? `${styles.tabButton} ${styles.tabActive}`
-              : styles.tabButton
-          }
-          onClick={() => setActiveTab("history")}
-        >
-          Attempt History
-        </button>
-      </div>
-
-      {/* TAB 1: QUESTION BANK */}
+      {/* TAB 1: SEMESTER -> SUBJECT -> QUESTIONS */}
       {activeTab === "bank" && (
         <section
           id="panel-bank"
@@ -519,364 +599,436 @@ export function PracticeHub() {
           aria-labelledby="tab-bank"
           className={styles.panel}
         >
-          <div className={styles.filterBar}>
-            <div className={styles.filterRow}>
-              <div
-                className={styles.chipGroup}
-                role="group"
-                aria-label="Filter by difficulty"
-              >
-                <span className={styles.chipLabel}>Difficulty</span>
-                {DIFFICULTY_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={difficulty === opt.value}
-                    className={
-                      difficulty === opt.value
-                        ? `${styles.chip} ${styles.chipActive}`
-                        : styles.chip
-                    }
-                    onClick={() => setDifficulty(opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <span className={styles.resultSummary}>
-                {catalogLoading
-                  ? "Loading..."
-                  : catalogTotal > catalogItems.length
-                    ? `${filteredCatalog.length} shown (${catalogTotal} total)`
-                    : `${filteredCatalog.length} shown`}
-                {exactTopicSlug ? ` · slug: ${exactTopicSlug}` : ""}
-              </span>
-            </div>
-
-            <div className={styles.searchRow}>
-              <label htmlFor="practice-topic-filter" className="sr-only">
-                Filter questions by topic or keyword
-              </label>
-              <input
-                id="practice-topic-filter"
-                type="search"
-                className={styles.searchInput}
-                placeholder="Filter by topic slug, title, subject, or keyword (e.g. binary-search, hashing, tcp)..."
-                value={topicQuery}
-                onChange={(e) => {
-                  setTopicQuery(e.target.value);
-                  if (exactTopicSlug) setExactTopicSlug(null);
-                }}
-              />
-              {(difficulty !== "all" ||
-                topicQuery.trim().length > 0 ||
-                exactTopicSlug !== null) && (
+          {/* Semester 1-8 segmented pill bar */}
+          <div
+            className={styles.semesterBar}
+            role="group"
+            aria-label="Select semester"
+          >
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
+              const active = selectedSemNum === num;
+              return (
                 <button
+                  key={num}
                   type="button"
-                  className="action-button"
-                  onClick={handleClearFilters}
+                  aria-pressed={active}
+                  className={
+                    active
+                      ? `${styles.semPill} ${styles.semPillActive}`
+                      : styles.semPill
+                  }
+                  onClick={() => {
+                    setSelectedSemNum(num);
+                    setSelectedSubject(null);
+                    setDifficulty("all");
+                  }}
                 >
-                  Clear filters
+                  Sem {num}
                 </button>
-              )}
-            </div>
+              );
+            })}
           </div>
 
-          {submitError && (
-            <div className={styles.errorBox} role="alert">
-              <span>{submitError}</span>
-              <button
-                type="button"
-                className="action-button"
-                onClick={() => setSubmitError(null)}
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {catalogLoading && (
-            <div className={styles.skeletonList} aria-busy="true">
-              {[0, 1, 2].map((idx) => (
-                <div key={idx} className={styles.skeletonCard}>
-                  <div
-                    className={styles.skeletonBar}
-                    style={{ width: "34%" }}
-                  />
-                  <div
-                    className={styles.skeletonBar}
-                    style={{ width: "86%" }}
-                  />
-                  <div
-                    className={styles.skeletonBar}
-                    style={{ width: "62%" }}
-                  />
+          {!selectedSubject ? (
+            <>
+              {semestersError && (
+                <div className={styles.errorBox} role="alert">
+                  <span>{semestersError}</span>
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {!catalogLoading && catalogError && (
-            <div className={styles.errorBox} role="alert">
-              <span>{catalogError}</span>
-              <button
-                type="button"
-                className="action-button"
-                onClick={() => setCatalogTick((t) => t + 1)}
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {!catalogLoading && !catalogError && filteredCatalog.length === 0 && (
-            <div className={styles.stateBox}>
-              <h2 className={styles.stateTitle}>No matching questions found</h2>
-              <p className={styles.stateCopy}>
-                Try clearing the difficulty chip or broadening your topic
-                keyword.
-              </p>
-              <button
-                type="button"
-                className="action-button"
-                onClick={handleClearFilters}
-              >
-                Show all questions
-              </button>
-            </div>
-          )}
-
-          {!catalogLoading && !catalogError && filteredCatalog.length > 0 && (
-            <div className={styles.questionList}>
-              {filteredCatalog.map((q) => {
-                const feedback = feedbackByQuestion[q.id];
-                const isBusy = submittingId === q.id;
-                const isMulti =
-                  q.question_type === "multi_select" || q.expects_multi_select;
-                const isNumericInput = Boolean(q.has_numerical_input);
-                const selectedSet = multiSelections[q.id] ?? [];
-                const numVal = numericInputs[q.id] ?? "";
-                return (
-                  <article key={q.id} className={styles.card}>
-                    <div className={styles.cardMetaRow}>
-                      <div className={styles.cardMetaLeft}>
-                        <p className={styles.cardContext}>
-                          Sem {q.semester_number} · {q.topic_title} ·{" "}
-                          <span className="mono">{q.code}</span> ·{" "}
-                          {q.question_type.replace(/_/g, " ")} · {q.marks ?? 1}{" "}
-                          {(q.marks ?? 1) === 1 ? "mark" : "marks"}
-                        </p>
-                      </div>
-                      <div className={styles.cardMetaLeft}>
-                        <span className={difficultyClass(q.difficulty)}>
-                          {q.difficulty}
-                        </span>
-                        {q.is_demo && (
-                          <span className="meta-pill meta-pill-demo">Demo</span>
-                        )}
-                      </div>
+              {!semestersLoaded || subjectsLoading ? (
+                <div className={styles.subjectGrid} aria-busy="true">
+                  {[0, 1, 2].map((idx) => (
+                    <div key={idx} className={styles.skeletonCard}>
+                      <div
+                        className={styles.skeletonBar}
+                        style={{ width: "36%" }}
+                      />
+                      <div
+                        className={styles.skeletonBar}
+                        style={{ width: "80%" }}
+                      />
                     </div>
-
-                    <h2 className={styles.prompt}>
-                      <MathText text={q.prompt} />
-                    </h2>
-
-                    {isMulti ? (
-                      <div
-                        className={styles.options}
-                        role="group"
-                        aria-label={`${q.prompt} (select all that apply)`}
-                      >
-                        {q.options.map((opt, idx) => {
-                          const checked = selectedSet.includes(idx);
-                          return (
-                            <label
-                              key={`${q.id}-${idx}`}
-                              className={
-                                checked
-                                  ? `${styles.optionButton} ${styles.optionCorrect}`
-                                  : styles.optionButton
-                              }
-                              style={{ cursor: "pointer" }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                disabled={isBusy}
-                                onChange={() =>
-                                  setMultiSelections((prev) => {
-                                    const cur = prev[q.id] ?? [];
-                                    const next = cur.includes(idx)
-                                      ? cur.filter((x) => x !== idx)
-                                      : [...cur, idx];
-                                    return { ...prev, [q.id]: next };
-                                  })
-                                }
-                              />
-                              <span className={styles.optionKey}>
-                                {String.fromCharCode(65 + idx)}
-                              </span>
-                              <span>
-                                <MathText text={opt} />
-                              </span>
-                            </label>
-                          );
-                        })}
-                        <button
-                          type="button"
-                          className="btn-primary"
-                          disabled={isBusy || selectedSet.length === 0}
-                          onClick={() =>
-                            handleAnswerCatalogQuestion(q, null, {
-                              selectedOptionIndices: selectedSet,
-                            })
-                          }
-                        >
-                          Submit selected ({selectedSet.length})
-                        </button>
-                      </div>
-                    ) : isNumericInput ? (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const parsed = Number(numVal.trim());
-                          if (!numVal.trim() || !Number.isFinite(parsed)) {
-                            setSubmitError(
-                              "Enter a valid finite decimal or negative number.",
-                            );
-                            return;
-                          }
-                          void handleAnswerCatalogQuestion(q, null, {
-                            submittedNumerical: parsed,
-                          });
-                        }}
-                        style={{
-                          display: "flex",
-                          gap: "0.6rem",
-                          flexWrap: "wrap",
-                          alignItems: "center",
+                  ))}
+                </div>
+              ) : subjectsError ? (
+                <div className={styles.errorBox} role="alert">
+                  <span>{subjectsError}</span>
+                </div>
+              ) : activeSubjects.length === 0 ? (
+                <div className={styles.stateBox}>
+                  <h2 className={styles.stateTitle}>
+                    No subjects published for Semester {selectedSemNum}
+                  </h2>
+                </div>
+              ) : (
+                <div
+                  className={styles.subjectGrid}
+                  data-testid="practice-subject-grid"
+                >
+                  {activeSubjects.map((subj) => {
+                    const qCount = questionCountsBySubject[subj.slug];
+                    return (
+                      <button
+                        key={subj.id}
+                        type="button"
+                        className={styles.subjectCard}
+                        onClick={() => {
+                          setSelectedSubject(subj);
+                          setDifficulty("all");
+                          setSubmitError(null);
                         }}
                       >
-                        <input
-                          type="number"
-                          step="any"
-                          aria-label={`Numerical answer for ${q.code}`}
-                          className="workspace-tools-select"
-                          placeholder="e.g. -2.5 or 42"
-                          value={numVal}
-                          onChange={(e) =>
-                            setNumericInputs((prev) => ({
-                              ...prev,
-                              [q.id]: e.target.value,
-                            }))
-                          }
-                        />
-                        <button
-                          type="submit"
-                          className="btn-primary"
-                          disabled={isBusy || !numVal.trim()}
-                        >
-                          Check answer
-                        </button>
-                      </form>
-                    ) : (
-                      <div
-                        className={styles.options}
-                        role="group"
-                        aria-label={q.prompt}
-                      >
-                        {q.options.map((opt, idx) => {
-                          const chosen = feedback?.selectedIndex === idx;
-                          let cls = styles.optionButton;
-                          if (chosen && feedback) {
-                            cls = feedback.isCorrect
-                              ? `${styles.optionButton} ${styles.optionCorrect}`
-                              : `${styles.optionButton} ${styles.optionIncorrect}`;
-                          }
-                          return (
-                            <button
-                              key={`${q.id}-${idx}`}
-                              type="button"
-                              disabled={isBusy}
-                              aria-pressed={chosen}
-                              className={cls}
-                              onClick={() =>
-                                handleAnswerCatalogQuestion(q, idx)
-                              }
-                            >
-                              <span className={styles.optionKey}>
-                                {String.fromCharCode(65 + idx)}
-                              </span>
-                              <span>
-                                <MathText text={opt} />
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {feedback && (
-                      <div
-                        className={
-                          feedback.isCorrect
-                            ? `${styles.feedbackWrap} ${styles.feedbackOk}`
-                            : `${styles.feedbackWrap} ${styles.feedbackErr}`
-                        }
-                        role="status"
-                      >
-                        <div>
-                          <strong>
-                            {feedback.isCorrect ? "Correct." : "Not quite."}
-                          </strong>{" "}
-                          <span>
-                            <MathText text={feedback.explanation} />
+                        <div className={styles.subjectCardTop}>
+                          <span className={styles.subjectCode}>
+                            {subj.code}
+                          </span>
+                          <span className={styles.subjectCount}>
+                            {typeof qCount === "number"
+                              ? `${qCount} question${qCount === 1 ? "" : "s"}`
+                              : `${subj.topic_count} topic${subj.topic_count === 1 ? "" : "s"}`}
                           </span>
                         </div>
-                        <div className={styles.feedbackFooter}>
-                          <Link
-                            href={`/learn/topics/${q.topic_slug}`}
-                            className="inline-link"
-                          >
-                            Open topic: {q.topic_title} →
-                          </Link>
-                          {feedback.persisted ? (
-                            <span className={styles.savedTag}>
-                              Saved to account · XP evaluated server-side
-                            </span>
-                          ) : (
-                            <span className={styles.demoTag}>
-                              Demo mode — sign in to save attempts &amp; earn XP
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                        <h2 className={styles.subjectTitle}>{subj.title}</h2>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className={styles.subjectBar}>
+                <div className={styles.subjectHeaderLeft}>
+                  <button
+                    type="button"
+                    className={styles.backBtn}
+                    onClick={() => {
+                      setSelectedSubject(null);
+                      setSubmitError(null);
+                    }}
+                  >
+                    ← Sem {selectedSemNum}
+                  </button>
+                  <h2 className={styles.activeSubjectTitle}>
+                    {selectedSubject.code} · {selectedSubject.title}
+                  </h2>
+                </div>
 
-                    {!feedback && (
-                      <div className={styles.feedbackFooter}>
-                        <Link
-                          href={`/learn/topics/${q.topic_slug}`}
-                          className="inline-link"
-                        >
-                          Review {q.topic_title} →
-                        </Link>
-                        <button
-                          type="button"
-                          className="action-button"
-                          onClick={() => {
-                            setExactTopicSlug(q.topic_slug);
-                            setTopicQuery(q.topic_slug);
-                          }}
-                        >
-                          Filter this topic
-                        </button>
-                      </div>
+                <div
+                  className={styles.chipGroup}
+                  role="group"
+                  aria-label="Filter by difficulty"
+                >
+                  {DIFFICULTY_PILLS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={difficulty === opt.value}
+                      className={
+                        difficulty === opt.value
+                          ? `${styles.chip} ${styles.chipActive}`
+                          : styles.chip
+                      }
+                      onClick={() => setDifficulty(opt.value)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {submitError && (
+                <div className={styles.errorBox} role="alert">
+                  <span>{submitError}</span>
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={() => setSubmitError(null)}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {catalogLoading && (
+                <div className={styles.skeletonList} aria-busy="true">
+                  {[0, 1, 2].map((idx) => (
+                    <div key={idx} className={styles.skeletonCard}>
+                      <div
+                        className={styles.skeletonBar}
+                        style={{ width: "30%" }}
+                      />
+                      <div
+                        className={styles.skeletonBar}
+                        style={{ width: "84%" }}
+                      />
+                      <div
+                        className={styles.skeletonBar}
+                        style={{ width: "60%" }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!catalogLoading && catalogError && (
+                <div className={styles.errorBox} role="alert">
+                  <span>{catalogError}</span>
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={() => setSubjectTick((t) => t + 1)}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {!catalogLoading &&
+                !catalogError &&
+                groupedByTopic.length === 0 && (
+                  <div className={styles.stateBox}>
+                    <h3 className={styles.stateTitle}>
+                      No questions match this filter
+                    </h3>
+                    {difficulty !== "all" && (
+                      <button
+                        type="button"
+                        className={styles.backBtn}
+                        onClick={() => setDifficulty("all")}
+                      >
+                        Show all difficulties
+                      </button>
                     )}
-                  </article>
-                );
-              })}
-            </div>
+                  </div>
+                )}
+
+              {!catalogLoading &&
+                !catalogError &&
+                groupedByTopic.length > 0 && (
+                  <div className={styles.questionList}>
+                    {groupedByTopic.map((group) => (
+                      <div
+                        key={group.topicSlug}
+                        className={styles.topicSection}
+                      >
+                        <div className={styles.topicGroupHeader}>
+                          <h3 className={styles.topicGroupTitle}>
+                            {group.topicTitle}
+                          </h3>
+                          <Link
+                            href={`/learn/topics/${group.topicSlug}`}
+                            className={styles.topicGroupLink}
+                          >
+                            Open lesson →
+                          </Link>
+                        </div>
+
+                        {group.questions.map((q) => {
+                          const feedback = feedbackByQuestion[q.id];
+                          const isBusy = submittingId === q.id;
+                          const isMulti =
+                            q.question_type === "multi_select" ||
+                            q.expects_multi_select;
+                          const isNumericInput = Boolean(q.has_numerical_input);
+                          const selectedSet = multiSelections[q.id] ?? [];
+                          const numVal = numericInputs[q.id] ?? "";
+                          return (
+                            <article key={q.id} className={styles.card}>
+                              <div className={styles.cardMetaRow}>
+                                <p className={styles.cardContext}>
+                                  <span className="mono">{q.code}</span> ·{" "}
+                                  {q.question_type.replace(/_/g, " ")} ·{" "}
+                                  {q.marks ?? 1}{" "}
+                                  {(q.marks ?? 1) === 1 ? "mark" : "marks"}
+                                </p>
+                                <span className={difficultyClass(q.difficulty)}>
+                                  {difficultyLabel(q.difficulty)}
+                                </span>
+                              </div>
+
+                              <h4 className={styles.prompt}>
+                                <MathText text={q.prompt} />
+                              </h4>
+
+                              {isMulti ? (
+                                <div
+                                  className={styles.options}
+                                  role="group"
+                                  aria-label={`${q.prompt} (select all that apply)`}
+                                >
+                                  {q.options.map((opt, idx) => {
+                                    const checked = selectedSet.includes(idx);
+                                    return (
+                                      <label
+                                        key={`${q.id}-${idx}`}
+                                        className={
+                                          checked
+                                            ? `${styles.optionButton} ${styles.optionChosen}`
+                                            : styles.optionButton
+                                        }
+                                        style={{ cursor: "pointer" }}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={checked}
+                                          disabled={isBusy}
+                                          onChange={() =>
+                                            setMultiSelections((prev) => {
+                                              const cur = prev[q.id] ?? [];
+                                              const next = cur.includes(idx)
+                                                ? cur.filter((x) => x !== idx)
+                                                : [...cur, idx];
+                                              return { ...prev, [q.id]: next };
+                                            })
+                                          }
+                                        />
+                                        <span className={styles.optionKey}>
+                                          {String.fromCharCode(65 + idx)}
+                                        </span>
+                                        <span>
+                                          <MathText text={opt} />
+                                        </span>
+                                      </label>
+                                    );
+                                  })}
+                                  <button
+                                    type="button"
+                                    className="action-button action-primary"
+                                    disabled={
+                                      isBusy || selectedSet.length === 0
+                                    }
+                                    onClick={() =>
+                                      handleAnswerCatalogQuestion(q, null, {
+                                        selectedOptionIndices: selectedSet,
+                                      })
+                                    }
+                                  >
+                                    Submit selected ({selectedSet.length})
+                                  </button>
+                                </div>
+                              ) : isNumericInput ? (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const parsed = Number(numVal.trim());
+                                    if (
+                                      !numVal.trim() ||
+                                      !Number.isFinite(parsed)
+                                    ) {
+                                      setSubmitError(
+                                        "Enter a valid finite decimal or negative number.",
+                                      );
+                                      return;
+                                    }
+                                    void handleAnswerCatalogQuestion(q, null, {
+                                      submittedNumerical: parsed,
+                                    });
+                                  }}
+                                  className={styles.numForm}
+                                >
+                                  <input
+                                    type="number"
+                                    step="any"
+                                    aria-label={`Numerical answer for ${q.code}`}
+                                    className="workspace-tools-select"
+                                    placeholder="e.g. -2.5 or 42"
+                                    value={numVal}
+                                    onChange={(e) =>
+                                      setNumericInputs((prev) => ({
+                                        ...prev,
+                                        [q.id]: e.target.value,
+                                      }))
+                                    }
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="action-button action-primary"
+                                    disabled={isBusy || !numVal.trim()}
+                                  >
+                                    Check answer
+                                  </button>
+                                </form>
+                              ) : (
+                                <div
+                                  className={styles.options}
+                                  role="group"
+                                  aria-label={q.prompt}
+                                >
+                                  {q.options.map((opt, idx) => {
+                                    const chosen =
+                                      feedback?.selectedIndex === idx;
+                                    let cls = styles.optionButton;
+                                    if (chosen && feedback) {
+                                      cls = feedback.isCorrect
+                                        ? `${styles.optionButton} ${styles.optionCorrect}`
+                                        : `${styles.optionButton} ${styles.optionIncorrect}`;
+                                    }
+                                    return (
+                                      <button
+                                        key={`${q.id}-${idx}`}
+                                        type="button"
+                                        disabled={isBusy}
+                                        aria-pressed={chosen}
+                                        className={cls}
+                                        onClick={() =>
+                                          handleAnswerCatalogQuestion(q, idx)
+                                        }
+                                      >
+                                        <span className={styles.optionKey}>
+                                          {String.fromCharCode(65 + idx)}
+                                        </span>
+                                        <span>
+                                          <MathText text={opt} />
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              {feedback && (
+                                <div
+                                  className={
+                                    feedback.isCorrect
+                                      ? `${styles.feedbackWrap} ${styles.feedbackOk}`
+                                      : `${styles.feedbackWrap} ${styles.feedbackErr}`
+                                  }
+                                  role="status"
+                                >
+                                  <div>
+                                    <strong>
+                                      {feedback.isCorrect
+                                        ? "Correct."
+                                        : "Not quite."}
+                                    </strong>{" "}
+                                    <span>
+                                      <MathText text={feedback.explanation} />
+                                    </span>
+                                  </div>
+                                  <div className={styles.feedbackFooter}>
+                                    {feedback.persisted ? (
+                                      <span className={styles.savedTag}>
+                                        Saved to account
+                                      </span>
+                                    ) : (
+                                      <span className={styles.demoTag}>
+                                        Guest mode
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </article>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+            </>
           )}
         </section>
       )}
@@ -900,9 +1052,8 @@ export function PracticeHub() {
                 Sign in to access your Mistake Bank
               </h2>
               <p className={styles.stateCopy}>
-                Every question whose most recent attempt was incorrect is
-                collected here automatically so you can retry and clear it once
-                mastered.
+                Questions whose latest attempt was incorrect are collected here
+                so you can retry and clear them.
               </p>
               <div className={styles.modeActions}>
                 <Link href="/login" className="action-button action-primary">
@@ -924,10 +1075,10 @@ export function PracticeHub() {
                       className={`${styles.card} ${styles.cardResolved}`}
                     >
                       <div className={styles.cardMetaRow}>
-                        <strong>Resolved · Removed from Mistake Bank</strong>
+                        <strong>Resolved</strong>
                         <Link
                           href={`/learn/topics/${item.topicSlug}`}
-                          className="inline-link"
+                          className={styles.topicGroupLink}
                         >
                           {item.topicTitle} →
                         </Link>
@@ -987,16 +1138,12 @@ export function PracticeHub() {
                   <h2 className={styles.stateTitle}>
                     Your Mistake Bank is clear
                   </h2>
-                  <p className={styles.stateCopy}>
-                    No questions currently have an incorrect latest attempt.
-                    Keep practicing in the Question Bank to test new topics.
-                  </p>
                   <button
                     type="button"
                     className="action-button"
                     onClick={() => setActiveTab("bank")}
                   >
-                    Open Question Bank →
+                    Browse by semester →
                   </button>
                 </div>
               )}
@@ -1022,7 +1169,7 @@ export function PracticeHub() {
                                 : "attempts"}
                             </span>
                             <span className={difficultyClass(item.difficulty)}>
-                              {item.difficulty}
+                              {difficultyLabel(item.difficulty)}
                             </span>
                             <span>
                               Last: {formatTimestamp(item.last_submitted_at)}
@@ -1070,7 +1217,7 @@ export function PracticeHub() {
                         <div className={styles.retryRow}>
                           <Link
                             href={`/learn/topics/${item.topic_slug}`}
-                            className="inline-link"
+                            className={styles.topicGroupLink}
                           >
                             Review {item.topic_title} →
                           </Link>
@@ -1121,10 +1268,6 @@ export function PracticeHub() {
               <h2 className={styles.stateTitle}>
                 Sign in to view your Attempt History
               </h2>
-              <p className={styles.stateCopy}>
-                Graded practice attempts are stored privately on your account so
-                you can track accuracy over time.
-              </p>
               <div className={styles.modeActions}>
                 <Link href="/login" className="action-button action-primary">
                   Sign in
@@ -1137,13 +1280,13 @@ export function PracticeHub() {
           ) : (
             <>
               {!attemptsLoading && !attemptsError && attempts.length > 0 && (
-                <div className={styles.filterRow}>
-                  <span className={styles.resultSummary}>
-                    Showing latest {attempts.length} of {attemptsTotal} attempts
+                <div className={styles.subjectBar}>
+                  <span className={styles.cardContext}>
+                    Latest {attempts.length} of {attemptsTotal} attempts
                   </span>
                   <button
                     type="button"
-                    className="action-button"
+                    className={styles.backBtn}
                     onClick={() => setAttemptsTick((t) => t + 1)}
                   >
                     Refresh
@@ -1161,10 +1304,6 @@ export function PracticeHub() {
                     <div
                       className={styles.skeletonBar}
                       style={{ width: "85%" }}
-                    />
-                    <div
-                      className={styles.skeletonBar}
-                      style={{ width: "70%" }}
                     />
                   </div>
                 </div>
@@ -1188,16 +1327,12 @@ export function PracticeHub() {
                   <h2 className={styles.stateTitle}>
                     No attempts recorded yet
                   </h2>
-                  <p className={styles.stateCopy}>
-                    Answer a question from the Question Bank or inside any topic
-                    workspace to build your history.
-                  </p>
                   <button
                     type="button"
                     className="action-button"
                     onClick={() => setActiveTab("bank")}
                   >
-                    Go to Question Bank →
+                    Browse by semester →
                   </button>
                 </div>
               )}
@@ -1219,7 +1354,7 @@ export function PracticeHub() {
                           <td>
                             <Link
                               href={`/learn/topics/${a.topic_slug}`}
-                              className="inline-link"
+                              className={styles.topicGroupLink}
                             >
                               {a.topic_title}
                             </Link>

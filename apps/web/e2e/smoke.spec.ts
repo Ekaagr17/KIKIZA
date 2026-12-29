@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("renders PRAXIS editorial shell with accessible landmarks and status panel", async ({
+test("renders asymmetric unslopped landing shell with live trace preview", async ({
   page,
 }) => {
   await page.route("**/api/v1/health", async (route) => {
@@ -22,11 +22,17 @@ test("renders PRAXIS editorial shell with accessible landmarks and status panel"
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: /Understand the machine/i }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /Stop memorizing code\. Watch it run/i,
+    }),
   ).toBeVisible();
-  await expect(page.getByText("praxis-api · v0.1.0 (ok)")).toBeVisible();
-  await expect(page.getByText("connected")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Recheck" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start Now" })).toBeVisible();
+  await expect(page.getByText("API & Database Connectivity")).toHaveCount(0);
+
+  // Interactive miniature trace preview advances on Step click.
+  await page.getByRole("button", { name: "Step", exact: true }).click();
+  await expect(page.getByText(/match found/i)).toBeVisible();
 });
 
 test("displays clear error state when API is unreachable", async ({ page }) => {

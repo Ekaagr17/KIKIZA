@@ -3,23 +3,40 @@
 import { useMemo, useState } from "react";
 import type { ContentBlockResponse } from "@praxis/contracts";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
+import { ArrayPointerVisualizer } from "@/components/visualizers/ArrayPointerVisualizer";
 import { AutomataCompilerVisualizer } from "@/components/visualizers/AutomataCompilerVisualizer";
 import { CpuSchedulingVisualizer } from "@/components/visualizers/CpuSchedulingVisualizer";
 import { CryptoSecurityVisualizer } from "@/components/visualizers/CryptoSecurityVisualizer";
 import { DatabaseRelationalVisualizer } from "@/components/visualizers/DatabaseRelationalVisualizer";
 import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
 import { DistributedSystemVisualizer } from "@/components/visualizers/DistributedSystemVisualizer";
+import { DynamicProgrammingVisualizer } from "@/components/visualizers/DynamicProgrammingVisualizer";
 import { LogicGateVisualizer } from "@/components/visualizers/LogicGateVisualizer";
 import { MathFunctionPlotter } from "@/components/visualizers/MathFunctionPlotter";
 import { NetworkPacketVisualizer } from "@/components/visualizers/NetworkPacketVisualizer";
 import { NeuralNetVisualizer } from "@/components/visualizers/NeuralNetVisualizer";
 import { SortingVisualizer } from "@/components/visualizers/SortingVisualizer";
+import { TreeBacktrackingVisualizer } from "@/components/visualizers/TreeBacktrackingVisualizer";
+import type { ArrayPointerMode } from "@/lib/simulations/array-pointer";
+import type { AutomataMode } from "@/lib/simulations/automata-compiler";
+import type { CryptoMode } from "@/lib/simulations/crypto-security";
+import type { DbMode } from "@/lib/simulations/database-relational";
+import type { DistMode } from "@/lib/simulations/distributed-systems";
+import type { DpMode } from "@/lib/simulations/dynamic-programming";
+import type { CircuitKind } from "@/lib/simulations/logic-gates";
+import type { MathPlotMode } from "@/lib/simulations/math-plots";
+import type { NetworkScenario } from "@/lib/simulations/networking";
+import type { TreeBacktrackMode } from "@/lib/simulations/tree-backtracking";
 import {
   SIMULATOR_CATALOG,
   resolveVisualizersForTopic,
   type SimulatorId,
 } from "@/lib/simulations/registry";
 import type { SearchAlgorithm } from "@/lib/simulations/searching";
+import {
+  getTopicBlueprint,
+  type TopicCodeChallenge,
+} from "@/lib/simulations/topic-blueprints";
 import styles from "./ConceptVisualizers.module.css";
 
 export interface VisualizerRegistryProps {
@@ -28,6 +45,8 @@ export interface VisualizerRegistryProps {
   subjectTitle?: string;
   unitTitle?: string;
   simulationBlock?: ContentBlockResponse | null;
+  onLaunchCodeChallenge?: (challenge: TopicCodeChallenge) => void;
+  hideExploreBar?: boolean;
 }
 
 const DEFAULT_SEARCH_CONFIG: Record<
@@ -90,24 +109,34 @@ export function VisualizerRegistry({
   subjectTitle,
   unitTitle,
   simulationBlock,
+  onLaunchCodeChallenge,
+  hideExploreBar = false,
 }: VisualizerRegistryProps) {
+  const blueprint = useMemo(() => getTopicBlueprint(topicSlug), [topicSlug]);
+
   const simulationRef =
     simulationBlock?.content_kind === "simulation_ref" &&
     typeof simulationBlock.payload_json?.algorithm === "string"
       ? simulationBlock.payload_json.algorithm
       : null;
 
-  const resolvedIds = useMemo(
-    () =>
-      resolveVisualizersForTopic({
-        slug: topicSlug,
-        title: topicTitle,
-        subjectTitle,
-        unitTitle,
-        simulationRef,
-      }),
-    [topicSlug, topicTitle, subjectTitle, unitTitle, simulationRef],
-  );
+  const resolvedIds = useMemo(() => {
+    if (blueprint) return [blueprint.simulatorId];
+    return resolveVisualizersForTopic({
+      slug: topicSlug,
+      title: topicTitle,
+      subjectTitle,
+      unitTitle,
+      simulationRef,
+    });
+  }, [
+    blueprint,
+    topicSlug,
+    topicTitle,
+    subjectTitle,
+    unitTitle,
+    simulationRef,
+  ]);
 
   const [selectedId, setSelectedId] = useState<SimulatorId | null>(
     () => resolvedIds[0] ?? null,
@@ -115,27 +144,57 @@ export function VisualizerRegistry({
   const [showExplore, setShowExplore] = useState(false);
 
   const activeId = selectedId;
+  const isBlueprintActive =
+    blueprint !== null && activeId === blueprint.simulatorId;
+  const initMode = isBlueprintActive ? blueprint.initialMode : undefined;
+  const launchChallenge =
+    blueprint?.codeChallenge && onLaunchCodeChallenge
+      ? () => onLaunchCodeChallenge(blueprint.codeChallenge!)
+      : undefined;
 
   function renderSimulator(id: SimulatorId) {
+    if (id === "array-pointer") {
+      return (
+        <ArrayPointerVisualizer
+          key={`array-pointer-${initMode ?? "default"}`}
+          initialMode={(initMode as ArrayPointerMode) || "array-reverse"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "tree-backtracking") {
+      return (
+        <TreeBacktrackingVisualizer
+          key={`tree-bt-${initMode ?? "default"}`}
+          initialMode={(initMode as TreeBacktrackMode) || "bst-build"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "dynamic-programming") {
+      return (
+        <DynamicProgrammingVisualizer
+          key={`dp-${initMode ?? "default"}`}
+          initialMode={(initMode as DpMode) || "knapsack-01"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
     if (id === "binary-search" || id === "linear-search") {
       const cfg = parseSearchConfig(simulationBlock, id);
       return (
-        <div>
-          {cfg.matchesBlock && simulationBlock && (
-            <div className="viz-intro">
-              <h2 className="lesson-heading">{simulationBlock.title}</h2>
-              {simulationBlock.body_markdown && (
-                <p className="viz-sub">{simulationBlock.body_markdown}</p>
-              )}
-            </div>
-          )}
-          <SearchVisualizer
-            key={`${id}-${cfg.matchesBlock ? "block" : "default"}`}
-            algorithm={id}
-            defaultArray={cfg.defaultArray}
-            defaultTarget={cfg.defaultTarget}
-          />
-        </div>
+        <SearchVisualizer
+          key={`${id}-${cfg.matchesBlock ? "block" : "default"}`}
+          algorithm={id}
+          defaultArray={cfg.defaultArray}
+          defaultTarget={cfg.defaultTarget}
+        />
       );
     }
 
@@ -145,18 +204,65 @@ export function VisualizerRegistry({
 
     if (id === "sorting") return <SortingVisualizer />;
     if (id === "cpu-scheduling") return <CpuSchedulingVisualizer />;
-    if (id === "networking") return <NetworkPacketVisualizer />;
+    if (id === "networking") {
+      return (
+        <NetworkPacketVisualizer
+          key={`net-${initMode ?? "default"}`}
+          initialMode={(initMode as NetworkScenario) || "tcp-handshake"}
+        />
+      );
+    }
     if (id === "neural-net") return <NeuralNetVisualizer />;
-    if (id === "math-plots") return <MathFunctionPlotter />;
-    if (id === "database-relational") return <DatabaseRelationalVisualizer />;
-    if (id === "automata-compiler") return <AutomataCompilerVisualizer />;
-    if (id === "crypto-security") return <CryptoSecurityVisualizer />;
-    if (id === "distributed-systems") return <DistributedSystemVisualizer />;
-    return <LogicGateVisualizer />;
+    if (id === "math-plots") {
+      return (
+        <MathFunctionPlotter
+          key={`math-${initMode ?? "default"}`}
+          initialMode={(initMode as MathPlotMode) || "calculus"}
+        />
+      );
+    }
+    if (id === "database-relational") {
+      return (
+        <DatabaseRelationalVisualizer
+          key={`db-${initMode ?? "default"}`}
+          initialMode={(initMode as DbMode) || "sql-join"}
+        />
+      );
+    }
+    if (id === "automata-compiler") {
+      return (
+        <AutomataCompilerVisualizer
+          key={`aut-${initMode ?? "default"}`}
+          initialMode={(initMode as AutomataMode) || "dfa"}
+        />
+      );
+    }
+    if (id === "crypto-security") {
+      return (
+        <CryptoSecurityVisualizer
+          key={`crypto-${initMode ?? "default"}`}
+          initialMode={(initMode as CryptoMode) || "caesar"}
+        />
+      );
+    }
+    if (id === "distributed-systems") {
+      return (
+        <DistributedSystemVisualizer
+          key={`dist-${initMode ?? "default"}`}
+          initialMode={(initMode as DistMode) || "raft"}
+        />
+      );
+    }
+    return (
+      <LogicGateVisualizer
+        key={`logic-${initMode ?? "default"}`}
+        initialMode={(initMode as CircuitKind) || "half-adder"}
+      />
+    );
   }
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div style={{ display: "grid", gap: "0.85rem" }}>
       {resolvedIds.length > 1 && (
         <div
           className={styles.tabRow}
@@ -183,59 +289,70 @@ export function VisualizerRegistry({
 
       {activeId && renderSimulator(activeId)}
 
-      <div className={styles.registryExplore}>
-        <div className={styles.row} style={{ alignItems: "center" }}>
-          <button
-            type="button"
-            className={styles.pill}
-            aria-expanded={showExplore}
-            onClick={() => setShowExplore((open) => !open)}
-          >
-            {showExplore
-              ? "Hide All Simulators"
-              : `Explore All Simulators (${SIMULATOR_CATALOG.length})`}
-          </button>
-          {activeId && resolvedIds.length === 0 && (
+      {launchChallenge &&
+        activeId !== "array-pointer" &&
+        activeId !== "tree-backtracking" &&
+        activeId !== "dynamic-programming" && (
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <button
+              type="button"
+              className={styles.codeLinkBtn}
+              onClick={launchChallenge}
+            >
+              Write Code in PRAXIS LIVE →
+            </button>
+          </div>
+        )}
+
+      {!hideExploreBar && (
+        <div className={styles.registryExplore}>
+          <div className={styles.row} style={{ alignItems: "center" }}>
             <button
               type="button"
               className={styles.pill}
-              onClick={() => setSelectedId(null)}
+              aria-expanded={showExplore}
+              onClick={() => setShowExplore((open) => !open)}
             >
-              Close simulator
+              {showExplore
+                ? "Hide Simulators"
+                : `Explore All Simulators (${SIMULATOR_CATALOG.length})`}
             </button>
-          )}
-          <span className={styles.hint}>
-            {activeId && !resolvedIds.includes(activeId)
-              ? `Exploring: ${labelForSimulator(activeId)}`
-              : "Switch to any interactive CSE simulator."}
-          </span>
-        </div>
-
-        {showExplore && (
-          <div
-            className={styles.registryBar}
-            role="group"
-            aria-label="All interactive CSE simulators"
-          >
-            {SIMULATOR_CATALOG.map((item) => (
+            {activeId && resolvedIds.length === 0 && (
               <button
-                key={item.id}
                 type="button"
-                className={
-                  activeId === item.id
-                    ? `${styles.pill} ${styles.pillActive}`
-                    : styles.pill
-                }
-                aria-pressed={activeId === item.id}
-                onClick={() => setSelectedId(item.id)}
+                className={styles.pill}
+                onClick={() => setSelectedId(null)}
               >
-                <span>{item.label}</span>
-                <span style={{ opacity: 0.65 }}> · {item.domain}</span>
+                Close simulator
               </button>
-            ))}
+            )}
           </div>
-        )}
-      </div>
+
+          {showExplore && (
+            <div
+              className={styles.registryBar}
+              role="group"
+              aria-label="All interactive CSE simulators"
+            >
+              {SIMULATOR_CATALOG.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={
+                    activeId === item.id
+                      ? `${styles.pill} ${styles.pillActive}`
+                      : styles.pill
+                  }
+                  aria-pressed={activeId === item.id}
+                  onClick={() => setSelectedId(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

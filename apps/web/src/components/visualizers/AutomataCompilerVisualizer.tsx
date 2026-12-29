@@ -23,9 +23,13 @@ const NODE_POS = [
 ];
 const PALETTE = ["#34d399", "#7aa2f7", "#d8a657", "#f87171"];
 
-export function AutomataCompilerVisualizer() {
+export function AutomataCompilerVisualizer({
+  initialMode = "dfa",
+}: {
+  initialMode?: AutomataMode;
+} = {}) {
   const arrowId = `aut-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [mode, setMode] = useState<AutomataMode>("dfa");
+  const [mode, setMode] = useState<AutomataMode>(initialMode);
   const [preset, setPreset] = useState<DfaPresetId>("ends-01");
   const [inputStr, setInputStr] = useState(DFA_PRESETS["ends-01"].defaultInput);
   const [stepIdx, setStepIdx] = useState(0);

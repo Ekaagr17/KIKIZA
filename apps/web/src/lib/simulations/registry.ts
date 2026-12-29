@@ -3,6 +3,9 @@
  */
 
 export type SimulatorId =
+  | "array-pointer"
+  | "tree-backtracking"
+  | "dynamic-programming"
   | "binary-search"
   | "linear-search"
   | "sorting"
@@ -27,6 +30,17 @@ export interface SimulatorCatalogItem {
 }
 
 export const SIMULATOR_CATALOG: readonly SimulatorCatalogItem[] = [
+  { id: "array-pointer", label: "Array & Pointer Trace", domain: "Core DSA" },
+  {
+    id: "tree-backtracking",
+    label: "Tree, Backtrack & B&B",
+    domain: "Algorithms",
+  },
+  {
+    id: "dynamic-programming",
+    label: "Dynamic Programming",
+    domain: "Algorithms",
+  },
   { id: "binary-search", label: "Binary Search", domain: "Algorithms" },
   { id: "linear-search", label: "Linear Search", domain: "Algorithms" },
   { id: "sorting", label: "Sorting Suite", domain: "Algorithms" },
@@ -67,9 +81,9 @@ const EXACT_SLUG_MAP: Record<string, SimulatorId[]> = {
 
 const SUBJECT_CODE_DEFAULTS: Record<string, SimulatorId[]> = {
   cseg1027: ["automata-compiler", "sorting"],
-  cseg1041: ["sorting", "binary-search"],
+  cseg1041: ["array-pointer", "sorting"],
   math1059: ["math-plots"],
-  cseg1021: ["sorting", "stack"],
+  cseg1021: ["array-pointer", "sorting"],
   cseg1043: ["bst", "sorting"],
   math1065: ["math-plots"],
   cseg1032: ["logic-gates"],
@@ -201,7 +215,6 @@ export function resolveVisualizersForTopic(
     }
   }
 
-  // Fallback to explicit subject-code defaults so 100% of the 22 technical subjects resolve >= 1 visualizer.
   if (found.length === 0) {
     const codePrefix = input.slug.split("-")[0]?.toLowerCase() ?? "";
     const subjectDefaults = SUBJECT_CODE_DEFAULTS[codePrefix];

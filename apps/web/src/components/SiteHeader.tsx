@@ -9,6 +9,7 @@ interface SiteHeaderProps {
     | "overview"
     | "dashboard"
     | "learn"
+    | "visualize"
     | "practice"
     | "assessments"
     | "revision"
@@ -36,18 +37,18 @@ export function SiteHeader({ active }: SiteHeaderProps) {
         </Link>
         <nav className="site-nav" aria-label="Primary">
           <Link
-            href="/"
-            className={
-              active === "overview" ? "nav-link nav-active" : "nav-link"
-            }
-          >
-            Overview
-          </Link>
-          <Link
             href="/learn"
             className={active === "learn" ? "nav-link nav-active" : "nav-link"}
           >
-            Semesters
+            Curriculum
+          </Link>
+          <Link
+            href="/visualize"
+            className={
+              active === "visualize" ? "nav-link nav-active" : "nav-link"
+            }
+          >
+            Visualizer
           </Link>
           <Link
             href="/practice"
@@ -120,7 +121,7 @@ export function SiteHeader({ active }: SiteHeaderProps) {
                 Sign in
               </Link>
               <Link href="/register" className="nav-pill">
-                Create account
+                Get started
               </Link>
             </>
           ) : null}

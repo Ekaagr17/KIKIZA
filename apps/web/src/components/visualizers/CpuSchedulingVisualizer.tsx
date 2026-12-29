@@ -16,27 +16,19 @@ const ALGOS: ReadonlyArray<{ id: SchedulingAlgorithm; label: string }> = [
   { id: "priority", label: "Priority" },
 ];
 
-const PROC_COLORS = [
-  "#7aa2f7",
-  "#34d399",
-  "#d8a657",
-  "#c084fc",
-  "#f472b6",
-  "#38bdf8",
-  "#fb923c",
-];
-
 function colorForPid(pid: string): string {
-  if (pid === "IDLE") return "#27272a";
+  if (pid === "IDLE") return "#2c2c34";
+  const palette = ["#0a84ff", "#30d158", "#ff9f0a", "#409cff"];
   const num = Number.parseInt(pid.replace(/\D/g, ""), 10);
   if (Number.isFinite(num) && num >= 1) {
-    return PROC_COLORS[(num - 1) % PROC_COLORS.length]!;
+    return palette[(num - 1) % palette.length]!;
   }
-  return PROC_COLORS[0]!;
+  return palette[0]!;
 }
 
 export function CpuSchedulingVisualizer() {
   const [algo, setAlgo] = useState<SchedulingAlgorithm>("rr");
+  const [showCustomize, setShowCustomize] = useState(false);
   const [quantum, setQuantum] = useState(2);
   const [processes, setProcesses] = useState<ProcessInput[]>([
     ...DEFAULT_PROCESSES,
@@ -61,313 +53,222 @@ export function CpuSchedulingVisualizer() {
         if (i !== index) return p;
         if (field === "id") return { ...p, id: raw.slice(0, 6) };
         const n = Number.parseInt(raw, 10);
-        return {
-          ...p,
-          [field]: Number.isFinite(n) ? n : 0,
-        };
+        return { ...p, [field]: Number.isFinite(n) ? n : 0 };
       }),
     );
-  }
-
-  function addProcess() {
-    if (processes.length >= 7) return;
-    setStepIdx(0);
-    setProcesses((prev) => [
-      ...prev,
-      {
-        id: `P${prev.length + 1}`,
-        arrival: prev.length,
-        burst: 3,
-        priority: 2,
-      },
-    ]);
-  }
-
-  function removeProcess(idx: number) {
-    if (processes.length <= 1) return;
-    setStepIdx(0);
-    setProcesses((prev) => prev.filter((_, i) => i !== idx));
   }
 
   return (
     <section
       className={styles.shell}
-      aria-label="CPU scheduling interactive visualizer"
+      aria-label="Interactive CPU scheduling visualizer"
     >
       <div className={styles.header}>
-        <div>
-          <h3 className={styles.title}>CPU Scheduling &amp; Gantt Timeline</h3>
-          <p className={styles.subtitle}>
-            Edit processes, switch scheduling algorithms, and inspect Waiting
-            &amp; Turnaround metrics live.
-          </p>
-        </div>
-        <div className={styles.tabRow} role="group" aria-label="Scheduler">
-          {ALGOS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className={
-                algo === a.id
-                  ? `${styles.pill} ${styles.pillActive}`
-                  : styles.pill
-              }
-              aria-pressed={algo === a.id}
-              onClick={() => {
-                setAlgo(a.id);
-                setStepIdx(0);
-              }}
-            >
-              {a.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {algo === "rr" && (
-        <div className={styles.row}>
-          <label className={styles.sliderWrap} style={{ marginLeft: 0 }}>
-            <span>Time quantum: {quantum}</span>
-            <input
-              type="range"
-              min={1}
-              max={6}
-              value={quantum}
-              onChange={(e) => {
-                setQuantum(Number(e.target.value));
-                setStepIdx(0);
-              }}
-              className={styles.slider}
-            />
-          </label>
-        </div>
-      )}
-
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Process</th>
-              <th>Arrival</th>
-              <th>Burst</th>
-              <th>Priority</th>
-              <th>CT</th>
-              <th>TAT</th>
-              <th>WT</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {processes.map((p, idx) => {
-              const m = result.metrics.find((x) => x.id === p.id);
-              return (
-                <tr key={idx}>
-                  <td>
-                    <input
-                      className={styles.cellInput}
-                      value={p.id}
-                      aria-label={`Process ${idx + 1} ID`}
-                      onChange={(e) => updateProc(idx, "id", e.target.value)}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      min={0}
-                      max={50}
-                      className={styles.cellInput}
-                      value={p.arrival}
-                      aria-label={`${p.id} arrival time`}
-                      onChange={(e) =>
-                        updateProc(idx, "arrival", e.target.value)
-                      }
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      min={1}
-                      max={30}
-                      className={styles.cellInput}
-                      value={p.burst}
-                      aria-label={`${p.id} burst time`}
-                      onChange={(e) => updateProc(idx, "burst", e.target.value)}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      min={0}
-                      max={10}
-                      className={styles.cellInput}
-                      value={p.priority}
-                      aria-label={`${p.id} priority`}
-                      onChange={(e) =>
-                        updateProc(idx, "priority", e.target.value)
-                      }
-                    />
-                  </td>
-                  <td>{m?.completion ?? "—"}</td>
-                  <td>{m?.turnaround ?? "—"}</td>
-                  <td>{m?.waiting ?? "—"}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className={styles.pill}
-                      disabled={processes.length <= 1}
-                      onClick={() => removeProcess(idx)}
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className={styles.row}>
+        <h3 className={styles.title}>
+          CPU Scheduling · {ALGOS.find((a) => a.id === algo)?.label}
+        </h3>
         <button
           type="button"
-          className="action-button"
-          disabled={processes.length >= 7}
-          onClick={addProcess}
+          className={
+            showCustomize ? `${styles.pill} ${styles.pillActive}` : styles.pill
+          }
+          aria-expanded={showCustomize}
+          onClick={() => setShowCustomize((open) => !open)}
         >
-          + Add process
+          {showCustomize ? "Done" : "Customize"}
         </button>
-        <div className={styles.metrics} style={{ flex: 1 }}>
-          <div className={styles.metric}>
-            <span className={styles.metricLabel}>Avg Waiting</span>
-            <span className={`${styles.metricVal} ${styles.accentWarn}`}>
-              {result.avgWaiting}
-            </span>
+      </div>
+
+      {showCustomize && (
+        <div className={styles.customizeDrawer}>
+          <div className={styles.tabRow} role="group" aria-label="Algorithm">
+            {ALGOS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className={
+                  algo === a.id
+                    ? `${styles.pill} ${styles.pillActive}`
+                    : styles.pill
+                }
+                aria-pressed={algo === a.id}
+                onClick={() => {
+                  setAlgo(a.id);
+                  setStepIdx(0);
+                }}
+              >
+                {a.label}
+              </button>
+            ))}
           </div>
-          <div className={styles.metric}>
-            <span className={styles.metricLabel}>Avg Turnaround</span>
-            <span className={`${styles.metricVal} ${styles.accentOk}`}>
-              {result.avgTurnaround}
-            </span>
+
+          {algo === "rr" && (
+            <label className={styles.sliderWrap}>
+              <span>Time Quantum: {quantum}</span>
+              <input
+                type="range"
+                className={styles.slider}
+                min={1}
+                max={6}
+                value={quantum}
+                onChange={(e) => {
+                  setQuantum(Number(e.target.value));
+                  setStepIdx(0);
+                }}
+              />
+            </label>
+          )}
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Arrival</th>
+                  <th>Burst</th>
+                  <th>Priority</th>
+                </tr>
+              </thead>
+              <tbody>
+                {processes.map((p, i) => (
+                  <tr key={i}>
+                    <td>
+                      <input
+                        className={styles.cellInput}
+                        value={p.id}
+                        aria-label={`Process ${i + 1} ID`}
+                        onChange={(e) => updateProc(i, "id", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        className={styles.cellInput}
+                        min={0}
+                        value={p.arrival}
+                        aria-label={`${p.id} arrival`}
+                        onChange={(e) =>
+                          updateProc(i, "arrival", e.target.value)
+                        }
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        className={styles.cellInput}
+                        min={1}
+                        value={p.burst}
+                        aria-label={`${p.id} burst`}
+                        onChange={(e) => updateProc(i, "burst", e.target.value)}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        className={styles.cellInput}
+                        min={1}
+                        value={p.priority}
+                        aria-label={`${p.id} priority`}
+                        onChange={(e) =>
+                          updateProc(i, "priority", e.target.value)
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div className={styles.metric}>
-            <span className={styles.metricLabel}>Ready Queue</span>
-            <span className={styles.metricVal}>
-              {step && step.readyQueue.length > 0
-                ? step.readyQueue.join(" → ")
-                : "empty"}
-            </span>
-          </div>
+        </div>
+      )}
+
+      <div className={styles.stage}>
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            height: "64px",
+            borderRadius: "14px",
+            overflow: "hidden",
+            gap: "3px",
+          }}
+          role="img"
+          aria-label="CPU Gantt chart"
+        >
+          {result.gantt.map((seg, i) => {
+            const widthPct = ((seg.end - seg.start) / totalTime) * 100;
+            const isCurrent =
+              step !== null && step.time >= seg.start && step.time < seg.end;
+            const isFuture = step !== null && seg.start > step.time;
+            return (
+              <div
+                key={`${seg.pid}-${seg.start}-${i}`}
+                className={`${styles.cellMotion} mono`}
+                style={{
+                  width: `${widthPct}%`,
+                  minWidth: "2rem",
+                  background: colorForPid(seg.pid),
+                  opacity: isFuture ? 0.25 : 1,
+                  transform: isCurrent ? "scaleY(1.06)" : "none",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: seg.pid === "IDLE" ? "#a1a1aa" : "#09090b",
+                  fontWeight: 600,
+                  fontSize: "0.82rem",
+                }}
+              >
+                <span>{seg.pid}</span>
+                <span style={{ fontSize: "0.66rem", opacity: 0.75 }}>
+                  {seg.start}–{seg.end}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <div className={styles.stage}>
-        <svg
-          viewBox="0 0 680 96"
-          className={styles.svg}
-          role="img"
-          aria-label="CPU Gantt chart timeline"
-        >
-          {(step ? step.ganttSoFar : result.gantt).map((seg, idx) => {
-            const x = 20 + (seg.start / totalTime) * 640;
-            const w = Math.max(8, ((seg.end - seg.start) / totalTime) * 640);
-            return (
-              <g key={idx}>
-                <rect
-                  x={x}
-                  y={20}
-                  width={w}
-                  height={40}
-                  fill={colorForPid(seg.pid)}
-                  stroke="#0b0b0f"
-                  strokeWidth={2}
-                  opacity={seg.pid === "IDLE" ? 0.5 : 0.88}
-                  className={styles.svgTransition}
-                />
-                <text
-                  x={x + w / 2}
-                  y={45}
-                  textAnchor="middle"
-                  fill={seg.pid === "IDLE" ? "#a1a1aa" : "#09090b"}
-                  fontFamily="var(--font-mono)"
-                  fontSize={12}
-                  fontWeight={700}
-                >
-                  {seg.pid}
-                </text>
-                <text
-                  x={x}
-                  y={78}
-                  fill="#9ca3af"
-                  fontFamily="var(--font-mono)"
-                  fontSize={10}
-                >
-                  {seg.start}
-                </text>
-                {idx ===
-                  (step
-                    ? step.ganttSoFar.length - 1
-                    : result.gantt.length - 1) && (
-                  <text
-                    x={x + w}
-                    y={78}
-                    textAnchor="end"
-                    fill="#9ca3af"
-                    fontFamily="var(--font-mono)"
-                    fontSize={10}
-                  >
-                    {seg.end}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <p className={styles.caption}>
+        Step {safeIdx + 1} of {Math.max(result.steps.length, 1)}:{" "}
+        {step
+          ? `${step.headline} · Avg Wait ${result.avgWaiting.toFixed(1)} · Avg Turnaround ${result.avgTurnaround.toFixed(1)}`
+          : `Avg Wait ${result.avgWaiting.toFixed(1)} · Avg Turnaround ${result.avgTurnaround.toFixed(1)}`}
+      </p>
 
-      {step && (
-        <>
-          <div className={styles.playback}>
-            <button
-              type="button"
-              className="action-button"
-              disabled={safeIdx === 0}
-              onClick={() => setStepIdx(0)}
-            >
-              Start
-            </button>
-            <button
-              type="button"
-              className="action-button"
-              disabled={safeIdx === 0}
-              onClick={() => setStepIdx((p) => Math.max(0, p - 1))}
-            >
-              Prev
-            </button>
-            <button
-              type="button"
-              className="action-button action-primary"
-              disabled={safeIdx >= result.steps.length - 1}
-              onClick={() =>
-                setStepIdx((p) => Math.min(result.steps.length - 1, p + 1))
-              }
-            >
-              Next
-            </button>
-            <button
-              type="button"
-              className="action-button"
-              disabled={safeIdx >= result.steps.length - 1}
-              onClick={() => setStepIdx(result.steps.length - 1)}
-            >
-              Show Full Gantt
-            </button>
-          </div>
-          <div className={styles.narration} aria-live="polite">
-            <p className={styles.headline}>{step.headline}</p>
-            <p className={styles.explanation}>{step.explanation}</p>
-          </div>
-        </>
-      )}
+      <div className={styles.dockRow}>
+        <div
+          className={styles.dock}
+          role="group"
+          aria-label="Playback controls"
+        >
+          <button
+            type="button"
+            className={styles.dockBtn}
+            disabled={safeIdx === 0}
+            onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            className={`${styles.dockBtn} ${styles.dockPrimary}`}
+            disabled={safeIdx >= result.steps.length - 1}
+            onClick={() =>
+              setStepIdx((i) => Math.min(result.steps.length - 1, i + 1))
+            }
+          >
+            Next →
+          </button>
+          <button
+            type="button"
+            className={styles.dockBtn}
+            onClick={() => setStepIdx(0)}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

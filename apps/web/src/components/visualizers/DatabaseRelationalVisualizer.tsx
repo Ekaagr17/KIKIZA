@@ -13,8 +13,12 @@ import {
 } from "@/lib/simulations/database-relational";
 import styles from "./ConceptVisualizers.module.css";
 
-export function DatabaseRelationalVisualizer() {
-  const [mode, setMode] = useState<DbMode>("sql-join");
+export function DatabaseRelationalVisualizer({
+  initialMode = "sql-join",
+}: {
+  initialMode?: DbMode;
+} = {}) {
+  const [mode, setMode] = useState<DbMode>(initialMode);
   const [joinType, setJoinType] = useState<JoinType>("INNER");
   const [minGpa, setMinGpa] = useState(0);
   const [normStep, setNormStep] = useState<1 | 2 | 3>(1);

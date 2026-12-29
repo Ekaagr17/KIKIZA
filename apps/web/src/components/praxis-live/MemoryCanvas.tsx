@@ -142,24 +142,24 @@ export function MemoryCanvas({
 
       if (edgeScope === "stack") {
         // Stack-to-stack pointer (e.g. C `int *p = &a`): curve cleanly along the left gutter.
-        tx = tRect.left - rootRect.left;
+        tx = tRect.left - rootRect.left - 2;
         ty = tRect.top + tRect.height / 2 - rootRect.top;
-        const arcOffset = Math.max(26, Math.min(48, Math.abs(sy - ty) * 0.45));
-        const cx = Math.min(sx, tx) - arcOffset;
+        const arcOffset = Math.max(22, Math.min(38, Math.abs(sy - ty) * 0.4));
+        const cx = Math.max(6, Math.min(sx, tx) - arcOffset);
         d = `M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}`;
       } else if (edgeScope === "cycle") {
         // Heap-to-heap / cyclic arrow arching along the right side of the heap panel.
-        tx = tRect.right - rootRect.left;
+        tx = tRect.right - rootRect.left + 2;
         ty = tRect.top + tRect.height / 2 - rootRect.top;
-        const arch = Math.max(28, Math.min(60, Math.abs(sy - ty) * 0.4 + 28));
-        const cx = Math.max(sx, tx) + arch;
+        const arch = Math.max(24, Math.min(44, Math.abs(sy - ty) * 0.35 + 22));
+        const cx = Math.min(rootRect.width - 6, Math.max(sx, tx) + arch);
         d = `M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}`;
       } else {
-        // Standard left-to-right Stack -> Heap curved connector.
-        tx = tRect.left - rootRect.left;
+        // Standard left-to-right Stack -> Heap curved connector through clean center gutter.
+        tx = tRect.left - rootRect.left - 4;
         ty = tRect.top + tRect.height / 2 - rootRect.top;
-        const span = Math.max(36, Math.abs(tx - sx) * 0.5);
-        d = `M ${sx} ${sy} C ${sx + span} ${sy}, ${tx - span} ${ty}, ${tx} ${ty}`;
+        const midX = (sx + tx) / 2;
+        d = `M ${sx} ${sy} C ${midX} ${sy}, ${midX} ${ty}, ${tx} ${ty}`;
       }
 
       if (isFreedEdge) kind = "dangling";

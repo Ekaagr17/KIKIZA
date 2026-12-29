@@ -37,7 +37,28 @@ import {
   INITIAL_KANBAN,
   resolveRingOwner,
 } from "./distributed-systems.ts";
+import {
+  generateArrayOpsTrace,
+  generateArrayReverseTrace,
+  generateBinaryPtrTrace,
+  generateLinearScanTrace,
+  generateTwoSumWindowTrace,
+} from "./array-pointer.ts";
+import {
+  generateDpTrace,
+  generateKnapsackDpTrace,
+  generateLcsDpTrace,
+} from "./dynamic-programming.ts";
 import { resolveVisualizersForTopic, SIMULATOR_CATALOG } from "./registry.ts";
+import {
+  ALL_PRAXIS_V6_TOPIC_SLUGS,
+  TOPIC_BLUEPRINTS,
+} from "./topic-blueprints.ts";
+import {
+  generateBacktrackingTrace,
+  generateBranchAndBoundTrace,
+  generateBstBuildTrace,
+} from "./tree-backtracking.ts";
 import {
   generateSortTrace,
   parseSortArrayInput,
@@ -210,7 +231,7 @@ describe("visualizer registry resolver", () => {
   });
 
   it("covers all 22 technical subjects in praxis_v6 with >= 1 interactive visualizer", () => {
-    assert.equal(SIMULATOR_CATALOG.length, 16);
+    assert.equal(SIMULATOR_CATALOG.length, 19);
     const twentyTwoSubjects = [
       ["cseg1027-u1", "Problem Solving"],
       ["cseg1041-u4", "Programming in C"],
@@ -294,5 +315,75 @@ describe("five Sprint 3B simulation engines", () => {
     ]);
     assert.ok(owner === "A" || owner === "B");
     assert.equal(computeCriticalPathDuration(INITIAL_KANBAN), 9);
+  });
+});
+
+describe("array-pointer simulation engine", () => {
+  it("traces array-reverse swaps to exact reversed result", () => {
+    const steps = generateArrayReverseTrace([10, 20, 30, 40, 50]);
+    assert.deepEqual(steps[steps.length - 1]?.arr, [50, 40, 30, 20, 10]);
+  });
+
+  it("traces array-ops insert, delete, and traverse", () => {
+    const ins = generateArrayOpsTrace([10, 20, 30], "insert", 1, 99);
+    assert.deepEqual(ins[ins.length - 1]?.arr, [10, 99, 20, 30]);
+    const del = generateArrayOpsTrace([10, 20, 30], "delete", 1, 0);
+    assert.deepEqual(del[del.length - 1]?.arr, [10, 30]);
+    const tr = generateArrayOpsTrace([4, 19, 7], "traverse", 0, 0);
+    assert.equal(tr[tr.length - 1]?.foundIndex, 1);
+  });
+
+  it("traces linear-search, binary-search, and two-sum-window", () => {
+    const lin = generateLinearScanTrace([14, 7, 29], 29);
+    assert.equal(lin[lin.length - 1]?.foundIndex, 2);
+    const bin = generateBinaryPtrTrace([4, 9, 13, 18, 25], 18);
+    assert.equal(bin[bin.length - 1]?.foundIndex, 3);
+    const ts = generateTwoSumWindowTrace([2, 5, 7, 11], 12);
+    assert.ok(ts[ts.length - 1]?.foundIndex !== undefined);
+  });
+});
+
+describe("122-topic explicit blueprint coverage", () => {
+  it("defines non-empty TopicBlueprints with valid simulator IDs for all 122 praxis_v6 topics", () => {
+    const validIds = new Set(SIMULATOR_CATALOG.map((item) => item.id));
+    assert.equal(ALL_PRAXIS_V6_TOPIC_SLUGS.length, 122);
+    assert.equal(Object.keys(TOPIC_BLUEPRINTS).length, 122);
+    for (const slug of ALL_PRAXIS_V6_TOPIC_SLUGS) {
+      const entry = TOPIC_BLUEPRINTS[slug];
+      assert.ok(entry, `Missing blueprint for ${slug}`);
+      assert.ok(validIds.has(entry.simulatorId), `Invalid sim for ${slug}`);
+      assert.ok(entry.headline.trim().length > 0, `Empty headline for ${slug}`);
+      assert.ok(
+        entry.operationSummary.trim().length > 0,
+        `Empty operationSummary for ${slug}`,
+      );
+    }
+  });
+});
+
+describe("generative tree, backtracking, branch-and-bound, and DP engines", () => {
+  it("generates BST nodes top-down with activeCodeLine", () => {
+    const steps = generateBstBuildTrace([50, 30, 70]);
+    assert.equal(steps[0]?.nodes.length, 0);
+    assert.ok(steps[steps.length - 1]!.nodes.length === 3);
+    assert.ok(steps.every((s) => s.activeCodeLine >= 1));
+  });
+
+  it("prunes dead-end branches in backtracking and branch-and-bound", () => {
+    const bt = generateBacktrackingTrace();
+    assert.ok(bt.some((s) => s.nodes.some((n) => n.state === "pruned")));
+    assert.ok(bt.some((s) => s.nodes.some((n) => n.state === "solution")));
+    const bb = generateBranchAndBoundTrace();
+    assert.ok(bb.some((s) => s.nodes.some((n) => n.state === "pruned")));
+    assert.ok(bb.every((s) => Boolean(s.bestSummary)));
+  });
+
+  it("fills 2D DP tables cell-by-cell with parent dependency highlights", () => {
+    const ks = generateKnapsackDpTrace();
+    assert.ok(ks.some((s) => s.parentCells.length === 2));
+    assert.ok(ks[ks.length - 1]!.tracebackCells.length > 0);
+    const lcs = generateLcsDpTrace();
+    assert.ok(lcs.some((s) => s.parentCells.length >= 1));
+    assert.equal(generateDpTrace("lcs").length, lcs.length);
   });
 });

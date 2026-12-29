@@ -23,8 +23,12 @@ const MODES: ReadonlyArray<{ id: MathPlotMode; label: string }> = [
   { id: "regression", label: "Linear Regression" },
 ];
 
-export function MathFunctionPlotter() {
-  const [mode, setMode] = useState<MathPlotMode>("calculus");
+export function MathFunctionPlotter({
+  initialMode = "calculus",
+}: {
+  initialMode?: MathPlotMode;
+} = {}) {
+  const [mode, setMode] = useState<MathPlotMode>(initialMode);
   const [calcFn, setCalcFn] = useState<CalcFuncId>("sin");
   const [x0, setX0] = useState(1.0);
   const [boundB, setBoundB] = useState(2.8);

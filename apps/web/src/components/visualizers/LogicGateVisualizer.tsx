@@ -20,8 +20,12 @@ const CIRCUITS: ReadonlyArray<{
   { id: "mux-4to1", label: "4:1 MUX", count: 6 },
 ];
 
-export function LogicGateVisualizer() {
-  const [kind, setKind] = useState<CircuitKind>("half-adder");
+export function LogicGateVisualizer({
+  initialMode = "half-adder",
+}: {
+  initialMode?: CircuitKind;
+} = {}) {
+  const [kind, setKind] = useState<CircuitKind>(initialMode);
   const [inputs, setInputs] = useState<Bit[]>([1, 0, 0, 0, 1, 0]);
   const [prevQ, setPrevQ] = useState<Bit>(0);
 

@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { SemesterSummary, SubjectSummary } from "@praxis/contracts";
-import { SUBJECT_KIND_LABELS } from "@/lib/curriculum-archetypes";
 
 const KIND_FILTERS = [
-  { value: "all", label: "All kinds" },
+  { value: "all", label: "All" },
   { value: "core", label: "Core" },
   { value: "lab", label: "Lab" },
   { value: "elective", label: "Elective" },
-  { value: "project", label: "Project" },
-  { value: "seminar", label: "Seminar" },
-  { value: "mandatory_non_credit", label: "Non-credit" },
 ];
 
 export function SubjectCatalogFilter({
@@ -38,8 +34,7 @@ export function SubjectCatalogFilter({
         if (!q) return true;
         return (
           subj.code.toLowerCase().includes(q) ||
-          subj.title.toLowerCase().includes(q) ||
-          (subj.summary ?? "").toLowerCase().includes(q)
+          subj.title.toLowerCase().includes(q)
         );
       });
       return { sem, items, totalInSem: base.length };
@@ -60,7 +55,7 @@ export function SubjectCatalogFilter({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search subject code, title, or topic..."
+          placeholder="Search course code or subject..."
           aria-label="Search subjects"
           className="workspace-tools-select catalog-search-input"
         />
@@ -99,18 +94,6 @@ export function SubjectCatalogFilter({
         {filtered.map(({ sem, items, totalInSem }) => {
           const hasContent = items.length > 0;
           if (isFiltering && !hasContent) return null;
-          const semTopicTotal = items.reduce(
-            (sum, s) => sum + s.topic_count,
-            0,
-          );
-          const semDoneTotal = items.reduce(
-            (sum, s) => sum + (completedBySubject[s.slug] ?? 0),
-            0,
-          );
-          const semPct =
-            semTopicTotal > 0
-              ? Math.min(100, Math.round((semDoneTotal / semTopicTotal) * 100))
-              : 0;
           return (
             <li
               key={sem.id}
@@ -125,31 +108,9 @@ export function SubjectCatalogFilter({
               <div className="semester-body">
                 <div className="semester-heading-line">
                   <h2 className="semester-title">{sem.title}</h2>
-                  <span className="track-state">
-                    {totalInSem > 0
-                      ? `${items.length} ${items.length === 1 ? "Subject" : "Subjects"}`
-                      : "Planned"}
-                  </span>
                 </div>
-                {sem.summary && <p className="track-desc">{sem.summary}</p>}
-                {showProgress && semTopicTotal > 0 && semDoneTotal > 0 && (
-                  <div
-                    className="catalog-progress-row"
-                    aria-label={`Semester ${sem.semester_number} progress: ${semDoneTotal} of ${semTopicTotal} topics completed`}
-                  >
-                    <div className="catalog-progress-track">
-                      <div
-                        className="catalog-progress-fill"
-                        style={{ width: `${semPct}%` }}
-                      />
-                    </div>
-                    <span className="mono catalog-progress-label">
-                      {semDoneTotal}/{semTopicTotal} ({semPct}%)
-                    </span>
-                  </div>
-                )}
                 {hasContent && (
-                  <ul className="subject-inline-list">
+                  <ul className="subject-inline-list subject-bento-grid">
                     {items.map((subj) => {
                       const doneCount = completedBySubject[subj.slug] ?? 0;
                       const subjPct =
@@ -159,56 +120,32 @@ export function SubjectCatalogFilter({
                               Math.round((doneCount / subj.topic_count) * 100),
                             )
                           : 0;
-                      const kindLabel =
-                        SUBJECT_KIND_LABELS[subj.subject_kind] ??
-                        subj.subject_kind;
                       return (
                         <li key={subj.slug} className="subject-inline-item">
-                          <div>
-                            <div className="subject-meta-line">
-                              <span className="mono subject-code">
-                                {subj.code}
-                              </span>
-                              <span className="meta-pill meta-pill-kind">
-                                {kindLabel}
-                              </span>
-                              {subj.is_demo && (
-                                <span className="meta-pill meta-pill-demo">
-                                  Demo
-                                </span>
-                              )}
-                            </div>
-                            <Link
-                              href={`/learn/subjects/${subj.slug}`}
-                              className="subject-link"
-                            >
-                              {subj.title} →
-                            </Link>
-                            {subj.summary && (
-                              <p className="track-desc">{subj.summary}</p>
-                            )}
-                          </div>
-                          <div className="subject-stats-col">
-                            <span className="mono subject-counts">
-                              {subj.unit_count}{" "}
-                              {subj.unit_count === 1 ? "unit" : "units"} ·{" "}
+                          <Link
+                            href={`/learn/subjects/${subj.slug}`}
+                            className="subject-card-link"
+                          >
+                            <span className="mono subject-code-pill">
+                              {subj.code}
+                            </span>
+                            <span className="subject-link">{subj.title}</span>
+                            <span className="subject-counts">
                               {subj.topic_count}{" "}
                               {subj.topic_count === 1 ? "topic" : "topics"}
                             </span>
                             {showProgress && doneCount > 0 && (
-                              <div className="subject-progress-wrap">
-                                <span className="progress-chip mono">
-                                  {doneCount}/{subj.topic_count} done
-                                </span>
-                                <div className="catalog-progress-track catalog-progress-track-sm">
-                                  <div
-                                    className="catalog-progress-fill"
-                                    style={{ width: `${subjPct}%` }}
-                                  />
-                                </div>
+                              <div
+                                className="catalog-progress-track catalog-progress-track-full"
+                                aria-label={`${doneCount} of ${subj.topic_count} topics completed`}
+                              >
+                                <div
+                                  className="catalog-progress-fill"
+                                  style={{ width: `${subjPct}%` }}
+                                />
                               </div>
                             )}
-                          </div>
+                          </Link>
                         </li>
                       );
                     })}
@@ -223,8 +160,8 @@ export function SubjectCatalogFilter({
       {isFiltering && matchedCount === 0 && (
         <div className="status-body">
           <p className="muted-note">
-            No subjects matched your filter. Try clearing the search query or
-            selecting &ldquo;All kinds&rdquo;.
+            No subjects matched your filter. Clear the search or choose
+            &ldquo;All&rdquo;.
           </p>
         </div>
       )}
