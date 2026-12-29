@@ -3,14 +3,17 @@ import { describe, it } from "node:test";
 import {
   continueToBreakpoint,
   diffChangedLocals,
+  diffFrameVarStates,
   formatTraceValueSummary,
   parseExecutionTrace,
+  resolvePointerTarget,
   stepBackward,
   stepForward,
   stepInto,
   stepOut,
   stepOver,
 } from "./trace-replay.ts";
+import { LANGUAGE_STARTERS } from "./praxis-live-starter.ts";
 
 const SAMPLE_TRACE = {
   trace_schema_version: 1,
@@ -366,5 +369,136 @@ describe("debugger navigation & diffs", () => {
       nextIndex: 7,
       hitBreakpoint: false,
     });
+  });
+});
+
+describe("visual memory metadata & multi-language demo traces", () => {
+  it("parses optional address, points_to, freed, and declared_type safely and rejects unsafe targets", () => {
+    const parsed = parseExecutionTrace({
+      trace_schema_version: 1,
+      language: "c",
+      status: "succeeded",
+      steps: [
+        {
+          event: "line",
+          line: 1,
+          depth: 1,
+          frames: [
+            {
+              name: "main",
+              line: 1,
+              locals: {
+                a: {
+                  kind: "int",
+                  value: 10,
+                  address: "0x7ffe10",
+                  declared_type: "int",
+                },
+                p: {
+                  kind: "str",
+                  value: "0x7ffe10",
+                  address: "0x7ffe18",
+                  points_to: "0x7ffe10",
+                  declared_type: "int *",
+                },
+                bad: {
+                  kind: "int",
+                  value: 1,
+                  address: "javascript:alert(1)",
+                  points_to: "evil-id",
+                },
+              },
+            },
+          ],
+          heap: {},
+          stdout_delta: "",
+        },
+        {
+          event: "line",
+          line: 2,
+          depth: 1,
+          frames: [
+            {
+              name: "main",
+              line: 2,
+              locals: {
+                a: {
+                  kind: "int",
+                  value: 25,
+                  address: "0x7ffe10",
+                  declared_type: "int",
+                },
+                p: {
+                  kind: "str",
+                  value: "0x7ffe10",
+                  address: "0x7ffe18",
+                  points_to: "0x7ffe10",
+                  declared_type: "int *",
+                },
+                arr: {
+                  kind: "ref",
+                  id: "obj_1",
+                  points_to: "obj_1",
+                  freed: true,
+                  declared_type: "int *",
+                },
+              },
+            },
+          ],
+          heap: {
+            obj_1: {
+              kind: "array",
+              address: "0x55a010",
+              declared_type: "int[2]",
+              freed: true,
+              length: 2,
+              items: [
+                { kind: "int", value: 4 },
+                { kind: "int", value: 8 },
+              ],
+              truncated: false,
+            },
+          },
+          stdout_delta: "",
+        },
+      ],
+    })!;
+
+    const s0 = parsed.steps[0]!;
+    const s1 = parsed.steps[1]!;
+    assert.equal(s0.frames[0]?.locals.a?.address, "0x7ffe10");
+    assert.equal(s0.frames[0]?.locals.p?.points_to, "0x7ffe10");
+    assert.equal(resolvePointerTarget(s0.frames[0]!.locals.p!), "0x7ffe10");
+    assert.equal(s0.frames[0]?.locals.bad?.address, undefined);
+    assert.equal(s0.frames[0]?.locals.bad?.points_to, undefined);
+    assert.equal(s1.heap.obj_1?.freed, true);
+    assert.equal(
+      formatTraceValueSummary(s1.frames[0]!.locals.arr!, s1.heap),
+      "[dangling obj_1]",
+    );
+
+    const states = diffFrameVarStates(s0, s1, 0);
+    assert.equal(states.get("a"), "mutated");
+    assert.equal(states.get("arr"), "new");
+    assert.equal(states.has("p"), false);
+  });
+
+  it("parses all built-in Python, C, and Java starter demo traces cleanly", () => {
+    const py = parseExecutionTrace(LANGUAGE_STARTERS.python.demoTrace)!;
+    assert.equal(py.malformedWarning, null);
+    assert.equal(py.steps.length, 6);
+    assert.equal(py.language, "python");
+
+    const c = parseExecutionTrace(LANGUAGE_STARTERS.c.demoTrace)!;
+    assert.equal(c.malformedWarning, null);
+    assert.equal(c.steps.length, 6);
+    assert.equal(c.steps[5]?.heap.obj_1?.freed, true);
+    assert.equal(c.steps[5]?.frames[0]?.locals.arr?.freed, true);
+
+    const java = parseExecutionTrace(LANGUAGE_STARTERS.java.demoTrace)!;
+    assert.equal(java.malformedWarning, null);
+    assert.equal(java.steps.length, 6);
+    assert.equal(java.steps[0]?.heap.obj_1?.kind, "object");
+    assert.equal(java.steps[2]?.heap.obj_2?.kind, "array");
   });
 });

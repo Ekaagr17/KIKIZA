@@ -11,6 +11,7 @@ import type {
 import { useAuth } from "@/components/AuthProvider";
 import { CallStackPanel } from "@/components/praxis-live/CallStackPanel";
 import { CodeEditor } from "@/components/praxis-live/CodeEditor";
+import { MemoryCanvas } from "@/components/praxis-live/MemoryCanvas";
 import { VariableInspector } from "@/components/praxis-live/VariableInspector";
 import { ApiError } from "@/lib/api";
 import {
@@ -20,7 +21,13 @@ import {
   subscribeExecutionEvents,
   TERMINAL_EXECUTION_STATUSES,
 } from "@/lib/execution-api";
-import { resolvePraxisLiveConfig } from "@/lib/praxis-live-starter";
+import {
+  LANGUAGE_META_BY_ID,
+  LANGUAGE_STARTERS,
+  resolvePraxisLiveConfig,
+  WORKBENCH_LANGUAGES,
+  type WorkbenchLanguage,
+} from "@/lib/praxis-live-starter";
 import {
   comparePrediction,
   sanitizeUntrustedText,
@@ -113,6 +120,7 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   const { user, csrfToken, isLoading: authLoading, clearSession } = useAuth();
   const lab = useMemo(() => resolvePraxisLiveConfig(topic), [topic]);
 
+  const [language, setLanguage] = useState<WorkbenchLanguage>("python");
   const [code, setCode] = useState<string>(lab.starterCode);
   const [stdinText, setStdinText] = useState<string>(lab.defaultStdin);
   const [predictionText, setPredictionText] = useState<string>(
@@ -120,6 +128,18 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   );
   const [breakpoints, setBreakpoints] = useState<Set<number>>(() => new Set());
   const [selectedMode, setSelectedMode] = useState<ExecutionMode>("trace");
+  const [demoModeActive, setDemoModeActive] = useState<boolean>(false);
+  const [demoTraceRaw, setDemoTraceRaw] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  const [demoStdout, setDemoStdout] = useState<string>("");
+  const [inspectorView, setInspectorView] = useState<
+    "visual" | "tree" | "both"
+  >("both");
+  const [selectedFrameIndex, setSelectedFrameIndex] = useState<number | null>(
+    null,
+  );
 
   const [jobId, setJobId] = useState<string | null>(null);
   const [jobStatus, setJobStatus] = useState<ExecutionStatus | null>(null);
@@ -143,7 +163,9 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   const [bottomTab, setBottomTab] = useState<"output" | "stdin" | "predict">(
     "output",
   );
-  const [editorWidthPct, setEditorWidthPct] = useState<number>(66);
+  const [editorWidthPct, setEditorWidthPct] = useState<number>(52);
+
+  const langMeta = LANGUAGE_META_BY_ID[language];
 
   const streamAbortRef = useRef<AbortController | null>(null);
   const isResizingRef = useRef<boolean>(false);
@@ -162,10 +184,14 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      writeDraft(`${CODE_STORAGE_PREFIX}${topic.slug}`, code);
+      if (language === "python") {
+        writeDraft(`${CODE_STORAGE_PREFIX}${topic.slug}`, code);
+      } else {
+        writeDraft(`${CODE_STORAGE_PREFIX}${topic.slug}:${language}`, code);
+      }
     }, 250);
     return () => window.clearTimeout(t);
-  }, [topic.slug, code]);
+  }, [topic.slug, language, code]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -285,9 +311,12 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
     };
   }, []);
 
+  const activeTraceSource = demoModeActive
+    ? demoTraceRaw
+    : (jobDetail?.trace ?? null);
   const parsedTrace = useMemo(
-    () => parseExecutionTrace(jobDetail?.trace ?? null),
-    [jobDetail?.trace],
+    () => parseExecutionTrace(activeTraceSource),
+    [activeTraceSource],
   );
 
   const safeStepIndex =
@@ -336,6 +365,18 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       setIsPlaying(false);
       setReconnectNotice(null);
       setSelectedMode(mode);
+      setDemoModeActive(false);
+      setDemoTraceRaw(null);
+      setDemoStdout("");
+      setSelectedFrameIndex(null);
+
+      if (language !== "python") {
+        setUiError(
+          `Live sandbox execution for ${LANGUAGE_META_BY_ID[language].label} is not yet enabled on the backend. Click "Demo Trace" to step through the visual memory & pointer graph immediately.`,
+        );
+        setUiErrorStatus(503);
+        return;
+      }
 
       if (!user || !csrfToken) {
         setUiError("Sign in to run or trace Python code in the sandbox.");
@@ -394,6 +435,7 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
     },
     [
       isJobActive,
+      language,
       user,
       csrfToken,
       code,
@@ -405,6 +447,59 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       clearSession,
     ],
   );
+
+  function handleSelectLanguage(nextLang: WorkbenchLanguage) {
+    if (nextLang === language) return;
+    stopStream();
+    setIsPlaying(false);
+    setLanguage(nextLang);
+    setDemoModeActive(false);
+    setDemoTraceRaw(null);
+    setDemoStdout("");
+    setJobId(null);
+    setJobStatus(null);
+    setJobDetail(null);
+    setStepIndex(0);
+    setSelectedFrameIndex(null);
+    setUiError(null);
+    setUiErrorStatus(null);
+    setBpNotice(null);
+    setBreakpoints(new Set());
+
+    const draftKey =
+      nextLang === "python"
+        ? `${CODE_STORAGE_PREFIX}${topic.slug}`
+        : `${CODE_STORAGE_PREFIX}${topic.slug}:${nextLang}`;
+    const saved = readDraft(draftKey);
+    const preset = LANGUAGE_STARTERS[nextLang];
+    setCode(saved !== null && saved.trim() ? saved : preset.code);
+    setPredictionText(preset.defaultPrediction);
+  }
+
+  function handleDemoTrace() {
+    if (isJobActive) return;
+    stopStream();
+    setIsPlaying(false);
+    setUiError(null);
+    setUiErrorStatus(null);
+    setReconnectNotice(null);
+    setBpNotice(null);
+    setJobDetail(null);
+    setJobStatus(null);
+    setJobId(null);
+    setSelectedMode("trace");
+    const preset = LANGUAGE_STARTERS[language];
+    setCode(preset.code);
+    setPredictionText(preset.defaultPrediction);
+    setDemoTraceRaw(preset.demoTrace);
+    setDemoStdout(preset.demoStdout);
+    setDemoModeActive(true);
+    setStepIndex(0);
+    setSelectedFrameIndex(null);
+    setShowRightPanel(true);
+    setShowBottomPanel(true);
+    setBottomTab("output");
+  }
 
   async function handleStop() {
     if (!jobId || !csrfToken || !isJobActive) return;
@@ -428,9 +523,14 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   }
 
   function handleResetCode() {
-    setCode(lab.starterCode);
+    setCode(
+      language === "python"
+        ? lab.starterCode
+        : LANGUAGE_STARTERS[language].code,
+    );
     setUiError(null);
     setStepIndex(0);
+    setSelectedFrameIndex(null);
     setIsPlaying(false);
   }
 
@@ -449,7 +549,11 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
     setJobId(null);
     setJobStatus(null);
     setJobDetail(null);
+    setDemoModeActive(false);
+    setDemoTraceRaw(null);
+    setDemoStdout("");
     setStepIndex(0);
+    setSelectedFrameIndex(null);
     setIsPlaying(false);
     setUiError(null);
     setUiErrorStatus(null);
@@ -499,9 +603,12 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   }
 
   // Sanitize all untrusted output streams strictly as plain text.
+  const effectiveStdout = demoModeActive
+    ? demoStdout
+    : (jobDetail?.stdout ?? "");
   const safeStdout = useMemo(
-    () => sanitizeUntrustedText(jobDetail?.stdout ?? ""),
-    [jobDetail?.stdout],
+    () => sanitizeUntrustedText(effectiveStdout),
+    [effectiveStdout],
   );
   const safeStderr = useMemo(
     () => sanitizeUntrustedText(jobDetail?.stderr ?? ""),
@@ -525,6 +632,9 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
   );
 
   const predictionResult = useMemo(() => {
+    if (demoModeActive) {
+      return comparePrediction(predictionText, demoStdout);
+    }
     if (!jobDetail || !TERMINAL_EXECUTION_STATUSES.has(jobDetail.status)) {
       return null;
     }
@@ -535,7 +645,7 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       return null;
     }
     return comparePrediction(predictionText, jobDetail.stdout);
-  }, [jobDetail, predictionText]);
+  }, [demoModeActive, demoStdout, jobDetail, predictionText]);
 
   const hasTraceSteps = (parsedTrace?.steps.length ?? 0) > 0;
   const activeLine = currentStep?.line ?? null;
@@ -550,7 +660,7 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       {/* Top Toolbar */}
       <div className="live-topbar">
         <div className="live-topbar-title">
-          <span className="live-label">PRAXIS LIVE · Python 3.14</span>
+          <span className="live-label">PRAXIS LIVE · {langMeta.label}</span>
           <h2 className="live-heading">{lab.title}</h2>
         </div>
 
@@ -574,6 +684,15 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
             onClick={() => void handleSubmit("trace")}
           >
             Trace
+          </button>
+          <button
+            type="button"
+            className="action-button live-btn live-btn-demo"
+            disabled={isJobActive}
+            onClick={handleDemoTrace}
+            title="Step through a built-in client-side trace with Visual Memory & Pointer Arrows (works offline)"
+          >
+            Demo Trace
           </button>
           <button
             type="button"
@@ -618,13 +737,38 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       <div className="live-status-strip">
         <div className="live-status-items">
           <span
-            className={`live-status-pill live-tone-${tone}`}
+            className={`live-status-pill live-tone-${demoModeActive ? "active" : tone}`}
             role="status"
             aria-live="polite"
             data-testid="execution-status-pill"
           >
-            {jobStatus ? STATUS_LABELS[jobStatus] : "Ready"}
+            {demoModeActive
+              ? "Demo trace"
+              : jobStatus
+                ? STATUS_LABELS[jobStatus]
+                : "Ready"}
           </span>
+          <div
+            className="live-lang-switcher"
+            role="group"
+            aria-label="Programming language"
+          >
+            {WORKBENCH_LANGUAGES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={
+                  language === item.id
+                    ? "live-lang-btn live-lang-btn-active"
+                    : "live-lang-btn"
+                }
+                aria-pressed={language === item.id}
+                onClick={() => handleSelectLanguage(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <span className="live-meta mono">mode: {selectedMode}</span>
           {jobDetail?.duration_ms !== null &&
             jobDetail?.duration_ms !== undefined && (
@@ -774,10 +918,11 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
       >
         <div className="live-editor-pane">
           <div className="live-pane-header">
-            <span className="mono">main.py</span>
+            <span className="mono">{langMeta.fileName}</span>
             <span className="live-hint">
-              Click gutter to toggle breakpoint · Ctrl/⌘+Enter Run ·
-              Shift+Ctrl/⌘+Enter Trace
+              {langMeta.liveExecutionSupported
+                ? "Click gutter to toggle breakpoint · Ctrl/⌘+Enter Run · Shift+Ctrl/⌘+Enter Trace"
+                : "Built-in Demo Trace ready · live sandbox execution coming soon"}
             </span>
           </div>
           <div className="live-editor-frame">
@@ -789,6 +934,8 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
               onToggleBreakpoint={handleToggleBreakpoint}
               onRunShortcut={() => void handleSubmit("run")}
               onTraceShortcut={() => void handleSubmit("trace")}
+              language={language}
+              ariaLabel={langMeta.editorAriaLabel}
             />
           </div>
         </div>
@@ -806,37 +953,114 @@ export function PraxisLiveWorkbench({ topic }: { topic: TopicDetailResponse }) {
               className="live-inspector-pane"
               aria-label="Debugger inspector"
             >
-              <div className="live-inspector-section">
-                <div className="live-pane-header">
-                  <span>Variables</span>
-                  {currentStep && (
-                    <span className="mono live-hint">
-                      step {safeStepIndex + 1}/{parsedTrace?.steps.length ?? 0}{" "}
-                      · line {currentStep.line}
-                    </span>
-                  )}
+              <div className="live-pane-header">
+                <div
+                  className="live-view-toggle"
+                  role="group"
+                  aria-label="Inspector view mode"
+                >
+                  <button
+                    type="button"
+                    className={
+                      inspectorView === "visual"
+                        ? "live-view-btn live-view-btn-active"
+                        : "live-view-btn"
+                    }
+                    aria-pressed={inspectorView === "visual"}
+                    onClick={() => setInspectorView("visual")}
+                  >
+                    Visual Memory Graph
+                  </button>
+                  <button
+                    type="button"
+                    className={
+                      inspectorView === "tree"
+                        ? "live-view-btn live-view-btn-active"
+                        : "live-view-btn"
+                    }
+                    aria-pressed={inspectorView === "tree"}
+                    onClick={() => setInspectorView("tree")}
+                  >
+                    Tree Inspector
+                  </button>
+                  <button
+                    type="button"
+                    className={
+                      inspectorView === "both"
+                        ? "live-view-btn live-view-btn-active"
+                        : "live-view-btn"
+                    }
+                    aria-pressed={inspectorView === "both"}
+                    onClick={() => setInspectorView("both")}
+                  >
+                    Both
+                  </button>
                 </div>
-                <div className="live-inspector-body">
-                  <VariableInspector
-                    step={currentStep}
-                    changedNames={changedVars}
-                  />
-                </div>
+                {currentStep && (
+                  <span className="mono live-hint">
+                    step {safeStepIndex + 1}/{parsedTrace?.steps.length ?? 0} ·
+                    line {currentStep.line}
+                  </span>
+                )}
               </div>
 
-              <div className="live-inspector-section">
-                <div className="live-pane-header">
-                  <span>Call Stack</span>
-                  {currentStep && (
-                    <span className="mono live-hint">
-                      depth {currentStep.depth}
-                    </span>
-                  )}
+              {(inspectorView === "visual" || inspectorView === "both") && (
+                <div className="live-inspector-section live-inspector-mem">
+                  <div className="live-inspector-body live-mem-body">
+                    <MemoryCanvas
+                      step={currentStep}
+                      prevStep={prevStep}
+                      selectedFrameIndex={selectedFrameIndex}
+                      onSelectFrame={setSelectedFrameIndex}
+                    />
+                  </div>
                 </div>
-                <div className="live-inspector-body">
-                  <CallStackPanel step={currentStep} />
-                </div>
-              </div>
+              )}
+
+              {(inspectorView === "tree" || inspectorView === "both") && (
+                <>
+                  <div className="live-inspector-section">
+                    <div className="live-pane-header">
+                      <span>Variables</span>
+                      {currentStep && (
+                        <span className="mono live-hint">
+                          frame{" "}
+                          {selectedFrameIndex !== null &&
+                          selectedFrameIndex < currentStep.frames.length
+                            ? currentStep.frames[selectedFrameIndex]?.name
+                            : currentStep.frames[currentStep.frames.length - 1]
+                                ?.name}
+                        </span>
+                      )}
+                    </div>
+                    <div className="live-inspector-body">
+                      <VariableInspector
+                        step={currentStep}
+                        changedNames={changedVars}
+                        selectedFrameIndex={selectedFrameIndex}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="live-inspector-section">
+                    <div className="live-pane-header">
+                      <span>Call Stack</span>
+                      {currentStep && (
+                        <span className="mono live-hint">
+                          depth {currentStep.depth}
+                        </span>
+                      )}
+                    </div>
+                    <div className="live-inspector-body">
+                      <CallStackPanel
+                        step={currentStep}
+                        selectedFrameIndex={selectedFrameIndex}
+                        onSelectFrame={setSelectedFrameIndex}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </aside>
           </>
         )}

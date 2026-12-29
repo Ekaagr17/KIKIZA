@@ -1,6 +1,7 @@
 /**
  * Pure trace-replay engine matching the real Python 3.14 PEP 669 trace schema
- * emitted by `apps/worker/sandbox/tracer.py`.
+ * emitted by `apps/worker/sandbox/tracer.py`, extended backward-compatibly with
+ * optional visual memory metadata for C/Java/Python pointer & heap diagrams.
  *
  * Security invariants:
  * - Treats every incoming trace field as untrusted data.
@@ -16,7 +17,18 @@ import {
 
 export type TraceEventKind = "line" | "call" | "return" | "exception";
 
-export type TraceValue =
+export interface TraceMemoryMeta {
+  /** Synthetic or formatted memory address (e.g. "0x7ffe01"). */
+  address?: string;
+  /** Target variable address ("0x7ffe01") or heap object ID ("obj_1"). */
+  points_to?: string;
+  /** Marks heap allocations or pointers invalidated by free() (dangling). */
+  freed?: boolean;
+  /** Source-language declared type (e.g. "int", "int *", "String", "int[]"). */
+  declared_type?: string;
+}
+
+export type TraceValueBody =
   | { kind: "none" }
   | { kind: "bool"; value: boolean }
   | { kind: "int"; value: number | string; truncated?: boolean }
@@ -28,19 +40,28 @@ export type TraceValue =
   | { kind: "function"; name: string }
   | { kind: "opaque"; type_name: string };
 
-export type HeapObject =
-  | {
-      kind: "list" | "tuple" | "set" | "frozenset";
-      length: number;
-      items: TraceValue[];
-      truncated: boolean;
-    }
-  | {
-      kind: "dict";
-      length: number;
-      entries: Array<[TraceValue, TraceValue]>;
-      truncated: boolean;
-    };
+export type TraceValue = TraceValueBody & TraceMemoryMeta;
+
+export interface SequenceHeapObject extends TraceMemoryMeta {
+  kind: "list" | "tuple" | "set" | "frozenset" | "array";
+  length: number;
+  items: TraceValue[];
+  truncated: boolean;
+}
+
+export interface MappingHeapObject extends TraceMemoryMeta {
+  kind: "dict" | "object" | "struct";
+  length: number;
+  entries: Array<[TraceValue, TraceValue]>;
+  truncated: boolean;
+  label?: string;
+}
+
+export type HeapObject = SequenceHeapObject | MappingHeapObject;
+
+export function isMappingHeapObject(obj: HeapObject): obj is MappingHeapObject {
+  return obj.kind === "dict" || obj.kind === "object" || obj.kind === "struct";
+}
 
 export interface TraceFrame {
   name: string;
@@ -84,26 +105,53 @@ const MAX_RENDER_LOCALS = 32;
 const MAX_RENDER_HEAP = 128;
 const MAX_RENDER_ITEMS = 25;
 const VALID_EVENTS = new Set<string>(["line", "call", "return", "exception"]);
+const SAFE_ADDR_RE = /^0x[0-9a-fA-F]{1,16}$/;
+const SAFE_OBJ_ID_RE = /^obj_[0-9]{1,6}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseMemoryMeta(raw: Record<string, unknown>): TraceMemoryMeta {
+  const meta: TraceMemoryMeta = {};
+  if (typeof raw.address === "string" && SAFE_ADDR_RE.test(raw.address)) {
+    meta.address = raw.address;
+  }
+  if (
+    typeof raw.points_to === "string" &&
+    (SAFE_OBJ_ID_RE.test(raw.points_to) || SAFE_ADDR_RE.test(raw.points_to))
+  ) {
+    meta.points_to = raw.points_to;
+  }
+  if (raw.freed === true) {
+    meta.freed = true;
+  } else if (raw.freed === false) {
+    meta.freed = false;
+  }
+  if (typeof raw.declared_type === "string" && raw.declared_type.trim()) {
+    meta.declared_type = sanitizeInlineLabel(raw.declared_type, 48);
+  }
+  return meta;
 }
 
 function parseTraceValue(raw: unknown): TraceValue {
   if (!isRecord(raw) || typeof raw.kind !== "string") {
     return { kind: "opaque", type_name: "invalid" };
   }
+  const meta = parseMemoryMeta(raw);
+
   switch (raw.kind) {
     case "none":
-      return { kind: "none" };
+      return { kind: "none", ...meta };
     case "bool":
-      return { kind: "bool", value: raw.value === true };
+      return { kind: "bool", value: raw.value === true, ...meta };
     case "int":
       if (typeof raw.value === "number" && Number.isFinite(raw.value)) {
         return {
           kind: "int",
           value: raw.value,
           truncated: raw.truncated === true,
+          ...meta,
         };
       }
       if (typeof raw.value === "string") {
@@ -111,21 +159,22 @@ function parseTraceValue(raw: unknown): TraceValue {
           kind: "int",
           value: sanitizeInlineLabel(raw.value, 64),
           truncated: raw.truncated === true,
+          ...meta,
         };
       }
-      return { kind: "opaque", type_name: "int" };
+      return { kind: "opaque", type_name: "int", ...meta };
     case "float":
       if (typeof raw.value === "number" && Number.isFinite(raw.value)) {
-        return { kind: "float", value: raw.value };
+        return { kind: "float", value: raw.value, ...meta };
       }
       if (
         raw.value === "NaN" ||
         raw.value === "Infinity" ||
         raw.value === "-Infinity"
       ) {
-        return { kind: "float", value: raw.value };
+        return { kind: "float", value: raw.value, ...meta };
       }
-      return { kind: "opaque", type_name: "float" };
+      return { kind: "opaque", type_name: "float", ...meta };
     case "str":
       return {
         kind: "str",
@@ -134,6 +183,7 @@ function parseTraceValue(raw: unknown): TraceValue {
           maxBytes: 1024,
         }).text,
         truncated: raw.truncated === true,
+        ...meta,
       };
     case "bytes":
       return {
@@ -142,29 +192,37 @@ function parseTraceValue(raw: unknown): TraceValue {
         length:
           typeof raw.length === "number" && raw.length >= 0 ? raw.length : 0,
         truncated: raw.truncated === true,
+        ...meta,
       };
     case "truncated":
       return {
         kind: "truncated",
         type_name: sanitizeInlineLabel(raw.type_name ?? "object", 48),
+        ...meta,
       };
     case "ref":
-      if (typeof raw.id === "string" && /^obj_[0-9]{1,6}$/.test(raw.id)) {
-        return { kind: "ref", id: raw.id };
+      if (typeof raw.id === "string" && SAFE_OBJ_ID_RE.test(raw.id)) {
+        return { kind: "ref", id: raw.id, ...meta };
       }
-      return { kind: "opaque", type_name: "ref" };
+      return { kind: "opaque", type_name: "ref", ...meta };
     case "function":
       return {
         kind: "function",
         name: sanitizeInlineLabel(raw.name ?? "function", 64),
+        ...meta,
       };
     case "opaque":
       return {
         kind: "opaque",
         type_name: sanitizeInlineLabel(raw.type_name ?? "object", 64),
+        ...meta,
       };
     default:
-      return { kind: "opaque", type_name: sanitizeInlineLabel(raw.kind, 32) };
+      return {
+        kind: "opaque",
+        type_name: sanitizeInlineLabel(raw.kind, 32),
+        ...meta,
+      };
   }
 }
 
@@ -173,12 +231,14 @@ function parseHeapObject(raw: unknown): HeapObject | null {
   const length =
     typeof raw.length === "number" && raw.length >= 0 ? raw.length : 0;
   const truncated = raw.truncated === true;
+  const meta = parseMemoryMeta(raw);
 
   if (
     raw.kind === "list" ||
     raw.kind === "tuple" ||
     raw.kind === "set" ||
-    raw.kind === "frozenset"
+    raw.kind === "frozenset" ||
+    raw.kind === "array"
   ) {
     const rawItems = Array.isArray(raw.items) ? raw.items : [];
     const items = rawItems
@@ -189,10 +249,11 @@ function parseHeapObject(raw: unknown): HeapObject | null {
       length,
       items,
       truncated: truncated || rawItems.length > MAX_RENDER_ITEMS,
+      ...meta,
     };
   }
 
-  if (raw.kind === "dict") {
+  if (raw.kind === "dict" || raw.kind === "object" || raw.kind === "struct") {
     const rawEntries = Array.isArray(raw.entries) ? raw.entries : [];
     const entries: Array<[TraceValue, TraceValue]> = [];
     for (const pair of rawEntries.slice(0, MAX_RENDER_ITEMS)) {
@@ -200,11 +261,17 @@ function parseHeapObject(raw: unknown): HeapObject | null {
         entries.push([parseTraceValue(pair[0]), parseTraceValue(pair[1])]);
       }
     }
+    const label =
+      typeof raw.label === "string" && raw.label.trim()
+        ? sanitizeInlineLabel(raw.label, 48)
+        : undefined;
     return {
-      kind: "dict",
+      kind: raw.kind,
       length,
       entries,
       truncated: truncated || rawEntries.length > MAX_RENDER_ITEMS,
+      ...(label ? { label } : {}),
+      ...meta,
     };
   }
 
@@ -309,7 +376,7 @@ export function parseExecutionTrace(raw: unknown): ParsedExecutionTrace | null {
     if (isRecord(s.heap)) {
       const heapEntries = Object.entries(s.heap).slice(0, MAX_RENDER_HEAP);
       for (const [oid, hVal] of heapEntries) {
-        if (!/^obj_[0-9]{1,6}$/.test(oid)) continue;
+        if (!SAFE_OBJ_ID_RE.test(oid)) continue;
         const parsedHeap = parseHeapObject(hVal);
         if (parsedHeap) heap[oid] = parsedHeap;
       }
@@ -448,8 +515,14 @@ export function valueTypeLabel(
   value: TraceValue,
   heap: Record<string, HeapObject>,
 ): string {
+  if (value.declared_type) {
+    return value.declared_type;
+  }
   if (value.kind === "ref") {
-    return heap[value.id]?.kind ?? "ref";
+    const obj = heap[value.id];
+    if (!obj) return "ref";
+    const objLabel = "label" in obj ? obj.label : undefined;
+    return obj.declared_type ?? objLabel ?? obj.kind;
   }
   if (value.kind === "opaque" || value.kind === "truncated") {
     return value.type_name;
@@ -466,7 +539,7 @@ export function formatTraceValueSummary(
   if (depth > 4) return "…";
   switch (value.kind) {
     case "none":
-      return "None";
+      return value.points_to ? `→ ${value.points_to}` : "None";
     case "bool":
       return value.value ? "True" : "False";
     case "int":
@@ -488,9 +561,12 @@ export function formatTraceValueSummary(
       }
       const obj = heap[value.id];
       if (!obj) return `[${value.id}]`;
+      if (obj.freed || value.freed) {
+        return `[dangling ${value.id}]`;
+      }
       const nextSeen = new Set(seen);
       nextSeen.add(value.id);
-      if (obj.kind === "dict") {
+      if (isMappingHeapObject(obj)) {
         const body = obj.entries
           .slice(0, 5)
           .map(
@@ -498,10 +574,11 @@ export function formatTraceValueSummary(
               `${formatTraceValueSummary(k, heap, nextSeen, depth + 1)}: ${formatTraceValueSummary(v, heap, nextSeen, depth + 1)}`,
           )
           .join(", ");
-        return `{${body}${obj.truncated || obj.entries.length > 5 ? ", …" : ""}}`;
+        const prefix = obj.label ? `${obj.label} ` : "";
+        return `${prefix}{${body}${obj.truncated || obj.entries.length > 5 ? ", …" : ""}}`;
       }
       const [open, close] =
-        obj.kind === "list"
+        obj.kind === "list" || obj.kind === "array"
           ? ["[", "]"]
           : obj.kind === "tuple"
             ? ["(", ")"]
@@ -515,27 +592,60 @@ export function formatTraceValueSummary(
   }
 }
 
+export type VarChangeKind = "new" | "mutated";
+
+/**
+ * Resolve the pointer/reference target ID for a TraceValue, preferring explicit `points_to`
+ * and falling back to Python `ref` IDs (`obj_N`).
+ */
+export function resolvePointerTarget(value: TraceValue): string | null {
+  if (value.points_to) return value.points_to;
+  if (value.kind === "ref") return value.id;
+  return null;
+}
+
+/**
+ * Classify variables in `frameIndex` (defaults to the active top frame) as newly created
+ * (`"new"`) or mutated (`"mutated"`) between `prevStep` and `currStep`.
+ */
+export function diffFrameVarStates(
+  prevStep: TraceStep | null,
+  currStep: TraceStep | null,
+  frameIndex?: number,
+): Map<string, VarChangeKind> {
+  const states = new Map<string, VarChangeKind>();
+  if (!currStep || currStep.frames.length === 0) return states;
+  const idx =
+    frameIndex !== undefined
+      ? Math.min(Math.max(0, frameIndex), currStep.frames.length - 1)
+      : currStep.frames.length - 1;
+  const currFrame = currStep.frames[idx];
+  if (!currFrame) return states;
+  const prevFrame = prevStep?.frames[idx] ?? null;
+
+  for (const [name, val] of Object.entries(currFrame.locals)) {
+    const prevVal = prevFrame?.locals[name];
+    if (!prevVal) {
+      states.set(name, "new");
+      continue;
+    }
+    const currSummary = formatTraceValueSummary(val, currStep.heap);
+    const prevSummary = formatTraceValueSummary(prevVal, prevStep?.heap ?? {});
+    if (
+      prevSummary !== currSummary ||
+      val.kind !== prevVal.kind ||
+      Boolean(val.freed) !== Boolean(prevVal.freed) ||
+      val.points_to !== prevVal.points_to
+    ) {
+      states.set(name, "mutated");
+    }
+  }
+  return states;
+}
+
 export function diffChangedLocals(
   prevStep: TraceStep | null,
   currStep: TraceStep | null,
 ): Set<string> {
-  const changed = new Set<string>();
-  if (!currStep) return changed;
-  const currFrame = currStep.frames[currStep.frames.length - 1];
-  if (!currFrame) return changed;
-  const prevFrame = prevStep?.frames[prevStep.frames.length - 1] ?? null;
-
-  for (const [name, val] of Object.entries(currFrame.locals)) {
-    const currSummary = formatTraceValueSummary(val, currStep.heap);
-    const prevVal = prevFrame?.locals[name];
-    if (!prevVal) {
-      changed.add(name);
-      continue;
-    }
-    const prevSummary = formatTraceValueSummary(prevVal, prevStep?.heap ?? {});
-    if (prevSummary !== currSummary || val.kind !== prevVal.kind) {
-      changed.add(name);
-    }
-  }
-  return changed;
+  return new Set(diffFrameVarStates(prevStep, currStep).keys());
 }

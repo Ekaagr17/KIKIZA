@@ -17,6 +17,7 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import {
+  Compartment,
   EditorState,
   RangeSet,
   RangeSetBuilder,
@@ -182,6 +183,7 @@ export interface CodeEditorProps {
   onRunShortcut?: () => void;
   onTraceShortcut?: () => void;
   ariaLabel?: string;
+  language?: "python" | "c" | "java";
 }
 
 export function CodeEditor({
@@ -193,9 +195,11 @@ export function CodeEditor({
   onRunShortcut,
   onTraceShortcut,
   ariaLabel = "Python code editor",
+  language = "python",
 }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const langCompartmentRef = useRef(new Compartment());
   const callbacksRef = useRef({
     onChange,
     onToggleBreakpoint,
@@ -240,7 +244,7 @@ export function CodeEditor({
         drawSelection(),
         indentOnInput(),
         bracketMatching(),
-        python(),
+        langCompartmentRef.current.of(language === "python" ? python() : []),
         syntaxHighlighting(praxisHighlightStyle),
         praxisTheme,
         activeLineField,
@@ -312,6 +316,17 @@ export function CodeEditor({
       });
     }
   }, [activeLine]);
+
+  // Sync language extension when switching between Python, C, and Java.
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: langCompartmentRef.current.reconfigure(
+        language === "python" ? python() : [],
+      ),
+    });
+  }, [language]);
 
   // Sync breakpoint gutter dots.
   useEffect(() => {

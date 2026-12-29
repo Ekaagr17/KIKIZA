@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   formatTraceValueSummary,
+  isMappingHeapObject,
   valueTypeLabel,
   type HeapObject,
   type TraceStep,
@@ -12,6 +13,7 @@ import {
 interface VariableInspectorProps {
   step: TraceStep | null;
   changedNames: ReadonlySet<string>;
+  selectedFrameIndex?: number | null;
 }
 
 function HeapValueDetail({
@@ -49,7 +51,7 @@ function HeapValueDetail({
   const nextSeen = new Set(seen);
   nextSeen.add(value.id);
 
-  if (obj.kind === "dict") {
+  if (isMappingHeapObject(obj)) {
     return (
       <ul className="var-nested-list">
         {obj.entries.map(([k, v], idx) => (
@@ -98,9 +100,19 @@ function HeapValueDetail({
 export function VariableInspector({
   step,
   changedNames,
+  selectedFrameIndex = null,
 }: VariableInspectorProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const activeFrame = step?.frames[step.frames.length - 1] ?? null;
+  const frameCount = step?.frames.length ?? 0;
+  const activeIdx =
+    frameCount === 0
+      ? 0
+      : selectedFrameIndex !== null &&
+          selectedFrameIndex >= 0 &&
+          selectedFrameIndex < frameCount
+        ? selectedFrameIndex
+        : frameCount - 1;
+  const activeFrame = step?.frames[activeIdx] ?? null;
   const entries = activeFrame ? Object.entries(activeFrame.locals) : [];
   const heap = step?.heap ?? {};
 
@@ -137,6 +149,8 @@ export function VariableInspector({
         const typeLabel = valueTypeLabel(val, heap);
         const isRef = val.kind === "ref";
         const refId = isRef ? val.id : null;
+        const isFreed =
+          Boolean(val.freed) || (refId !== null && Boolean(heap[refId]?.freed));
         const isAliased = refId !== null && (aliasCounts.get(refId) ?? 0) > 1;
         const isOpen = expanded[name] === true;
         const summary = formatTraceValueSummary(val, heap);
@@ -145,14 +159,26 @@ export function VariableInspector({
         return (
           <li
             key={name}
-            className={isChanged ? "var-row var-row-changed" : "var-row"}
+            className={[
+              "var-row",
+              isChanged ? "var-row-changed" : "",
+              isFreed ? "mem-var-freed" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
             <div className="var-row-head">
               <div className="var-name-group">
                 <span className="var-name mono">{name}</span>
                 <span className="var-type mono">{typeLabel}</span>
+                {val.address && (
+                  <span className="mono mem-addr">{val.address}</span>
+                )}
                 {isChanged && (
                   <span className="var-badge-changed">changed</span>
+                )}
+                {isFreed && (
+                  <span className="mem-chip mem-chip-freed">freed</span>
                 )}
                 {refId && (
                   <span
