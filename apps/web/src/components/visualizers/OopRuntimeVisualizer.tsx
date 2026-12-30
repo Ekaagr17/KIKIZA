@@ -134,7 +134,7 @@ export function OopRuntimeVisualizer({
                   <div
                     key={line}
                     className="mono"
-                    style={{ fontSize: "0.86rem", color: "#f8fafc" }}
+                    style={{ fontSize: "0.86rem", color: "#f7f8fc" }}
                   >
                     {line}
                   </div>

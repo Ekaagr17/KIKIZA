@@ -213,15 +213,15 @@ test("completes Cycle 2/3 E2E flows, cross-student isolation, fail-closed checks
     await expect(firstSubjectCard).toBeVisible();
     await firstSubjectCard.click();
 
-    const difficultyGroup = alicePage.getByRole("group", {
+    const difficultyGroup = alicePage.getByRole("radiogroup", {
       name: "Filter by difficulty",
     });
-    const easyChip = difficultyGroup.getByRole("button", {
+    const easyChip = difficultyGroup.getByRole("radio", {
       name: "Easy",
       exact: true,
     });
     await easyChip.click();
-    await expect(easyChip).toHaveAttribute("aria-pressed", "true");
+    await expect(easyChip).toHaveAttribute("aria-checked", "true");
 
     const bankPanel = alicePage.locator("#panel-bank");
     const firstQuestionCard = bankPanel.locator("article").first();

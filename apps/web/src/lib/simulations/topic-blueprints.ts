@@ -7011,15 +7011,304 @@ const ENTRIES: TopicBlueprint[] = [
 const ALL_ENTRIES: TopicBlueprint[] = [
   ...ENTRIES,
   ...V10_SPECIALIZATION_BLUEPRINTS,
+  {
+    topicSlug: "ec-6-workspace",
+    subjectCode: "EC-6",
+    headline: "Exploratory Project Milestone Workflow",
+    operationSummary:
+      "Track problem framing, prototype iteration, evidence gathering, and final presentation.",
+    simulatorId: "concept-flow",
+    inputSummary: [
+      { label: "Course", value: "EC-6" },
+      { label: "Format", value: "Exploratory" },
+      { label: "Stages", value: "4 phases" },
+    ],
+    conceptFlow: {
+      title: "Exploratory-6 Milestone Flow",
+      inputPills: [
+        { label: "Course", value: "EC-6" },
+        { label: "Format", value: "Exploratory" },
+      ],
+      codeTitle: "Milestone Workflow",
+      codeLines: [
+        "1. frame_problem(scope, criteria)",
+        "2. build_prototype(iteration)",
+        "3. collect_evidence(metrics, feedback)",
+        "4. present_findings(artifact, reflection)",
+      ],
+      nodes: [
+        { id: "p1", label: "Scope", sublabel: "Problem", x: 110, y: 120 },
+        { id: "p2", label: "Build", sublabel: "Prototype", x: 260, y: 120 },
+        { id: "p3", label: "Verify", sublabel: "Evidence", x: 410, y: 120 },
+        { id: "p4", label: "Review", sublabel: "Demo", x: 560, y: 120 },
+      ],
+      edges: [
+        { from: "p1", to: "p2", label: "brief" },
+        { from: "p2", to: "p3", label: "demo" },
+        { from: "p3", to: "p4", label: "report" },
+      ],
+      steps: [
+        {
+          headline:
+            "Define a focused exploratory question and success criteria",
+          activeNodes: ["p1"],
+          completedNodes: [],
+          activeEdge: null,
+          metrics: [{ label: "Stage", value: "1 / 4" }],
+          activeCodeLine: 1,
+        },
+        {
+          headline: "Iterate rapidly on a working artifact or study",
+          activeNodes: ["p2"],
+          completedNodes: ["p1"],
+          activeEdge: { from: "p1", to: "p2", token: "brief" },
+          metrics: [{ label: "Stage", value: "2 / 4" }],
+          activeCodeLine: 2,
+        },
+        {
+          headline: "Evaluate results against evidence and mentor feedback",
+          activeNodes: ["p3"],
+          completedNodes: ["p1", "p2"],
+          activeEdge: { from: "p2", to: "p3", token: "demo" },
+          metrics: [{ label: "Stage", value: "3 / 4" }],
+          activeCodeLine: 3,
+        },
+        {
+          headline: "Deliver final presentation and documented takeaways",
+          activeNodes: ["p4"],
+          completedNodes: ["p1", "p2", "p3"],
+          activeEdge: { from: "p3", to: "p4", token: "report" },
+          metrics: [{ label: "Stage", value: "4 / 4" }],
+          activeCodeLine: 4,
+        },
+      ],
+    },
+  },
+  {
+    topicSlug: "proj4146-workspace",
+    subjectCode: "PROJ4146",
+    headline: "Capstone Project Phase-2 Execution Pipeline",
+    operationSummary:
+      "Progress from Phase-1 baseline through implementation, validation, and final defense.",
+    simulatorId: "concept-flow",
+    inputSummary: [
+      { label: "Course", value: "PROJ4146" },
+      { label: "Phase", value: "Phase-2" },
+      { label: "Deliverable", value: "Final defense" },
+    ],
+    conceptFlow: {
+      title: "Capstone Phase-2 Pipeline",
+      inputPills: [
+        { label: "Course", value: "PROJ4146" },
+        { label: "Phase", value: "Phase-2" },
+      ],
+      codeTitle: "Capstone Pipeline",
+      codeLines: [
+        "1. integrate_modules(baseline, features)",
+        "2. run_evaluation(benchmarks, tests)",
+        "3. author_dissertation(results, limits)",
+        "4. defend_capstone(demo, viva)",
+      ],
+      nodes: [
+        { id: "c1", label: "Integrate", sublabel: "Codebase", x: 110, y: 120 },
+        { id: "c2", label: "Evaluate", sublabel: "Metrics", x: 260, y: 120 },
+        { id: "c3", label: "Report", sublabel: "Thesis", x: 410, y: 120 },
+        { id: "c4", label: "Defense", sublabel: "Viva", x: 560, y: 120 },
+      ],
+      edges: [
+        { from: "c1", to: "c2", label: "build" },
+        { from: "c2", to: "c3", label: "data" },
+        { from: "c3", to: "c4", label: "draft" },
+      ],
+      steps: [
+        {
+          headline:
+            "Merge Phase-1 architecture into the complete working build",
+          activeNodes: ["c1"],
+          completedNodes: [],
+          activeEdge: null,
+          metrics: [{ label: "Phase", value: "Integration" }],
+          activeCodeLine: 1,
+        },
+        {
+          headline: "Benchmark correctness, latency, and edge-case resilience",
+          activeNodes: ["c2"],
+          completedNodes: ["c1"],
+          activeEdge: { from: "c1", to: "c2", token: "build" },
+          metrics: [{ label: "Phase", value: "Verification" }],
+          activeCodeLine: 2,
+        },
+        {
+          headline: "Document findings, trade-offs, and limitations clearly",
+          activeNodes: ["c3"],
+          completedNodes: ["c1", "c2"],
+          activeEdge: { from: "c2", to: "c3", token: "data" },
+          metrics: [{ label: "Phase", value: "Report" }],
+          activeCodeLine: 3,
+        },
+        {
+          headline: "Present live system demo and answer panel questions",
+          activeNodes: ["c4"],
+          completedNodes: ["c1", "c2", "c3"],
+          activeEdge: { from: "c3", to: "c4", token: "draft" },
+          metrics: [{ label: "Phase", value: "Complete" }],
+          activeCodeLine: 4,
+        },
+      ],
+    },
+  },
 ];
 
-export const TOPIC_BLUEPRINTS: Record<string, TopicBlueprint> =
-  Object.fromEntries(ALL_ENTRIES.map((entry) => [entry.topicSlug, entry]));
+// Dedicated engine upgrades for Greedy/Huffman and Physics (PHYS 1036)
+const DEDICATED_OVERRIDES: Record<string, Partial<TopicBlueprint>> = {
+  "cseg3053-u3": {
+    simulatorId: "greedy-huffman",
+    headline: "Huffman Coding & Greedy Min-Heap",
+    inputSummary: [
+      { label: "Symbols", value: "A:45 B:13 C:12 D:16 E:9 F:5" },
+      { label: "Strategy", value: "Greedy min-heap" },
+    ],
+  },
+  "phys1036-u1": {
+    simulatorId: "physics-derivation",
+    initialMode: "optical-fibre",
+    headline: "Lasers, Einstein Relations & Optical Fibre TIR",
+    inputSummary: [
+      { label: "Course", value: "PHYS1036" },
+      { label: "Core n1", value: "1.50" },
+      { label: "Cladding n2", value: "1.48" },
+    ],
+  },
+  "phys1036-u2": {
+    simulatorId: "physics-derivation",
+    initialMode: "em-wave",
+    headline: "Electromagnetic Plane Waves & Maxwell Equations",
+    inputSummary: [
+      { label: "Course", value: "PHYS1036" },
+      { label: "Unit", value: "Electro-Magnetics" },
+    ],
+  },
+  "phys1036-u3": {
+    simulatorId: "physics-derivation",
+    initialMode: "quantum-well",
+    headline: "Quantum Mechanics & 1D Infinite Potential Well",
+    inputSummary: [
+      { label: "Course", value: "PHYS1036" },
+      { label: "Unit", value: "Quantum Mechanics" },
+    ],
+  },
+  "phys1036-u4": {
+    simulatorId: "physics-derivation",
+    initialMode: "pn-junction",
+    headline: "Semiconductor Physics & PN Junction Biasing",
+    inputSummary: [
+      { label: "Course", value: "PHYS1036" },
+      { label: "Unit", value: "Semiconductors" },
+    ],
+  },
+};
 
-export const ALL_KIKIZA_V6_TOPIC_SLUGS: readonly string[] = ALL_ENTRIES.map(
-  (entry) => entry.topicSlug,
-);
+export const TOPIC_BLUEPRINTS: Record<string, TopicBlueprint> =
+  Object.fromEntries(
+    ALL_ENTRIES.map((entry) => {
+      const ov = DEDICATED_OVERRIDES[entry.topicSlug];
+      return [entry.topicSlug, ov ? { ...entry, ...ov } : entry];
+    }),
+  );
+
+export const ALL_KIKIZA_V6_TOPIC_SLUGS: readonly string[] =
+  Object.keys(TOPIC_BLUEPRINTS);
+
+function titleFromSlugPart(part: string): string {
+  return part
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
 
 export function getTopicBlueprint(topicSlug: string): TopicBlueprint | null {
-  return TOPIC_BLUEPRINTS[topicSlug] ?? null;
+  const exact = TOPIC_BLUEPRINTS[topicSlug];
+  if (exact) return exact;
+
+  // Resolve granular child topic `<rootSlug>--<partSlug>` into a tailored blueprint.
+  const sep = topicSlug.indexOf("--");
+  if (sep <= 0) return null;
+  const rootSlug = topicSlug.slice(0, sep);
+  const partSlug = topicSlug.slice(sep + 2);
+  const base = TOPIC_BLUEPRINTS[rootSlug];
+  if (!base) return null;
+
+  const partLabel = titleFromSlugPart(partSlug);
+  const lower = partSlug.toLowerCase();
+
+  let simulatorId = base.simulatorId;
+  let initialMode = base.initialMode;
+
+  if (lower.includes("huffman") || lower.includes("greedy")) {
+    simulatorId = "greedy-huffman";
+    initialMode = undefined;
+  } else if (lower.includes("dijkstra")) {
+    simulatorId = "graph-algorithms";
+    initialMode = "dijkstra";
+  } else if (
+    lower.includes("kruskal") ||
+    lower.includes("prim") ||
+    lower.includes("spanning")
+  ) {
+    simulatorId = "graph-algorithms";
+    initialMode = lower.includes("kruskal") ? "kruskal" : "prim";
+  } else if (lower.includes("longest-common") || lower.includes("lcs")) {
+    simulatorId = "dynamic-programming";
+    initialMode = "lcs";
+  } else if (lower.includes("knapsack") && !lower.includes("fractional")) {
+    simulatorId = "dynamic-programming";
+    initialMode = "knapsack-01";
+  } else if (base.subjectCode === "PHYS1036") {
+    simulatorId = "physics-derivation";
+    if (lower.includes("laser") || lower.includes("einstein")) {
+      initialMode = "einstein-laser";
+    } else if (
+      lower.includes("fibre") ||
+      lower.includes("fiber") ||
+      lower.includes("numerical-aperture")
+    ) {
+      initialMode = "optical-fibre";
+    } else if (lower.includes("photoelectric") || lower.includes("photon")) {
+      initialMode = "photoelectric";
+    } else if (
+      lower.includes("quantum") ||
+      lower.includes("well") ||
+      lower.includes("schrodinger")
+    ) {
+      initialMode = "quantum-well";
+    } else if (
+      lower.includes("junction") ||
+      lower.includes("diode") ||
+      lower.includes("semiconductor")
+    ) {
+      initialMode = "pn-junction";
+    } else if (
+      lower.includes("maxwell") ||
+      lower.includes("electro") ||
+      lower.includes("wave")
+    ) {
+      initialMode = "em-wave";
+    }
+  }
+
+  return {
+    ...base,
+    topicSlug,
+    headline: partLabel,
+    simulatorId,
+    initialMode,
+    inputSummary:
+      base.inputSummary.length > 0
+        ? base.inputSummary
+        : [
+            { label: "Course", value: base.subjectCode },
+            { label: "Topic", value: partLabel },
+          ],
+  };
 }

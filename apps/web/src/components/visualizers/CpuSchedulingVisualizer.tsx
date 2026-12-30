@@ -18,7 +18,7 @@ const ALGOS: ReadonlyArray<{ id: SchedulingAlgorithm; label: string }> = [
 
 function colorForPid(pid: string): string {
   if (pid === "IDLE") return "#1e293b";
-  const palette = ["#38bdf8", "#10b981", "#f59e0b", "#60a5fa"];
+  const palette = ["#ff1e42", "#00e676", "#ffe600", "#00e5ff"];
   const num = Number.parseInt(pid.replace(/\D/g, ""), 10);
   if (Number.isFinite(num) && num >= 1) {
     return palette[(num - 1) % palette.length]!;
@@ -214,7 +214,7 @@ export function CpuSchedulingVisualizer() {
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: seg.pid === "IDLE" ? "#a1a1aa" : "#09090b",
+                  color: seg.pid === "IDLE" ? "#b4b9d0" : "#0c0d14",
                   fontWeight: 600,
                   fontSize: "0.82rem",
                 }}

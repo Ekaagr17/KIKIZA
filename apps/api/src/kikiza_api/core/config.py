@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # Optional at import/OpenAPI-export time; required for DB readiness and migrations.
     database_url: str | None = None
     database_connect_timeout_seconds: int = Field(default=3, ge=1, le=30)
+    database_pool_size: int = Field(default=5, ge=1, le=50)
+    database_max_overflow: int = Field(default=5, ge=0, le=50)
+    database_pool_recycle_seconds: int = Field(default=300, ge=30, le=3600)
 
     # Session & cookie security (fail closed in production).
     kikiza_cookie_secure: bool = False
@@ -53,6 +56,9 @@ class Settings(BaseSettings):
     kikiza_rl_change_pw_window_seconds: int = Field(default=900, ge=10, le=86400)
     kikiza_rl_practice_check_ip_max: int = Field(default=60, ge=1, le=1000)
     kikiza_rl_practice_check_window_seconds: int = Field(default=60, ge=10, le=3600)
+    kikiza_rl_ai_tutor_per_min: int = Field(default=15, ge=1, le=120)
+    kikiza_rl_ai_tutor_per_day: int = Field(default=100, ge=1, le=2000)
+    kikiza_rl_ai_tutor_max_chars: int = Field(default=4000, ge=100, le=16000)
 
     # Publication policy gate: students normally see ONLY approved/published content.
     # Local authored preview allows isolated non-production integration testing of

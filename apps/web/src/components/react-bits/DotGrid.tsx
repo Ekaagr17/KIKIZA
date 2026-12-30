@@ -20,7 +20,7 @@ export function DotGrid({
   dotSize = 1.6,
   gap = 26,
   baseColor = "rgba(148, 163, 184, 0.22)",
-  activeColor = "rgba(34, 197, 94, 0.72)",
+  activeColor = "rgba(0, 230, 118, 0.72)",
   proximity = 128,
 }: DotGridProps) {
   const wrapRef = useRef<HTMLDivElement>(null);

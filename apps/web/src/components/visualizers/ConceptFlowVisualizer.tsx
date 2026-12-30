@@ -19,40 +19,40 @@ function tonePalette(
   if (isActive) {
     if (tone === "amber") {
       return {
-        fill: "rgba(245, 158, 11, 0.24)",
-        stroke: "#f59e0b",
-        text: "#f8fafc",
+        fill: "rgba(255, 230, 0, 0.24)",
+        stroke: "#ffe600",
+        text: "#f7f8fc",
       };
     }
     if (tone === "green") {
       return {
-        fill: "rgba(16, 185, 129, 0.24)",
-        stroke: "#10b981",
-        text: "#f8fafc",
+        fill: "rgba(0, 230, 118, 0.24)",
+        stroke: "#00e676",
+        text: "#f7f8fc",
       };
     }
     if (tone === "red") {
       return {
-        fill: "rgba(244, 63, 94, 0.22)",
-        stroke: "#f43f5e",
-        text: "#f8fafc",
+        fill: "rgba(255, 42, 133, 0.22)",
+        stroke: "#ff2a85",
+        text: "#f7f8fc",
       };
     }
     return {
-      fill: "rgba(56, 189, 248, 0.22)",
-      stroke: "#38bdf8",
-      text: "#f8fafc",
+      fill: "rgba(255, 30, 66, 0.22)",
+      stroke: "#ff1e42",
+      text: "#f7f8fc",
     };
   }
   if (isDone) {
     return {
-      fill: "rgba(16, 185, 129, 0.12)",
-      stroke: "rgba(16, 185, 129, 0.65)",
+      fill: "rgba(0, 230, 118, 0.12)",
+      stroke: "rgba(0, 230, 118, 0.65)",
       text: "#cbd5e1",
     };
   }
   return {
-    fill: "#131c2d",
+    fill: "#1e2130",
     stroke: "rgba(148, 163, 184, 0.28)",
     text: "#cbd5e1",
   };
@@ -125,7 +125,7 @@ export function ConceptFlowVisualizer({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#848aa6" />
               </marker>
               <marker
                 id={arrowActiveId}
@@ -136,7 +136,7 @@ export function ConceptFlowVisualizer({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ff1e42" />
               </marker>
             </defs>
 
@@ -164,7 +164,7 @@ export function ConceptFlowVisualizer({
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke={isAct ? "#38bdf8" : "#475569"}
+                    stroke={isAct ? "#ff1e42" : "#848aa6"}
                     strokeWidth={isAct ? 2.6 : 1.6}
                     markerEnd={`url(#${isAct ? arrowActiveId : arrowId})`}
                     className={styles.svgTransition}
@@ -177,7 +177,7 @@ export function ConceptFlowVisualizer({
                         width={68}
                         height={18}
                         rx={9}
-                        fill="#38bdf8"
+                        fill="#ff1e42"
                       />
                       <text
                         x={mx}
@@ -197,7 +197,7 @@ export function ConceptFlowVisualizer({
                         x={mx}
                         y={my - 7}
                         textAnchor="middle"
-                        fill="#94a3b8"
+                        fill="#b4b9d0"
                         fontSize={9.5}
                         fontFamily="var(--font-mono)"
                       >
@@ -244,7 +244,7 @@ export function ConceptFlowVisualizer({
                       x={node.x}
                       y={node.y + 13}
                       textAnchor="middle"
-                      fill="#94a3b8"
+                      fill="#b4b9d0"
                       fontSize={9.2}
                       fontFamily="var(--font-mono)"
                     >

@@ -96,7 +96,7 @@ const breakpointField = StateField.define<RangeSet<GutterMarker>>({
 });
 
 const kikizaHighlightStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: "#d8a657", fontWeight: "500" },
+  { tag: tags.keyword, color: "#ffe600", fontWeight: "500" },
   { tag: [tags.name, tags.deleted, tags.macroName], color: "#f4f4f5" },
   { tag: [tags.function(tags.variableName), tags.labelName], color: "#8ab4f8" },
   { tag: [tags.definition(tags.variableName)], color: "#e4e4e7" },
@@ -124,7 +124,7 @@ const kikizaTheme = EditorView.theme(
     },
     ".cm-content": {
       padding: "0.75rem 0",
-      caretColor: "#d8a657",
+      caretColor: "#ffe600",
     },
     ".cm-gutters": {
       backgroundColor: "#0b0b0e",
@@ -140,7 +140,7 @@ const kikizaTheme = EditorView.theme(
     },
     ".cm-exec-active-line": {
       backgroundColor: "rgba(216, 166, 87, 0.16) !important",
-      boxShadow: "inset 3px 0 0 #d8a657",
+      boxShadow: "inset 3px 0 0 #ffe600",
     },
     ".cm-bp-gutter": {
       width: "16px",

@@ -7,6 +7,8 @@ import type {
   PracticeQuestionPublic,
   TopicDetailResponse,
 } from "@kikiza/contracts";
+import { Drawer } from "@astryxdesign/core/Drawer";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAuth } from "@/components/AuthProvider";
 import { CodingExercisePanel } from "@/components/kikiza-live/CodingExercisePanel";
 import { KikizaLiveWorkbench } from "@/components/kikiza-live/KikizaLiveWorkbench";
@@ -75,11 +77,14 @@ function writeLocalCompletion(slug: string, completed: boolean): void {
 export function TopicWorkspace({
   topic,
   questions,
+  unitTopics = [],
 }: {
   topic: TopicDetailResponse;
   questions: PracticeQuestionPublic[];
+  unitTopics?: ReadonlyArray<{ slug: string; title: string }>;
 }) {
   const { user, csrfToken, isLoading: authLoading } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const grouped = useMemo(() => {
     const byPillar: Record<string, ContentBlockResponse[]> = {
@@ -352,23 +357,162 @@ export function TopicWorkspace({
 
   return (
     <div className="workspace-container">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link href="/learn">Semesters</Link>
-        <span aria-hidden="true">/</span>
-        <Link href={`/learn/subjects/${topic.subject_slug}`}>
-          {topic.subject_title}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span>Unit {topic.unit_number}</span>
-        {topic.parent_topic_slug && (
-          <>
-            <span aria-hidden="true">/</span>
-            <Link href={`/learn/topics/${topic.parent_topic_slug}`}>
-              {topic.parent_topic_title ?? topic.parent_topic_slug}
-            </Link>
-          </>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.75rem",
+          marginBottom: "0.5rem",
+        }}
+      >
+        <nav
+          className="breadcrumb"
+          aria-label="Breadcrumb"
+          style={{ margin: 0 }}
+        >
+          <Link href="/learn">Semesters</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/learn#semester-${topic.semester_number}`}>
+            Sem {topic.semester_number}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/learn/subjects/${topic.subject_slug}`}>
+            {topic.subject_title}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            href={`/learn/subjects/${topic.subject_slug}/units/${topic.unit_number}`}
+          >
+            Unit {topic.unit_number}
+          </Link>
+          {topic.parent_topic_slug && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href={`/learn/topics/${topic.parent_topic_slug}`}>
+                {topic.parent_topic_title ?? topic.parent_topic_slug}
+              </Link>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span>{topic.title}</span>
+        </nav>
+
+        {unitTopics.length > 1 && (
+          <button
+            type="button"
+            className="action-button"
+            onClick={() => setDrawerOpen(true)}
+            data-testid="unit-topics-drawer-trigger"
+          >
+            Unit topics ({unitTopics.length})
+          </button>
         )}
-      </nav>
+      </div>
+
+      {unitTopics.length > 1 && (
+        <Drawer
+          isOpen={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          side="end"
+          width={320}
+          label={`Unit ${topic.unit_number} topics`}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingBottom: "14px",
+              borderBottom: "1px solid var(--border)",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "15px",
+                fontWeight: 600,
+                color: "var(--text-primary)",
+              }}
+            >
+              Unit {topic.unit_number} topics
+            </span>
+            <button
+              type="button"
+              aria-label="Close unit topics"
+              onClick={() => setDrawerOpen(false)}
+              style={{
+                appearance: "none",
+                border: "1px solid var(--border)",
+                borderRadius: "8px",
+                background: "transparent",
+                color: "var(--text-secondary)",
+                width: "32px",
+                height: "32px",
+                cursor: "pointer",
+                fontSize: "18px",
+                lineHeight: 1,
+              }}
+            >
+              ×
+            </button>
+          </div>
+          <nav
+            aria-label={`Sibling topics in Unit ${topic.unit_number}`}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+              padding: "14px 0",
+            }}
+          >
+            {unitTopics.map((item, idx) => {
+              const isCurrent = item.slug === topic.slug;
+              return (
+                <Link
+                  key={item.slug}
+                  href={`/learn/topics/${item.slug}`}
+                  onClick={() => setDrawerOpen(false)}
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    gap: "10px",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    textDecoration: "none",
+                    fontSize: "14px",
+                    fontWeight: isCurrent ? 500 : 400,
+                    color: isCurrent
+                      ? "var(--text-primary)"
+                      : "var(--text-secondary)",
+                    background: isCurrent
+                      ? "var(--accent-ui-tint)"
+                      : "transparent",
+                    borderLeft: isCurrent
+                      ? "2px solid var(--accent)"
+                      : "2px solid transparent",
+                  }}
+                >
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: "12px",
+                      color: isCurrent
+                        ? "var(--accent-hover)"
+                        : "var(--text-muted)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span>{item.title}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </Drawer>
+      )}
 
       <header className="topic-header">
         <div className="topic-header-main">
@@ -463,7 +607,7 @@ export function TopicWorkspace({
                   href={`/learn/topics/${sub.slug}`}
                   className="prereq-link-chip"
                 >
-                  {sub.title} →
+                  <MathText text={sub.title} />
                 </Link>
               </li>
             ))}
@@ -471,32 +615,32 @@ export function TopicWorkspace({
         </nav>
       )}
 
-      <div
-        className="tab-bar"
-        role="tablist"
-        aria-label="Topic learning modules"
-      >
-        {availableTabs.map((tab) => {
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
+      <div className="tab-bar">
+        <TabList
+          role="tablist"
+          aria-label="Topic learning modules"
+          value={activeTab}
+          onChange={(val) => setActiveTab(val as WorkspaceTabId)}
+          hasDivider={false}
+          size="lg"
+        >
+          {availableTabs.map((tab) => (
+            <Tab
               key={tab.id}
-              type="button"
-              role="tab"
               id={`tab-${tab.id}`}
-              aria-selected={isSelected}
-              aria-controls={`panel-${tab.id}`}
-              className={isSelected ? "tab-button tab-active" : "tab-button"}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              <span>{tab.label}</span>
-              {typeof tab.count === "number" && (
-                <span className="tab-count">{tab.count}</span>
-              )}
-              {tab.planned && <span className="tab-planned">Soon</span>}
-            </button>
-          );
-        })}
+              value={tab.id}
+              label={tab.label}
+              panelId={`panel-${tab.id}`}
+              endContent={
+                typeof tab.count === "number" ? (
+                  <span className="tab-count">{tab.count}</span>
+                ) : tab.planned ? (
+                  <span className="tab-planned">Soon</span>
+                ) : undefined
+              }
+            />
+          ))}
+        </TabList>
       </div>
 
       {activeTab === "learn" && (

@@ -25,7 +25,7 @@ export function NeuralNetVisualizer() {
 
   const ev = useMemo(() => evaluateNeuron(state), [state]);
   const intensity = Math.min(1, Math.max(0.08, Math.abs(ev.output)));
-  const edgeColor = (w: number) => (w >= 0 ? "#34d399" : "#f87171");
+  const edgeColor = (w: number) => (w >= 0 ? "#00e676" : "#ff2a85");
   const edgeWidth = (w: number) =>
     Math.max(1.5, Math.min(7, Math.abs(w) * 2.2));
 
@@ -90,7 +90,7 @@ export function NeuralNetVisualizer() {
             y1={105}
             x2={530}
             y2={105}
-            stroke="#7aa2f7"
+            stroke="#00e5ff"
             strokeWidth={3}
           />
 
@@ -120,7 +120,7 @@ export function NeuralNetVisualizer() {
             cy={60}
             r={28}
             fill="#18181f"
-            stroke="#7aa2f7"
+            stroke="#00e5ff"
             strokeWidth={2}
           />
           <text x={100} y={56} textAnchor="middle" fill="#9ca3af" fontSize={10}>
@@ -142,7 +142,7 @@ export function NeuralNetVisualizer() {
             cy={150}
             r={28}
             fill="#18181f"
-            stroke="#7aa2f7"
+            stroke="#00e5ff"
             strokeWidth={2}
           />
           <text
@@ -175,14 +175,14 @@ export function NeuralNetVisualizer() {
                 ? `rgba(52, 211, 153, ${intensity * 0.45})`
                 : `rgba(248, 113, 113, ${intensity * 0.45})`
             }
-            stroke="#d8a657"
+            stroke="#ffe600"
             strokeWidth={2.5}
           />
           <text
             x={350}
             y={97}
             textAnchor="middle"
-            fill="#d8a657"
+            fill="#ffe600"
             fontFamily="var(--font-mono)"
             fontSize={10}
           >
@@ -208,7 +208,7 @@ export function NeuralNetVisualizer() {
             height={70}
             rx={8}
             fill="#16161f"
-            stroke="#34d399"
+            stroke="#00e676"
             strokeWidth={2}
           />
           <text
@@ -225,7 +225,7 @@ export function NeuralNetVisualizer() {
             x={565}
             y={118}
             textAnchor="middle"
-            fill="#6ee7b7"
+            fill="#00e676"
             fontFamily="var(--font-mono)"
             fontSize={16}
             fontWeight={700}

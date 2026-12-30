@@ -195,10 +195,10 @@ export function NetworkPacketVisualizer({
                     d="M 0 1.5 L 8.5 5 L 0 8.5 z"
                     fill={
                       step.dropped
-                        ? "#f87171"
+                        ? "#ff2a85"
                         : step.retransmit
-                          ? "#d8a657"
-                          : "#34d399"
+                          ? "#ffe600"
+                          : "#00e676"
                     }
                   />
                 </marker>
@@ -224,7 +224,7 @@ export function NetworkPacketVisualizer({
                     rx={6}
                     fill="#16161f"
                     stroke={
-                      node === "router" && step.dropped ? "#f87171" : "#52525e"
+                      node === "router" && step.dropped ? "#ff2a85" : "#3f3f4a"
                     }
                     strokeWidth={2}
                   />
@@ -266,10 +266,10 @@ export function NetworkPacketVisualizer({
                 y2={42}
                 stroke={
                   step.dropped
-                    ? "#f87171"
+                    ? "#ff2a85"
                     : step.retransmit
-                      ? "#d8a657"
-                      : "#34d399"
+                      ? "#ffe600"
+                      : "#00e676"
                 }
                 strokeWidth={2.5}
                 strokeDasharray={step.dropped ? "5 4" : undefined}
@@ -283,8 +283,8 @@ export function NetworkPacketVisualizer({
                   step.dropped
                     ? "#fca5a5"
                     : step.retransmit
-                      ? "#d8a657"
-                      : "#6ee7b7"
+                      ? "#ffe600"
+                      : "#00e676"
                 }
                 fontFamily="var(--font-mono)"
                 fontSize={11}

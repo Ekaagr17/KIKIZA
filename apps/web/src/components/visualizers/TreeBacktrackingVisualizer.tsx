@@ -64,29 +64,33 @@ function nodeColors(state: TreeNodeState): {
 } {
   if (state === "active") {
     return {
-      fill: "rgba(56, 189, 248, 0.2)",
-      stroke: "#38bdf8",
-      text: "#f8fafc",
+      fill: "rgba(255, 30, 66, 0.2)",
+      stroke: "#ff1e42",
+      text: "#f7f8fc",
     };
   }
   if (state === "solution") {
     return {
-      fill: "rgba(16, 185, 129, 0.2)",
-      stroke: "#10b981",
-      text: "#f8fafc",
+      fill: "rgba(0, 230, 118, 0.2)",
+      stroke: "#00e676",
+      text: "#f7f8fc",
     };
   }
   if (state === "pruned") {
     return {
-      fill: "rgba(244, 63, 94, 0.18)",
-      stroke: "#f43f5e",
+      fill: "rgba(255, 42, 133, 0.18)",
+      stroke: "#ff2a85",
       text: "#fda4af",
     };
   }
   if (state === "backtracked") {
-    return { fill: "#0d131f", stroke: "#334155", text: "#64748b" };
+    return { fill: "#151722", stroke: "#31344d", text: "#848aa6" };
   }
-  return { fill: "#131c2d", stroke: "rgba(148,163,184,0.32)", text: "#f8fafc" };
+  return {
+    fill: "#1e2130",
+    stroke: "rgba(255, 255, 255, 0.20)",
+    text: "#f7f8fc",
+  };
 }
 
 export interface TreeBacktrackingVisualizerProps {
@@ -242,12 +246,12 @@ export function TreeBacktrackingVisualizer({
               if (!parent) return null;
               const edgeColor =
                 node.state === "solution"
-                  ? "#10b981"
+                  ? "#00e676"
                   : node.state === "pruned"
-                    ? "#f43f5e"
+                    ? "#ff2a85"
                     : node.state === "active"
-                      ? "#38bdf8"
-                      : "#334155";
+                      ? "#ff1e42"
+                      : "#31344d";
               return (
                 <g key={`e-${node.id}`}>
                   <line
@@ -315,7 +319,7 @@ export function TreeBacktrackingVisualizer({
                       x={node.x}
                       y={node.y + 14}
                       textAnchor="middle"
-                      fill={node.state === "pruned" ? "#fda4af" : "#94a3b8"}
+                      fill={node.state === "pruned" ? "#fda4af" : "#b4b9d0"}
                       fontSize={9.5}
                       fontFamily="var(--font-mono)"
                     >

@@ -1,107 +1,232 @@
 import Link from "next/link";
 import { ApiOfflineBanner } from "@/components/ApiOfflineBanner";
-import { BentoArtwork } from "@/components/BentoArtwork";
-import { HeroTracePreview } from "@/components/HeroTracePreview";
-import { BlurText } from "@/components/react-bits/BlurText";
-import { DotGrid } from "@/components/react-bits/DotGrid";
-import { Magnet } from "@/components/react-bits/Magnet";
-import { ShinyText } from "@/components/react-bits/ShinyText";
-import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
+import {
+  CpuPipelineFigure,
+  CuratedHairline,
+  MemoryBridgeFigure,
+  TreeMergeFigure,
+} from "@/components/hairline/KikizaHairlineFigures";
+import { KineticHero } from "@/components/KineticHero";
+import {
+  ComicIndexTag,
+  ElementalTypePill,
+  PokedexScreenBezel,
+  PokeSplitDivider,
+  type ElementalDomain,
+} from "@/components/pokedex/PokedexPrimitives";
 import { SiteHeader } from "@/components/SiteHeader";
+import styles from "./HomePage.module.css";
 
-const BENTO_ROWS = [
+const DECK_MODULES: ReadonlyArray<{
+  index: number;
+  tone: "volt" | "crimson" | "cyan";
+  domain: ElementalDomain;
+  title: string;
+  caption: string;
+  href: string;
+  visual: "pipeline" | "tree" | "settle" | "memory";
+}> = [
   {
-    index: "01",
-    kind: "learn",
-    title: "Learn",
+    index: 1,
+    tone: "crimson",
+    domain: "SYS",
+    title: "Structured notes",
+    caption: "KaTeX derivations and themed Mermaid diagrams",
     href: "/learn",
-    span: "bento-wide",
+    visual: "pipeline",
   },
   {
-    index: "02",
-    kind: "visualize",
-    title: "Visualize",
+    index: 2,
+    tone: "volt",
+    domain: "ALGO",
+    title: "Interactive visualizers",
+    caption: "Live editable inputs above every stage",
     href: "/visualize",
-    span: "bento-narrow",
+    visual: "tree",
   },
   {
-    index: "03",
-    kind: "practice",
-    title: "Practice",
+    index: 3,
+    tone: "cyan",
+    domain: "DATA",
+    title: "Focused practice",
+    caption: "Difficulty drills with an automatic Mistake Bank",
     href: "/practice",
-    span: "bento-narrow",
+    visual: "settle",
   },
   {
-    index: "04",
-    kind: "live",
+    index: 4,
+    tone: "crimson",
+    domain: "CODE",
     title: "KIKIZA LIVE",
+    caption: "Stack frames and heap links in an isolated sandbox",
     href: "/visualize",
-    span: "bento-wide",
+    visual: "memory",
   },
-] as const;
+];
+
+const DOMAIN_DECK: ReadonlyArray<{
+  domain: ElementalDomain;
+  title: string;
+  sub: string;
+  href: string;
+  kind: "branches" | "cabinet" | "router" | "plot";
+}> = [
+  {
+    domain: "ALGO",
+    title: "Algorithms",
+    sub: "Sorting, Dijkstra, DP",
+    href: "/visualize",
+    kind: "branches",
+  },
+  {
+    domain: "SYS",
+    title: "OS & Arch",
+    sub: "Scheduling, deadlocks, cache",
+    href: "/visualize",
+    kind: "cabinet",
+  },
+  {
+    domain: "NET",
+    title: "Networks",
+    sub: "Packets, TLS, ciphers",
+    href: "/visualize",
+    kind: "router",
+  },
+  {
+    domain: "AI/ML",
+    title: "AI & Math",
+    sub: "Gradients, plots, DBMS",
+    href: "/visualize",
+    kind: "plot",
+  },
+];
 
 export default function HomePage() {
   return (
     <div className="page-shell">
       <SiteHeader active="overview" />
 
-      <main id="main-content" className="main-content">
+      <main id="main-content" className={styles.main}>
         <ApiOfflineBanner />
 
-        <section className="hero-split" aria-labelledby="hero-heading">
-          <DotGrid />
+        <KineticHero />
 
-          <div className="hero-left">
-            <ShinyText
-              text="B.Tech CSE · Interactive Workbench"
-              className="hero-eyebrow"
-            />
-            <h1 id="hero-heading" className="hero-title">
-              <BlurText text="Stop memorizing code. Watch it run" />
-            </h1>
-            <p className="hero-copy">
-              Step through live pointers, memory frames, and algorithms before
-              your next exam
-            </p>
-            <div className="hero-actions">
-              <Magnet>
-                <Link
-                  href="/curriculum"
-                  className="action-button action-primary"
-                >
-                  Start Now
-                </Link>
-              </Magnet>
-              <Link href="/visualize" className="action-button">
-                Open Visualizer
-              </Link>
-            </div>
+        <PokeSplitDivider />
+
+        <section className={styles.deckSection} aria-labelledby="deck-heading">
+          <div className={styles.sectionBar}>
+            <h2 id="deck-heading" className={styles.sectionHeading}>
+              Study deck
+            </h2>
+            <ElementalTypePill type="CODE" label="SEM 1–8" />
           </div>
 
-          <HeroTracePreview />
+          <div className={styles.comicGrid}>
+            {DECK_MODULES.map((mod) => (
+              <Link
+                key={mod.index}
+                href={mod.href}
+                className={
+                  mod.index === 1 || mod.index === 4
+                    ? `${styles.comicPanel} ${styles.comicPanelWide}`
+                    : styles.comicPanel
+                }
+              >
+                <div className={styles.panelHead}>
+                  <div className={styles.panelHeadLeft}>
+                    <ComicIndexTag value={mod.index} tone={mod.tone} />
+                    <h3 className={styles.panelTitle}>{mod.title}</h3>
+                  </div>
+                  <ElementalTypePill type={mod.domain} />
+                </div>
+
+                <div className={styles.panelBody}>
+                  <PokedexScreenBezel className={styles.panelScreen}>
+                    {mod.visual === "pipeline" && (
+                      <CpuPipelineFigure plate="sunken" />
+                    )}
+                    {mod.visual === "tree" && (
+                      <TreeMergeFigure plate="sunken" />
+                    )}
+                    {mod.visual === "settle" && (
+                      <CuratedHairline
+                        kind="settle"
+                        plate="sunken"
+                        label="Adaptive practice schematic"
+                      />
+                    )}
+                    {mod.visual === "memory" && (
+                      <MemoryBridgeFigure plate="sunken" />
+                    )}
+                  </PokedexScreenBezel>
+
+                  <div className={styles.panelFoot}>
+                    <span className={styles.panelCaption}>{mod.caption}</span>
+                    <span className={styles.panelArrow} aria-hidden="true">
+                      →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </section>
 
-        <section className="bento-section" aria-label="Core workspace modes">
-          <div className="bento-grid">
-            {BENTO_ROWS.map((card) => (
-              <SpotlightCard
-                key={card.index}
-                className={`bento-card ${card.span}`}
-              >
-                <Link href={card.href} className="bento-card-link">
-                  <span className="bento-index mono">{card.index}</span>
-                  <h2 className="bento-title">{card.title}</h2>
-                  <BentoArtwork kind={card.kind} />
-                </Link>
-              </SpotlightCard>
+        <PokeSplitDivider />
+
+        <section
+          className={styles.domainSection}
+          aria-labelledby="domains-heading"
+        >
+          <div className={styles.sectionBar}>
+            <h2 id="domains-heading" className={styles.sectionHeading}>
+              Visualizer domains
+            </h2>
+            <Link href="/visualize" className={styles.sectionAction}>
+              Open studio →
+            </Link>
+          </div>
+
+          <div className={styles.domainGrid}>
+            {DOMAIN_DECK.map((d) => (
+              <Link key={d.title} href={d.href} className={styles.domainCard}>
+                <div className={styles.domainCardHead}>
+                  <ElementalTypePill type={d.domain} />
+                </div>
+                <PokedexScreenBezel className={styles.domainScreen}>
+                  <CuratedHairline
+                    kind={d.kind}
+                    plate="sunken"
+                    label={d.title}
+                  />
+                </PokedexScreenBezel>
+                <div className={styles.domainCardMeta}>
+                  <h3 className={styles.domainTitle}>{d.title}</h3>
+                  <p className={styles.domainSub}>{d.sub}</p>
+                </div>
+              </Link>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <span>KIKIZA</span>
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span className={styles.footerBrand}>Kikiza</span>
+          <div className={styles.footerLinks}>
+            <Link href="/learn" className={styles.footerLink}>
+              Curriculum
+            </Link>
+            <Link href="/visualize" className={styles.footerLink}>
+              Visualizer
+            </Link>
+            <Link href="/practice" className={styles.footerLink}>
+              Practice
+            </Link>
+            <Link href="/assessments" className={styles.footerLink}>
+              Assessments
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

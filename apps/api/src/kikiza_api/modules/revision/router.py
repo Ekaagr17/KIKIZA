@@ -3,13 +3,16 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kikiza_api.core.errors import ErrorResponse
 from kikiza_api.db.session import get_db_session
+from kikiza_api.modules.auth import service as auth_service
 from kikiza_api.modules.auth.dependencies import (
     AuthenticatedContext,
+    get_app_settings,
+    get_client_ip,
     require_csrf_user,
     require_current_user,
 )
@@ -128,15 +131,40 @@ async def list_revision_reviews(
         401: {"model": ErrorResponse, "description": "Authentication required"},
         403: {"model": ErrorResponse, "description": "CSRF check failed"},
         404: {"model": ErrorResponse, "description": "Topic not found"},
+        429: {"model": ErrorResponse, "description": "Rate limit exceeded"},
     },
     summary="Ask the grounded Socratic AI tutor (optional Gemini LLM or offline fallback)",
 )
 async def ask_ai_tutor(
     payload: TutorQuestionRequest,
+    request: Request,
     session: DbSession,
     ctx: Annotated[AuthenticatedContext, Depends(require_csrf_user)],
 ) -> TutorQuestionResponse:
+    settings = get_app_settings(request)
+    client_ip = get_client_ip(request)
+    user_id_str = str(ctx.user.id)
+
     try:
+        for scope, identifier, max_attempts, window_seconds in (
+            ("ai_tutor_user_min", user_id_str, settings.kikiza_rl_ai_tutor_per_min, 60),
+            ("ai_tutor_user_day", user_id_str, settings.kikiza_rl_ai_tutor_per_day, 86400),
+            ("ai_tutor_ip_min", client_ip, settings.kikiza_rl_ai_tutor_per_min, 60),
+            ("ai_tutor_ip_day", client_ip, settings.kikiza_rl_ai_tutor_per_day, 86400),
+        ):
+            await auth_service.enforce_rate_limit(
+                session,
+                scope=scope,
+                identifier=identifier,
+                max_attempts=max_attempts,
+                window_seconds=window_seconds,
+            )
         return await service.ask_grounded_tutor(session, user_id=ctx.user.id, payload=payload)
+    except auth_service.RateLimitExceededError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(exc),
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
     except service.RevisionNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

@@ -83,11 +83,11 @@ export function BentoArtwork({
       >
         <path
           d="M2 14 C 24 14, 34 14, 56 14"
-          stroke="#38bdf8"
+          stroke="#ff1e42"
           strokeWidth="2"
           strokeLinecap="round"
         />
-        <path d="M51 9 L59 14 L51 19" fill="#38bdf8" />
+        <path d="M51 9 L59 14 L51 19" fill="#ff1e42" />
       </svg>
       <div className={styles.miniBox}>
         <span className={styles.miniTag}>HEAP</span>

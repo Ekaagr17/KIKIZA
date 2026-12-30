@@ -245,7 +245,7 @@
 .answerBox {
   padding: 0.65rem 0.85rem;
   border-radius: 8px;
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(0, 230, 118, 0.12);
   font-size: 0.92rem;
   color: var(--text-primary);
 }

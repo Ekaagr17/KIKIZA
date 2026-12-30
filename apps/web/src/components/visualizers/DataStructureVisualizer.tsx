@@ -727,7 +727,7 @@ function StackSvg({ step, capacity }: { step: StackStep; capacity: number }) {
         y1={topPad - 6}
         x2={boxX - 10}
         y2={height - bottomPad + 6}
-        stroke={step.underflow || step.overflow ? "#e06c6c" : "#3c3c47"}
+        stroke={step.underflow || step.overflow ? "#e06c6c" : "#323244"}
         strokeWidth={2}
         strokeDasharray={step.underflow || step.overflow ? "6 4" : undefined}
       />
@@ -736,7 +736,7 @@ function StackSvg({ step, capacity }: { step: StackStep; capacity: number }) {
         y1={topPad - 6}
         x2={boxX + slotW + 10}
         y2={height - bottomPad + 6}
-        stroke={step.underflow || step.overflow ? "#e06c6c" : "#3c3c47"}
+        stroke={step.underflow || step.overflow ? "#e06c6c" : "#323244"}
         strokeWidth={2}
         strokeDasharray={step.underflow || step.overflow ? "6 4" : undefined}
       />
@@ -745,7 +745,7 @@ function StackSvg({ step, capacity }: { step: StackStep; capacity: number }) {
         y1={height - bottomPad + 6}
         x2={boxX + slotW + 10}
         y2={height - bottomPad + 6}
-        stroke={step.underflow || step.overflow ? "#e06c6c" : "#52525e"}
+        stroke={step.underflow || step.overflow ? "#e06c6c" : "#3f3f4a"}
         strokeWidth={2.5}
       />
 
@@ -763,7 +763,7 @@ function StackSvg({ step, capacity }: { step: StackStep; capacity: number }) {
             : isHighlight
               ? "rgba(216, 166, 87, 0.18)"
               : "#18181f";
-        const stroke = !filled ? "#25252c" : isTop ? "#d8a657" : "#52525e";
+        const stroke = !filled ? "#25252c" : isTop ? "#ffe600" : "#3f3f4a";
 
         return (
           <g key={idx}>
@@ -808,17 +808,17 @@ function StackSvg({ step, capacity }: { step: StackStep; capacity: number }) {
                   y1={y + slotH / 2}
                   x2={boxX + slotW + 52}
                   y2={y + slotH / 2}
-                  stroke="#d8a657"
+                  stroke="#ffe600"
                   strokeWidth={1.6}
                 />
                 <polygon
                   points={`${boxX + slotW + 18},${y + slotH / 2} ${boxX + slotW + 26},${y + slotH / 2 - 4} ${boxX + slotW + 26},${y + slotH / 2 + 4}`}
-                  fill="#d8a657"
+                  fill="#ffe600"
                 />
                 <text
                   x={boxX + slotW + 58}
                   y={y + slotH / 2 + 4}
-                  fill="#d8a657"
+                  fill="#ffe600"
                   fontFamily="var(--font-mono)"
                   fontSize={11}
                   fontWeight={600}
@@ -871,7 +871,7 @@ function QueueSvg({ step }: { step: QueueStep }) {
       <path
         d={`M ${startX + (cap - 1) * (slotW + gap) + slotW / 2} ${boxY + slotH + 42} Q ${width / 2} ${height - 2} ${startX + slotW / 2} ${boxY + slotH + 42}`}
         fill="none"
-        stroke={step.wrapped ? "#d8a657" : "#2e2e36"}
+        stroke={step.wrapped ? "#ffe600" : "#2e2e36"}
         strokeWidth={step.wrapped ? 1.8 : 1.2}
         strokeDasharray="5 4"
       />
@@ -879,7 +879,7 @@ function QueueSvg({ step }: { step: QueueStep }) {
         x={width / 2}
         y={height - 10}
         textAnchor="middle"
-        fill={step.wrapped ? "#d8a657" : "#7b7b86"}
+        fill={step.wrapped ? "#ffe600" : "#7b7b86"}
         fontFamily="var(--font-mono)"
         fontSize={10}
       >
@@ -906,15 +906,15 @@ function QueueSvg({ step }: { step: QueueStep }) {
           step.underflow || step.overflow
             ? isHighlight || (!filled && idx === 0 && step.underflow)
               ? "#e06c6c"
-              : "#3c3c47"
+              : "#323244"
             : isFront && isRear
-              ? "#d8a657"
+              ? "#ffe600"
               : isFront
                 ? "#52c48c"
                 : isRear
-                  ? "#d8a657"
+                  ? "#ffe600"
                   : filled
-                    ? "#52525e"
+                    ? "#3f3f4a"
                     : "#25252c";
 
         return (
@@ -979,7 +979,7 @@ function QueueSvg({ step }: { step: QueueStep }) {
                 x={x + slotW / 2}
                 y={boxY + slotH + 34}
                 textAnchor="middle"
-                fill="#d8a657"
+                fill="#ffe600"
                 fontFamily="var(--font-mono)"
                 fontSize={11}
                 fontWeight={600}
@@ -1037,8 +1037,8 @@ function BstSvg({ step }: { step: BstStep }) {
               node.state === "found"
                 ? "#52c48c"
                 : onPath
-                  ? "#d8a657"
-                  : "#3c3c47"
+                  ? "#ffe600"
+                  : "#323244"
             }
             strokeWidth={onPath || node.state === "found" ? 2.2 : 1.4}
             className={styles.svgTransition}
@@ -1064,10 +1064,10 @@ function BstSvg({ step }: { step: BstStep }) {
             : node.state === "duplicate"
               ? "#e06c6c"
               : node.state === "active"
-                ? "#d8a657"
+                ? "#ffe600"
                 : node.state === "visited"
                   ? "#a8a8b3"
-                  : "#52525e";
+                  : "#3f3f4a";
 
         return (
           <g key={node.id}>
@@ -1145,7 +1145,7 @@ function DijkstraSvg({ step }: { step: DijkstraStep }) {
           refY="3"
           orient="auto"
         >
-          <path d="M0,0 L0,6 L7,3 z" fill="#d8a657" />
+          <path d="M0,0 L0,6 L7,3 z" fill="#ffe600" />
         </marker>
       </defs>
 
@@ -1174,10 +1174,10 @@ function DijkstraSvg({ step }: { step: DijkstraStep }) {
           edge.state === "ignored-negative"
             ? "#e06c6c"
             : edge.state === "relaxed"
-              ? "#d8a657"
+              ? "#ffe600"
               : edge.state === "tree"
                 ? "#52c48c"
-                : "#3c3c47";
+                : "#323244";
         const markerEnd = edge.directed
           ? edge.state === "relaxed"
             ? `url(#${arrowRelaxedId})`
@@ -1221,7 +1221,7 @@ function DijkstraSvg({ step }: { step: DijkstraStep }) {
                 edge.state === "ignored-negative"
                   ? "#e06c6c"
                   : edge.state === "relaxed"
-                    ? "#d8a657"
+                    ? "#ffe600"
                     : edge.state === "tree"
                       ? "#52c48c"
                       : "#a8a8b3"
@@ -1243,10 +1243,10 @@ function DijkstraSvg({ step }: { step: DijkstraStep }) {
             ? "rgba(82, 196, 140, 0.16)"
             : "#18181f";
         const stroke = node.active
-          ? "#d8a657"
+          ? "#ffe600"
           : node.visited
             ? "#52c48c"
-            : "#52525e";
+            : "#3f3f4a";
         const distLabel = node.distance === null ? "∞" : String(node.distance);
 
         return (

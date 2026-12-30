@@ -13,6 +13,7 @@ import { CallStackPanel } from "@/components/kikiza-live/CallStackPanel";
 import { CodeEditor } from "@/components/kikiza-live/CodeEditor";
 import { MemoryCanvas } from "@/components/kikiza-live/MemoryCanvas";
 import { VariableInspector } from "@/components/kikiza-live/VariableInspector";
+import { PokedexLensStrip } from "@/components/pokedex/PokedexPrimitives";
 import { ApiError } from "@/lib/api";
 import {
   cancelExecutionJob,
@@ -672,7 +673,19 @@ export function KikizaLiveWorkbench({
       {/* Top Toolbar */}
       <div className="live-topbar">
         <div className="live-topbar-title">
-          <span className="live-label">KIKIZA LIVE · {langMeta.label}</span>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              marginBottom: "0.25rem",
+            }}
+          >
+            <PokedexLensStrip size="sm" />
+            <span className="live-label" style={{ marginBottom: 0 }}>
+              KIKIZA LIVE · {langMeta.label}
+            </span>
+          </div>
           <h2 className="live-heading">
             {injectedChallenge ? injectedChallenge.title : lab.title}
           </h2>

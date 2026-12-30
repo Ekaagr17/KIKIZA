@@ -117,7 +117,7 @@ export function LogicGateVisualizer({
                   y1={y}
                   x2={245}
                   y2={y}
-                  stroke={val === 1 ? "#34d399" : "#4b5563"}
+                  stroke={val === 1 ? "#00e676" : "#3f3f4a"}
                   strokeWidth={val === 1 ? 3.5 : 2}
                 />
                 <circle
@@ -125,7 +125,7 @@ export function LogicGateVisualizer({
                   cy={y}
                   r={14}
                   fill={val === 1 ? "#065f46" : "#18181f"}
-                  stroke={val === 1 ? "#34d399" : "#52525e"}
+                  stroke={val === 1 ? "#00e676" : "#3f3f4a"}
                   strokeWidth={2}
                 />
                 <text
@@ -160,7 +160,7 @@ export function LogicGateVisualizer({
             height={132}
             rx={8}
             fill="#14141d"
-            stroke="#d8a657"
+            stroke="#ffe600"
             strokeWidth={2}
           />
           <text
@@ -194,10 +194,10 @@ export function LogicGateVisualizer({
             const isHigh = val === 1;
             const isInvalid = val === "X";
             const stroke = isInvalid
-              ? "#f87171"
+              ? "#ff2a85"
               : isHigh
                 ? "#22d3ee"
-                : "#4b5563";
+                : "#3f3f4a";
             return (
               <g key={lbl}>
                 <line

@@ -1,0 +1,324 @@
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.deckSection,
+.domainSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-bright);
+}
+
+.sectionAction {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-secondary);
+  text-decoration: none;
+  padding: 6px 12px;
+  border: 2px solid var(--border-ink);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 #000000;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    border-color 140ms var(--ease-bench),
+    box-shadow 140ms var(--ease-bench),
+    transform 120ms var(--ease-bench);
+}
+
+.sectionAction:hover {
+  border-color: var(--accent-secondary);
+  box-shadow: 4px 4px 0 var(--accent-secondary);
+  transform: translate(-1px, -1px);
+}
+
+/* Asymmetric Spider-Verse Comic Deck Grid */
+.comicGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.comicPanel {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 5px 5px 0 #000000;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  transition:
+    border-color 150ms var(--ease-bench),
+    box-shadow 150ms var(--ease-bench),
+    transform 140ms var(--ease-bench);
+}
+
+.comicPanelWide {
+  grid-column: span 7;
+}
+
+.comicPanel:hover {
+  border-color: var(--accent);
+  box-shadow: 6px 6px 0 var(--accent);
+  transform: translate(-2px, -2px);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--surface-elevated);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.1) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 10px 10px;
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.panelHeadLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.panelScreen {
+  padding: 8px;
+}
+
+.panelScreen :global(div[role="img"]) {
+  max-height: 280px;
+  margin: 0 auto;
+}
+
+.panelFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.panelCaption {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.panelArrow {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-volt);
+  flex-shrink: 0;
+  transition: transform 140ms var(--ease-bench);
+}
+
+.comicPanel:hover .panelArrow {
+  transform: translateX(3px);
+}
+
+/* 4-up Domain Deck Strip */
+.domainGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.domainCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 4px 4px 0 #000000;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  transition:
+    border-color 150ms var(--ease-bench),
+    box-shadow 150ms var(--ease-bench),
+    transform 140ms var(--ease-bench);
+}
+
+.domainCard:hover {
+  border-color: var(--accent-secondary);
+  box-shadow: 5px 5px 0 var(--accent-secondary);
+  transform: translate(-1px, -1px);
+}
+
+.domainCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.domainScreen {
+  padding: 6px;
+}
+
+.domainCardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.domainTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.domainSub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Footer */
+.footer {
+  border-top: 2px solid var(--border-ink);
+  padding: 28px 24px;
+  background: var(--surface-sunken);
+}
+
+.footerInner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footerBrand {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: -0.02em;
+}
+
+.footerLinks {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footerLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.footerLink:hover {
+  color: var(--accent-volt);
+}
+
+@media (max-width: 1024px) {
+  .comicPanel,
+  .comicPanelWide {
+    grid-column: span 6;
+  }
+
+  .domainGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .main {
+    padding: 0 16px 48px;
+  }
+
+  .comicPanel,
+  .comicPanelWide {
+    grid-column: span 12;
+  }
+
+  .panelTitle {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 520px) {
+  .domainGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: none) {
+  .sectionAction:hover,
+  .comicPanel:hover,
+  .domainCard:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sectionAction,
+  .comicPanel,
+  .panelArrow,
+  .domainCard {
+    transition: none;
+  }
+}

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 CardDifficulty = Literal["introductory", "foundational", "intermediate", "advanced"]
 CardOriginKind = Literal["authored", "demo", "student"]
@@ -100,8 +100,8 @@ class TutorQuestionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     topic_slug: str = Field(min_length=1, max_length=120)
-    question: str = Field(min_length=3, max_length=1000)
-    student_code: str | None = Field(default=None, max_length=8000)
+    question: str = Field(min_length=3, max_length=2000)
+    student_code: str | None = Field(default=None, max_length=4000)
 
     @field_validator("topic_slug", "question")
     @classmethod
@@ -110,6 +110,13 @@ class TutorQuestionRequest(BaseModel):
         if not stripped:
             raise ValueError("Field must not be blank")
         return stripped
+
+    @model_validator(mode="after")
+    def _enforce_combined_prompt_limit(self) -> TutorQuestionRequest:
+        total_chars = len(self.question) + len(self.student_code or "")
+        if total_chars > 4000:
+            raise ValueError("Combined question and code length must not exceed 4000 characters")
+        return self
 
 
 class TutorCitationResponse(BaseModel):

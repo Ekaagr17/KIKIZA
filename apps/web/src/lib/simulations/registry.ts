@@ -7,6 +7,8 @@ export type SimulatorId =
   | "array-pointer"
   | "tree-backtracking"
   | "dynamic-programming"
+  | "greedy-huffman"
+  | "physics-derivation"
   | "binary-search"
   | "linear-search"
   | "sorting"
@@ -46,6 +48,16 @@ export const SIMULATOR_CATALOG: readonly SimulatorCatalogItem[] = [
     id: "dynamic-programming",
     label: "Dynamic Programming",
     domain: "Algorithms",
+  },
+  {
+    id: "greedy-huffman",
+    label: "Huffman & Greedy Heap",
+    domain: "Algorithms",
+  },
+  {
+    id: "physics-derivation",
+    label: "Physics & Derivations",
+    domain: "Physics",
   },
   { id: "binary-search", label: "Binary Search", domain: "Algorithms" },
   { id: "linear-search", label: "Linear Search", domain: "Algorithms" },

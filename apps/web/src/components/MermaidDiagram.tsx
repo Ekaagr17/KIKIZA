@@ -38,7 +38,28 @@ export function MermaidDiagram({
             startOnLoad: false,
             securityLevel: "strict",
             suppressErrorRendering: true,
-            theme: "dark",
+            theme: "base",
+            themeVariables: {
+              darkMode: true,
+              background: "#090a10",
+              primaryColor: "#151722",
+              primaryTextColor: "#f7f8fc",
+              primaryBorderColor: "#ff1e42",
+              secondaryColor: "#1e2130",
+              secondaryTextColor: "#f7f8fc",
+              secondaryBorderColor: "#00e5ff",
+              tertiaryColor: "#090a10",
+              tertiaryTextColor: "#b4b9d0",
+              tertiaryBorderColor: "#26283a",
+              lineColor: "#00e5ff",
+              textColor: "#f7f8fc",
+              mainBkg: "#151722",
+              nodeBorder: "#ff1e42",
+              clusterBkg: "#0c0d14",
+              clusterBorder: "#00e5ff",
+              edgeLabelBackground: "#090a10",
+              fontFamily: "IBM Plex Sans, ui-sans-serif, sans-serif",
+            },
           });
           mermaidInitialized = true;
         }
@@ -110,7 +131,14 @@ export function MermaidDiagram({
           flexWrap: "wrap",
         }}
       >
-        <figcaption className="eyebrow" style={{ margin: 0 }}>
+        <figcaption
+          style={{
+            margin: 0,
+            fontSize: "0.875rem",
+            fontWeight: 500,
+            color: "var(--text-secondary)",
+          }}
+        >
           {title}
         </figcaption>
         {svgHtml && (

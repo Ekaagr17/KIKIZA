@@ -265,7 +265,7 @@ export function MemoryCanvas({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-info)" />
               </marker>
               <marker
                 id={markerId("stack")}
@@ -276,7 +276,7 @@ export function MemoryCanvas({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-ok)" />
               </marker>
               <marker
                 id={markerId("cycle")}
@@ -287,7 +287,7 @@ export function MemoryCanvas({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c084fc" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-warn)" />
               </marker>
               <marker
                 id={markerId("dangling")}
@@ -298,7 +298,7 @@ export function MemoryCanvas({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f43f5e" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent-err)" />
               </marker>
             </defs>
             {arrows.map((edge) => (

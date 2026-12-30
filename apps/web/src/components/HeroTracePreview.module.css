@@ -1,0 +1,294 @@
+.instrument {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elevated);
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.liveTick {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.target {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.cellsBand {
+  padding: 24px 16px 20px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 220ms var(--ease-bench);
+}
+
+.ptr {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-hover);
+  line-height: 1;
+  min-height: 12px;
+}
+
+.ptrFound {
+  color: var(--accent-ok);
+}
+
+.ptrMuted {
+  color: var(--text-muted);
+}
+
+.cell {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: slashed-zero tabular-nums;
+  transition:
+    transform 220ms var(--ease-bench),
+    border-color 220ms var(--ease-bench),
+    background-color 220ms var(--ease-bench),
+    color 220ms var(--ease-bench);
+}
+
+.cellMid {
+  background: var(--accent-ui-tint);
+  border-color: var(--accent);
+  color: var(--text-primary);
+  transform: translateY(-3px);
+}
+
+.cellFound {
+  background: rgba(0, 230, 118, 0.16);
+  border-color: var(--accent-ok);
+  color: var(--accent-ok);
+  transform: translateY(-3px);
+}
+
+.idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.codeWell {
+  margin: 0;
+  padding: 12px 0;
+  background: var(--bg-recessed);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.codeLine {
+  display: flex;
+  gap: 12px;
+  padding: 1px 16px;
+  color: var(--text-muted);
+  white-space: pre;
+  transition:
+    background-color 180ms var(--ease-bench),
+    color 180ms var(--ease-bench);
+}
+
+.codeActive {
+  background: rgba(255, 30, 66, 0.12);
+  color: var(--text-primary);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.lineNum {
+  width: 14px;
+  text-align: right;
+  color: var(--text-muted);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.statusFound {
+  color: var(--accent-ok);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepBtn,
+.resetBtn {
+  appearance: none;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  height: 32px;
+  padding: 0 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 140ms var(--ease-bench),
+    border-color 140ms var(--ease-bench),
+    color 140ms var(--ease-bench),
+    transform 120ms var(--ease-bench);
+}
+
+.stepBtn {
+  border: 1px solid var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg);
+}
+
+.stepBtn:hover:not(:disabled) {
+  background: var(--text-bright);
+}
+
+.resetBtn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.resetBtn:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.stepBtn:active:not(:disabled),
+.resetBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.stepBtn:disabled,
+.resetBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.metricCell {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.metricCell:last-child {
+  border-right: 0;
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.metricVal {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .cell {
+    width: 42px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .cellsBand {
+    padding: 20px 12px 16px;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .cell,
+  .codeLine,
+  .stepBtn,
+  .resetBtn {
+    transition: none;
+  }
+}

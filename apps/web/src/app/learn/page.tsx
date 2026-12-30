@@ -69,12 +69,7 @@ export default async function LearnIndexPage() {
 
       <main id="main-content" className="main-content main-wide">
         <section className="page-intro">
-          <p className="eyebrow">B.Tech CSE · Semesters 1–8</p>
-          <h1 className="page-title">Choose a semester to begin</h1>
-          <p className="hero-copy">
-            Explore structured theory, 24 interactive visualizers, and live
-            Python, C, and Java tracing across core and specialization subjects.
-          </p>
+          <h1 className="page-title">Semesters</h1>
           {signedInTotalCompleted !== null &&
             signedInTotalApproved !== null && (
               <p className="curriculum-progress-banner">
@@ -84,7 +79,7 @@ export default async function LearnIndexPage() {
                 </strong>{" "}
                 topics completed ·{" "}
                 <Link href="/progress" className="inline-link">
-                  Open dashboard →
+                  Open dashboard
                 </Link>
               </p>
             )}

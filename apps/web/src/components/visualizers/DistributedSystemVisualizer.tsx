@@ -135,7 +135,7 @@ export function DistributedSystemVisualizer({
                     : styles.bitBtn
                 }
                 style={{
-                  borderColor: n.role === "down" ? "#f87171" : undefined,
+                  borderColor: n.role === "down" ? "#ff2a85" : undefined,
                   opacity: n.role === "down" ? 0.55 : 1,
                 }}
                 onClick={() => toggleNodeDown(n.id)}
@@ -206,7 +206,7 @@ export function DistributedSystemVisualizer({
                 cy={110}
                 r={80}
                 fill="none"
-                stroke="#3c3c47"
+                stroke="#323244"
                 strokeWidth={2}
               />
               {RING_NODES.map((n) => {
@@ -218,7 +218,7 @@ export function DistributedSystemVisualizer({
                       cx={110 + Math.cos(rad) * 80}
                       cy={110 + Math.sin(rad) * 80}
                       r={9}
-                      fill={active ? "#34d399" : "#7aa2f7"}
+                      fill={active ? "#00e676" : "#00e5ff"}
                     />
                     <text
                       x={110 + Math.cos(rad) * 98}
@@ -240,7 +240,7 @@ export function DistributedSystemVisualizer({
                     cx={110 + Math.cos(rad) * 80}
                     cy={110 + Math.sin(rad) * 80}
                     r={6}
-                    fill="#d8a657"
+                    fill="#ffe600"
                   />
                 );
               })()}

@@ -48,7 +48,7 @@
     #7c8ea6 0%,
     #7c8ea6 38%,
     #e2e8f0 50%,
-    #38bdf8 56%,
+    #00e5ff 56%,
     #7c8ea6 66%,
     #7c8ea6 100%
   );
@@ -111,10 +111,9 @@
   opacity: var(--spot-opacity);
   transition: opacity 220ms ease;
   background: radial-gradient(
-    320px circle at var(--spot-x) var(--spot-y),
-    rgba(56, 189, 248, 0.14),
-    rgba(16, 185, 129, 0.07) 42%,
-    transparent 74%
+    300px circle at var(--spot-x) var(--spot-y),
+    rgba(255, 255, 255, 0.055),
+    transparent 70%
   );
 }
 

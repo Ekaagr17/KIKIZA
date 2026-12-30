@@ -1,6 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
+import {
+  CpuPipelineFigure,
+  CuratedHairline,
+  MemoryBridgeFigure,
+  TreeMergeFigure,
+  type CuratedHairlineKind,
+} from "@/components/hairline/KikizaHairlineFigures";
+import {
+  PokedexLensStrip,
+  PokedexScreenBezel,
+} from "@/components/pokedex/PokedexPrimitives";
 import { VisualizerRegistry } from "@/components/visualizers/VisualizerRegistry";
 import {
   SIMULATOR_CATALOG,
@@ -38,8 +54,13 @@ const DOMAIN_CATEGORIES: readonly DomainCategory[] = [
   },
   {
     id: "dp",
-    label: "Dynamic Programming",
-    simulators: ["dynamic-programming"],
+    label: "DP & Greedy",
+    simulators: ["dynamic-programming", "greedy-huffman"],
+  },
+  {
+    id: "physics",
+    label: "Physics",
+    simulators: ["physics-derivation"],
   },
   {
     id: "ds",
@@ -82,6 +103,8 @@ const TOPIC_SLUG_FOR_SIM: Partial<Record<SimulatorId, string>> = {
   "array-pointer": "cseg1041-u3",
   "tree-backtracking": "cseg3053-u5",
   "dynamic-programming": "cseg3053-u4",
+  "greedy-huffman": "cseg3053-u3",
+  "physics-derivation": "phys1036-u1",
   "binary-search": "binary-search",
   "linear-search": "linear-search",
   "graph-algorithms": "cseg3053-u3",
@@ -102,6 +125,31 @@ const TOPIC_SLUG_FOR_SIM: Partial<Record<SimulatorId, string>> = {
 
 function labelFor(id: SimulatorId): string {
   return SIMULATOR_CATALOG.find((s) => s.id === id)?.label ?? id;
+}
+
+const DOMAIN_SCHEMATIC_MAP: Record<
+  string,
+  "memory-bridge" | "cpu-pipeline" | "tree-merge" | CuratedHairlineKind
+> = {
+  arrays: "memory-bridge",
+  sorting: "branches",
+  graphs: "relay",
+  trees: "tree-merge",
+  dp: "plot",
+  physics: "relay",
+  ds: "stack",
+  os: "cpu-pipeline",
+  oop: "hub",
+  "net-sec": "router",
+  "math-db": "cabinet",
+};
+
+function DomainSchematicPreview({ categoryId }: { categoryId: string }) {
+  const kind = DOMAIN_SCHEMATIC_MAP[categoryId] ?? "branches";
+  if (kind === "memory-bridge") return <MemoryBridgeFigure plate="sunken" />;
+  if (kind === "cpu-pipeline") return <CpuPipelineFigure plate="sunken" />;
+  if (kind === "tree-merge") return <TreeMergeFigure plate="sunken" />;
+  return <CuratedHairline kind={kind} plate="sunken" />;
 }
 
 export function StandaloneVisualizerLab() {
@@ -148,87 +196,99 @@ export function StandaloneVisualizerLab() {
         minWidth: 0,
       }}
     >
-      {/* Browse mode toggle: By Domain | By Subject */}
+      {/* Browse mode toggle + live domain Hairline schematic */}
       <div
-        className={styles.row}
-        style={{ alignItems: "center", gap: "0.5rem" }}
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "1rem",
+          padding: "16px 20px",
+          borderRadius: "12px",
+          background: "var(--surface)",
+          border: "2px solid var(--border-ink)",
+          boxShadow: "5px 5px 0 #000000",
+        }}
       >
-        <button
-          type="button"
-          className={
-            browseMode === "domain"
-              ? `${styles.pill} ${styles.pillActive}`
-              : styles.pill
-          }
-          aria-pressed={browseMode === "domain"}
-          onClick={() => setBrowseMode("domain")}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.65rem",
+            minWidth: 0,
+            flex: "1 1 18rem",
+          }}
         >
-          By Domain ({SIMULATOR_CATALOG.length})
-        </button>
-        <button
-          type="button"
-          className={
-            browseMode === "subject"
-              ? `${styles.pill} ${styles.pillActive}`
-              : styles.pill
-          }
-          aria-pressed={browseMode === "subject"}
-          onClick={() => setBrowseMode("subject")}
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <PokedexLensStrip size="lg" />
+            <span
+              className="mono"
+              style={{
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                color: "var(--accent-volt)",
+              }}
+            >
+              {browseMode === "domain"
+                ? activeCategory.label
+                : `${activeSubject.code} · Unit ${activeTopic.unitNumber}`}
+            </span>
+          </div>
+          <SegmentedControl
+            value={browseMode}
+            onChange={(val) => setBrowseMode(val as "domain" | "subject")}
+            label="Visualizer browse mode"
+            size="md"
+          >
+            <SegmentedControlItem
+              value="domain"
+              label={`By Domain (${SIMULATOR_CATALOG.length})`}
+            />
+            <SegmentedControlItem
+              value="subject"
+              label={`By Subject (${VISUALIZER_SUBJECT_INDEX.length})`}
+            />
+          </SegmentedControl>
+        </div>
+
+        <div
+          style={{ width: "168px", flexShrink: 0, marginInline: "auto" }}
+          aria-hidden="true"
         >
-          By Subject ({VISUALIZER_SUBJECT_INDEX.length})
-        </button>
+          <PokedexScreenBezel>
+            <DomainSchematicPreview categoryId={activeCategory.id} />
+          </PokedexScreenBezel>
+        </div>
       </div>
 
       {browseMode === "domain" ? (
         <>
           <div
-            role="tablist"
-            aria-label="Visualizer domain categories"
             style={{
-              display: "flex",
-              flexWrap: "nowrap",
-              gap: "0.3rem",
-              padding: "4px",
               borderRadius: "10px",
               background: "var(--surface)",
-              border: "1px solid var(--border)",
+              border: "2px solid var(--border-ink)",
+              boxShadow: "3px 3px 0 #000000",
+              padding: "4px 8px",
               overflowX: "auto",
             }}
           >
-            {DOMAIN_CATEGORIES.map((cat) => {
-              const isActive = cat.id === activeCategory.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectCategory(cat)}
-                  style={{
-                    appearance: "none",
-                    border: 0,
-                    borderRadius: "7px",
-                    background: isActive
-                      ? "var(--accent-ui-tint)"
-                      : "transparent",
-                    color: isActive
-                      ? "var(--accent-hover)"
-                      : "var(--text-secondary)",
-                    fontFamily: "var(--font-sans)",
-                    fontSize: "0.84rem",
-                    fontWeight: 500,
-                    padding: "0.45rem 0.85rem",
-                    minHeight: "36px",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                    cursor: "pointer",
-                    transition: "background-color 140ms ease, color 140ms ease",
-                  }}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
+            <TabList
+              role="tablist"
+              aria-label="Visualizer domain categories"
+              value={activeCategory.id}
+              onChange={(val) => {
+                const cat = DOMAIN_CATEGORIES.find((c) => c.id === val);
+                if (cat) handleSelectCategory(cat);
+              }}
+              hasDivider={false}
+              size="md"
+            >
+              {DOMAIN_CATEGORIES.map((cat) => (
+                <Tab key={cat.id} value={cat.id} label={cat.label} />
+              ))}
+            </TabList>
           </div>
 
           {activeCategory.simulators.length > 1 && (

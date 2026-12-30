@@ -34,6 +34,9 @@ def init_engine(settings: Settings | None = None) -> AsyncEngine | None:
     _engine = create_async_engine(
         cfg.database_url,
         pool_pre_ping=True,
+        pool_recycle=cfg.database_pool_recycle_seconds,
+        pool_size=cfg.database_pool_size,
+        max_overflow=cfg.database_max_overflow,
         connect_args={"connect_timeout": cfg.database_connect_timeout_seconds},
     )
     _session_factory = async_sessionmaker(bind=_engine, expire_on_commit=False)

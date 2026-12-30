@@ -1,0 +1,338 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 44px;
+  align-items: center;
+  min-height: calc(100svh - 64px);
+  max-height: 780px;
+  padding: 40px 0 44px;
+}
+
+/* Visible Spider-Verse comic halftone accent framing top-left corner */
+.halftoneCorner {
+  position: absolute;
+  top: 0;
+  left: -24px;
+  width: 340px;
+  height: 220px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(255, 30, 66, 0.16) 1.7px,
+    transparent 1.7px
+  );
+  background-size: 12px 12px;
+  mask-image: linear-gradient(135deg, #000 18%, transparent 72%);
+  -webkit-mask-image: linear-gradient(135deg, #000 18%, transparent 72%);
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.typeStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.65rem, 5.2vw, 4.45rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  color: var(--text-bright);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.wordSlot {
+  position: relative;
+  display: inline-grid;
+  align-items: baseline;
+  vertical-align: baseline;
+  color: var(--accent-volt);
+  background: var(--surface);
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 var(--accent);
+  padding: 0 12px 4px;
+  margin: 0 2px;
+  overflow: hidden;
+  transform: skewX(-4deg);
+}
+
+.wordGhost {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.wordActive {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  display: inline-block;
+  text-shadow:
+    -2px 0 0 var(--accent),
+    2px 0 0 var(--accent-secondary);
+  animation: wordSlideIn 380ms var(--ease-bench) both;
+}
+
+@keyframes wordSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 42%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.btnPrimary,
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition:
+    background-color 140ms var(--ease-bench),
+    border-color 140ms var(--ease-bench),
+    color 140ms var(--ease-bench),
+    box-shadow 140ms var(--ease-bench),
+    transform 120ms var(--ease-bench);
+}
+
+.btnPrimary {
+  background: var(--accent);
+  color: var(--accent-ink) !important;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.btnPrimary:hover {
+  background: var(--accent-hover);
+  box-shadow: 5px 5px 0 var(--accent-secondary);
+  transform: translate(-1px, -1px);
+}
+
+.btnSecondary {
+  background: var(--surface);
+  color: var(--text-bright);
+  border: 2px solid var(--border-ink);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.btnSecondary:hover {
+  background: var(--surface-elevated);
+  border-color: var(--accent-secondary);
+  color: var(--accent-secondary);
+  box-shadow: 5px 5px 0 var(--accent-secondary);
+  transform: translate(-1px, -1px);
+}
+
+.btnPrimary:active,
+.btnSecondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+/* Right Column: Pokédex Hardware Deck Panel */
+.deckWrap {
+  min-width: 0;
+}
+
+.deckPanel {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  box-shadow: 6px 6px 0 #000000;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.deckHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--surface-elevated);
+  background-image: radial-gradient(
+    rgba(0, 229, 255, 0.13) 1.35px,
+    transparent 1.35px
+  );
+  background-size: 10px 10px;
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.deckHeaderMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.deckCode {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.deckBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.screenStage {
+  padding: 12px 12px 8px;
+}
+
+.stageFade {
+  animation: stageEnter 320ms var(--ease-bench) both;
+}
+
+@keyframes stageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Full-width unclipped 3-up hardware switcher */
+.stageSwitcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.switchBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 2px solid var(--border-ink);
+  background: var(--bg-recessed);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  min-width: 0;
+  box-shadow: 2px 2px 0 #000000;
+  transition:
+    background-color 140ms var(--ease-bench),
+    border-color 140ms var(--ease-bench),
+    color 140ms var(--ease-bench),
+    box-shadow 140ms var(--ease-bench),
+    transform 120ms var(--ease-bench);
+}
+
+.switchBtn:hover {
+  color: var(--text-bright);
+  border-color: var(--accent-secondary);
+}
+
+.switchBtnActive {
+  background: var(--accent-volt);
+  border-color: #000000;
+  color: #090a10;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.switchBtnActive:hover {
+  color: #090a10;
+  border-color: #000000;
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    max-height: none;
+    padding: 32px 0 36px;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 24px 0 28px;
+    gap: 24px;
+  }
+
+  .deckBody {
+    padding: 12px;
+  }
+
+  .switchBtn {
+    font-size: 12px;
+    height: 36px;
+    padding: 0 4px;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+}
+
+@media (hover: none) {
+  .btnPrimary:hover,
+  .btnSecondary:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordActive,
+  .stageFade {
+    animation: none;
+  }
+
+  .btnPrimary,
+  .btnSecondary,
+  .switchBtn {
+    transition: none;
+  }
+}

@@ -11,16 +11,17 @@ test("walks Semester 1 demo lesson and interacts with Binary Search visualizer",
   page.on("pageerror", (err) => pageErrors.push(err.message));
 
   await page.goto("/learn");
-  await expect(page.getByText("B.Tech CSE · Semesters 1–8")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: /Choose a semester/i }),
+    page.getByRole("heading", { level: 1, name: /^Semesters$/i }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: /CS Foundations \(Demo\)/i }).click();
   await expect(page).toHaveURL(/\/learn\/subjects\/cs-foundations-demo/);
   await expect(page.getByText("Searching & Iteration")).toBeVisible();
 
-  await page.getByRole("link", { name: /Binary Search/i }).click();
+  await page.getByRole("link", { name: /Searching & Iteration/i }).click();
+  await expect(page).toHaveURL(/\/units\/\d+/);
+  await page.getByRole("link", { name: /Binary Search/i }).first().click();
   await expect(page).toHaveURL(/\/learn\/topics\/binary-search/);
 
   // Visualizer is the centrepiece and opens by default on Binary Search.

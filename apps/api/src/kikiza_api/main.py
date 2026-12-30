@@ -91,20 +91,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         if cfg.kikiza_env == "production":
-            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        if (
-            request.url.path.startswith(
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=63072000; includeSubDomains; preload"
+            )
+        path = request.url.path
+        if "cache-control" not in response.headers:
+            if path.startswith(
                 (
                     "/api/v1/auth/",
                     "/api/v1/admin/",
                     "/api/v1/me/",
                     "/api/v1/execution/",
+                    "/api/v1/practice/",
+                    "/api/v1/questions/",
+                    "/api/v1/assessments/",
+                    "/api/v1/revision/",
+                    "/api/v1/ai/",
                     "/internal/v1/worker/",
                 )
-            )
-            and "cache-control" not in response.headers
-        ):
-            response.headers["Cache-Control"] = "no-store"
+            ):
+                response.headers["Cache-Control"] = "no-store"
+            elif (
+                request.method == "GET"
+                and response.status_code == 200
+                and (
+                    path in ("/api/v1/semesters", "/api/v1/curriculum/specializations")
+                    or path.startswith(("/api/v1/semesters/", "/api/v1/subjects/"))
+                    or (path.startswith("/api/v1/topics/") and not path.endswith("/questions"))
+                )
+            ):
+                response.headers["Cache-Control"] = (
+                    "public, s-maxage=300, stale-while-revalidate=600"
+                )
         return response
 
     register_exception_handlers(app)

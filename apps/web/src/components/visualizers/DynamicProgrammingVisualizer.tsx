@@ -8,6 +8,7 @@ import {
 } from "@/lib/simulations/dynamic-programming";
 import { CodeSyncPane } from "./CodeSyncPane";
 import styles from "./ConceptVisualizers.module.css";
+import { InputDataBar } from "./InputDataBar";
 import { PredictBar } from "./PredictBar";
 
 const MODE_TITLES: Record<DpMode, string> = {
@@ -26,7 +27,7 @@ const PREDICT_BY_MODE: Record<
 > = {
   "knapsack-01": {
     prompt:
-      "When item i fits (wt[i] ≤ w), which two prior cells does dp[i][w] depend on?",
+      "When item i fits (wt[i] <= w), which two prior cells does dp[i][w] depend on?",
     options: [
       "Top & top-left (w - wt[i])",
       "Left & bottom",
@@ -58,12 +59,25 @@ export function DynamicProgrammingVisualizer({
   onOpenCode,
 }: DynamicProgrammingVisualizerProps) {
   const [mode, setMode] = useState<DpMode>(initialMode);
+  const [s1, setS1] = useState("ABCB");
+  const [s2, setS2] = useState("BDCB");
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showPredict, setShowPredict] = useState(false);
-  const [showCustomize, setShowCustomize] = useState(false);
 
-  const steps = useMemo(() => generateDpTrace(mode), [mode]);
+  const cleanS1 = (s1.toUpperCase().replace(/[^A-Z0-9]/g, "") || "ABCB").slice(
+    0,
+    7,
+  );
+  const cleanS2 = (s2.toUpperCase().replace(/[^A-Z0-9]/g, "") || "BDCB").slice(
+    0,
+    7,
+  );
+
+  const steps = useMemo(
+    () => generateDpTrace(mode, cleanS1, cleanS2),
+    [mode, cleanS1, cleanS2],
+  );
   const safeIdx = Math.min(stepIdx, Math.max(steps.length - 1, 0));
   const step = steps[safeIdx]!;
   const atEnd = safeIdx >= steps.length - 1;
@@ -85,12 +99,96 @@ export function DynamicProgrammingVisualizer({
   }, [isPlaying, atEnd, safeIdx, steps.length]);
 
   const pred = PREDICT_BY_MODE[mode];
+  const activeI = step.activeCell ? step.activeCell.r - 1 : -1;
+  const activeJ = step.activeCell ? step.activeCell.c - 1 : -1;
+
+  const inputItems =
+    mode === "lcs"
+      ? [
+          { label: "S1", value: cleanS1 },
+          { label: "S2", value: cleanS2 },
+        ]
+      : [
+          { label: "Weights", value: "[2, 3, 4]" },
+          { label: "Values", value: "[3, 4, 5]" },
+          { label: "Capacity", value: "5" },
+        ];
 
   return (
     <section
       className={styles.shell}
       aria-label="Interactive dynamic programming table visualizer"
     >
+      <InputDataBar
+        items={inputItems}
+        onReset={() => {
+          setS1("ABCB");
+          setS2("BDCB");
+          setStepIdx(0);
+          setIsPlaying(false);
+        }}
+        editContent={
+          <div className={styles.row} style={{ alignItems: "flex-end" }}>
+            <div className={styles.tabRow} role="group" aria-label="DP mode">
+              {(
+                [
+                  ["lcs", "LCS"],
+                  ["knapsack-01", "0/1 Knapsack"],
+                ] as const
+              ).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={
+                    mode === id
+                      ? `${styles.pill} ${styles.pillActive}`
+                      : styles.pill
+                  }
+                  aria-pressed={mode === id}
+                  onClick={() => {
+                    setMode(id);
+                    setStepIdx(0);
+                    setIsPlaying(false);
+                  }}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            {mode === "lcs" && (
+              <>
+                <label className={styles.field}>
+                  <span className={styles.label}>String S1 (max 7)</span>
+                  <input
+                    className={styles.input}
+                    value={s1}
+                    maxLength={7}
+                    onChange={(e) => {
+                      setS1(e.target.value);
+                      setStepIdx(0);
+                      setIsPlaying(false);
+                    }}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.label}>String S2 (max 7)</span>
+                  <input
+                    className={styles.input}
+                    value={s2}
+                    maxLength={7}
+                    onChange={(e) => {
+                      setS2(e.target.value);
+                      setStepIdx(0);
+                      setIsPlaying(false);
+                    }}
+                  />
+                </label>
+              </>
+            )}
+          </div>
+        }
+      />
+
       <div className={styles.header}>
         <h3 className={styles.title}>{title ?? MODE_TITLES[mode]}</h3>
         <div className={styles.tabRow}>
@@ -104,48 +202,89 @@ export function DynamicProgrammingVisualizer({
           >
             Predict
           </button>
-          <button
-            type="button"
-            className={
-              showCustomize
-                ? `${styles.pill} ${styles.pillActive}`
-                : styles.pill
-            }
-            aria-expanded={showCustomize}
-            onClick={() => setShowCustomize((v) => !v)}
-          >
-            {showCustomize ? "Done" : "Customize"}
-          </button>
         </div>
       </div>
 
-      {showCustomize && (
-        <div className={styles.customizeDrawer}>
-          <div className={styles.tabRow} role="group" aria-label="DP mode">
-            {(
-              [
-                ["knapsack-01", "0/1 Knapsack"],
-                ["lcs", "LCS"],
-              ] as const
-            ).map(([id, lbl]) => (
-              <button
-                key={id}
-                type="button"
-                className={
-                  mode === id
-                    ? `${styles.pill} ${styles.pillActive}`
-                    : styles.pill
-                }
-                aria-pressed={mode === id}
-                onClick={() => {
-                  setMode(id);
-                  setStepIdx(0);
-                  setIsPlaying(false);
-                }}
-              >
-                {lbl}
-              </button>
-            ))}
+      {/* Always-visible S1 & S2 character pills above the LCS table */}
+      {mode === "lcs" && (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "16px",
+            alignItems: "center",
+            padding: "12px 16px",
+            borderRadius: "var(--radius-inset)",
+            background: "var(--bg-recessed)",
+            border: "1px solid var(--border)",
+          }}
+          aria-label="LCS character sequences"
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+              S1
+            </span>
+            {cleanS1.split("").map((ch, i) => {
+              const hot = i === activeI;
+              return (
+                <span
+                  key={`s1-${i}`}
+                  className="mono"
+                  style={{
+                    minWidth: "28px",
+                    height: "28px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    fontWeight: 500,
+                    background: hot
+                      ? "var(--accent-ui-tint)"
+                      : "var(--surface-elevated)",
+                    border: hot
+                      ? "1px solid var(--accent)"
+                      : "1px solid var(--border)",
+                    color: hot ? "var(--accent-hover)" : "var(--text-primary)",
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+              S2
+            </span>
+            {cleanS2.split("").map((ch, j) => {
+              const hot = j === activeJ;
+              return (
+                <span
+                  key={`s2-${j}`}
+                  className="mono"
+                  style={{
+                    minWidth: "28px",
+                    height: "28px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    fontWeight: 500,
+                    background: hot
+                      ? "rgba(255, 230, 0, 0.16)"
+                      : "var(--surface-elevated)",
+                    border: hot
+                      ? "1px solid var(--accent-warn)"
+                      : "1px solid var(--border)",
+                    color: hot ? "var(--accent-warn)" : "var(--text-primary)",
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}
@@ -176,7 +315,7 @@ export function DynamicProgrammingVisualizer({
               </thead>
               <tbody>
                 {step.table.map((row, r) => (
-                  <tr key={step.rowLabels[r]}>
+                  <tr key={`${step.rowLabels[r]}-${r}`}>
                     <th style={{ whiteSpace: "nowrap" }}>
                       {step.rowLabels[r]}
                     </th>
@@ -190,21 +329,21 @@ export function DynamicProgrammingVisualizer({
                         (t) => t.r === r && t.c === c,
                       );
                       const bg = isTrace
-                        ? "rgba(48, 209, 88, 0.24)"
+                        ? "rgba(0, 230, 118, 0.18)"
                         : isActive
-                          ? "rgba(10, 132, 255, 0.28)"
+                          ? "var(--accent-ui-tint)"
                           : isParent
-                            ? "rgba(255, 159, 10, 0.24)"
+                            ? "rgba(255, 230, 0, 0.16)"
                             : "transparent";
                       const color = isTrace
-                        ? "#30d158"
+                        ? "var(--accent-ok)"
                         : isActive
-                          ? "#409cff"
+                          ? "var(--accent-hover)"
                           : isParent
-                            ? "#ff9f0a"
+                            ? "var(--accent-warn)"
                             : val === null
-                              ? "#3f3f46"
-                              : "#f5f5f7";
+                              ? "var(--text-muted)"
+                              : "var(--text-primary)";
                       return (
                         <td
                           key={c}
@@ -214,8 +353,8 @@ export function DynamicProgrammingVisualizer({
                             background: bg,
                             color,
                             fontWeight:
-                              isActive || isTrace || isParent ? 700 : 500,
-                            borderRadius: "8px",
+                              isActive || isTrace || isParent ? 600 : 500,
+                            borderRadius: "6px",
                           }}
                         >
                           {val === null ? "·" : val}
@@ -302,7 +441,7 @@ export function DynamicProgrammingVisualizer({
             className={styles.codeLinkBtn}
             onClick={onOpenCode}
           >
-            Write Code in KIKIZA LIVE →
+            Open KIKIZA LIVE
           </button>
         )}
       </div>

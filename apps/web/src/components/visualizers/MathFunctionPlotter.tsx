@@ -208,7 +208,7 @@ export function MathFunctionPlotter({
               <path
                 d={curvePath}
                 fill="none"
-                stroke="#d8a657"
+                stroke="#ffe600"
                 strokeWidth={2.5}
               />
               <line
@@ -216,7 +216,7 @@ export function MathFunctionPlotter({
                 y1={mapY(yAtX0 - 0.8 * derivAtX0, -1.2, 4.2)}
                 x2={mapX(x0 + 0.8, -1, 4.2)}
                 y2={mapY(yAtX0 + 0.8 * derivAtX0, -1.2, 4.2)}
-                stroke="#7aa2f7"
+                stroke="#00e5ff"
                 strokeWidth={2}
                 strokeDasharray="5 3"
               />
@@ -224,7 +224,7 @@ export function MathFunctionPlotter({
                 cx={mapX(x0, -1, 4.2)}
                 cy={mapY(yAtX0, -1.2, 4.2)}
                 r={5}
-                fill="#7aa2f7"
+                fill="#00e5ff"
               />
             </svg>
           </div>
@@ -304,7 +304,7 @@ export function MathFunctionPlotter({
                       y1={mapY(y - dy, -0.7, 1.9)}
                       x2={mapX(x + dx, 0, 4)}
                       y2={mapY(y + dy, -0.7, 1.9)}
-                      stroke="#4b5563"
+                      stroke="#3f3f4a"
                       strokeWidth={1.3}
                     />
                   );
@@ -318,7 +318,7 @@ export function MathFunctionPlotter({
                   )
                   .join(" ")}
                 fill="none"
-                stroke="#34d399"
+                stroke="#00e676"
                 strokeWidth={2.8}
               />
             </svg>
@@ -442,7 +442,7 @@ export function MathFunctionPlotter({
                       y={162 - h}
                       width={Math.max(4, slot - 4)}
                       height={h}
-                      fill="#7aa2f7"
+                      fill="#00e5ff"
                       className={styles.svgTransition}
                     />
                     {i % Math.max(1, Math.floor(bars.length / 8)) === 0 && (
@@ -473,14 +473,14 @@ export function MathFunctionPlotter({
                 width={160}
                 height={160}
                 fill="#121218"
-                stroke="#3c3c47"
+                stroke="#323244"
               />
               <circle
                 cx={90}
                 cy={90}
                 r={80}
                 fill="none"
-                stroke="#d8a657"
+                stroke="#ffe600"
                 strokeWidth={1.2}
               />
               {mc.points.map((pt, i) => (
@@ -489,7 +489,7 @@ export function MathFunctionPlotter({
                   cx={90 + pt.x * 80}
                   cy={90 + pt.y * 80}
                   r={2}
-                  fill={pt.inCircle ? "#34d399" : "#f87171"}
+                  fill={pt.inCircle ? "#00e676" : "#ff2a85"}
                 />
               ))}
             </svg>
@@ -577,7 +577,7 @@ export function MathFunctionPlotter({
                       cx={mapX(pt.x, 0, 8)}
                       cy={mapY(pt.y, 0, 11)}
                       r={5}
-                      fill="#34d399"
+                      fill="#00e676"
                     />
                   </g>
                 );
@@ -587,7 +587,7 @@ export function MathFunctionPlotter({
                 y1={mapY(intercept, 0, 11)}
                 x2={mapX(8, 0, 8)}
                 y2={mapY(8 * slope + intercept, 0, 11)}
-                stroke="#d8a657"
+                stroke="#ffe600"
                 strokeWidth={2.5}
               />
             </svg>

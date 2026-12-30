@@ -319,3 +319,58 @@ class TestRequestSchemasForbidExtras:
             )
         with pytest.raises(ValidationError):
             TutorQuestionRequest.model_validate({"topic_slug": "arrays", "question": "ab"})
+        with pytest.raises(ValidationError, match="4000 characters"):
+            TutorQuestionRequest.model_validate(
+                {
+                    "topic_slug": "arrays",
+                    "question": "q" * 1500,
+                    "student_code": "x" * 2501,
+                }
+            )
+
+
+async def test_ai_tutor_returns_429_with_retry_after_when_rate_limited(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import uuid
+    from types import SimpleNamespace
+
+    from httpx import ASGITransport, AsyncClient
+
+    from kikiza_api.db.session import get_db_session
+    from kikiza_api.main import create_app
+    from kikiza_api.modules.auth import service as auth_service
+    from kikiza_api.modules.auth.dependencies import require_csrf_user
+
+    app = create_app()
+    fake_ctx = SimpleNamespace(
+        user=SimpleNamespace(id=uuid.uuid4()),
+        session=SimpleNamespace(id=uuid.uuid4(), csrf_token="test-csrf"),
+    )
+
+    async def fake_override_user() -> SimpleNamespace:
+        return fake_ctx
+
+    async def fake_db() -> object:
+        yield object()
+
+    async def fake_rate_limit(*_args: object, **_kwargs: object) -> None:
+        raise auth_service.RateLimitExceededError(42)
+
+    app.dependency_overrides[require_csrf_user] = fake_override_user
+    app.dependency_overrides[get_db_session] = fake_db
+    monkeypatch.setattr(auth_service, "enforce_rate_limit", fake_rate_limit)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        resp = await client.post(
+            "/api/v1/ai/tutor",
+            json={"topic_slug": "binary-search", "question": "How does mid work?"},
+        )
+
+    assert resp.status_code == 429
+    assert resp.headers.get("retry-after") == "42"
+    assert resp.headers.get("cache-control") == "no-store"
+    body = resp.json()
+    assert body["error"]["code"] == "http_429"
+    assert "Too many requests" in body["error"]["message"]

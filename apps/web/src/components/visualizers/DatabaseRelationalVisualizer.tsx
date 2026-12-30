@@ -228,7 +228,7 @@ export function DatabaseRelationalVisualizer({
                     y1={56}
                     x2={cx}
                     y2={116}
-                    stroke={active ? "#34d399" : "#3c3c47"}
+                    stroke={active ? "#00e676" : "#323244"}
                     strokeWidth={active ? 2.8 : 1.5}
                   />
                 );
@@ -241,7 +241,7 @@ export function DatabaseRelationalVisualizer({
                 height={38}
                 rx={4}
                 fill="#16161f"
-                stroke="#d8a657"
+                stroke="#ffe600"
                 strokeWidth={2}
               />
               <text
@@ -267,7 +267,7 @@ export function DatabaseRelationalVisualizer({
                       height={44}
                       rx={4}
                       fill={active ? "rgba(52, 211, 153, 0.14)" : "#14141c"}
-                      stroke={active ? "#34d399" : "#3c3c47"}
+                      stroke={active ? "#00e676" : "#323244"}
                       strokeWidth={active ? 2 : 1.2}
                     />
                     <text

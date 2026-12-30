@@ -75,10 +75,20 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
 
   // 5. Register student, complete Binary Search, and verify persistent indicators in /learn and subject view.
   const unique = `${Date.now()}-${testInfo.project.name}`;
-  await page.goto("/register?next=/learn/topics/binary-search");
-  await page.getByLabel("Display name").fill("Curriculum Tester");
-  await page.getByLabel("Email address").fill(`e2e-2c2-${unique}@example.edu`);
-  await page.getByLabel("Password").fill("curriculum passphrase test!");
+  await page.goto("/register?next=/learn/topics/binary-search", {
+    waitUntil: "networkidle",
+  });
+  await expect(async () => {
+    await page.getByLabel("Display name").fill("Curriculum Tester");
+    await page
+      .getByLabel("Email address")
+      .fill(`e2e-2c2-${unique}@example.edu`);
+    await page.getByLabel("Password").fill("curriculum passphrase test!");
+    await expect(page.getByLabel("Display name")).toHaveValue(
+      "Curriculum Tester",
+      { timeout: 500 },
+    );
+  }).toPass();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/learn\/topics\/binary-search/);
   await page
@@ -89,13 +99,13 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
   ).toBeVisible();
 
   await page.goto("/learn/subjects/cs-foundations-demo");
-  await expect(page.getByText("1 / 2 completed")).toBeVisible();
+  await expect(page.getByText("1 / 2").first()).toBeVisible();
   await expect(
-    page.getByText("completed", { exact: true }).first(),
+    page.getByRole("progressbar", { name: /1 of 2 completed/i }).first(),
   ).toBeVisible();
 
   await page.goto("/learn");
-  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
+  await expect(page.getByText(/^1 \/ \d+$/).first()).toBeVisible();
   await expect(
     page.getByLabel(/^1 of \d+ topics? completed$/).first(),
   ).toBeVisible();

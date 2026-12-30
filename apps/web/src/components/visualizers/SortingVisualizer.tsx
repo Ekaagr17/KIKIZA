@@ -201,11 +201,11 @@ export function SortingVisualizer() {
             const isComparing = step.comparing.includes(idx);
             const isPivot = step.pivot === idx;
             const fill = isSorted
-              ? "#10b981"
+              ? "#00e676"
               : isSwapping || isComparing
-                ? "#f59e0b"
+                ? "#ffe600"
                 : isPivot
-                  ? "#38bdf8"
+                  ? "#ff1e42"
                   : "#1e293b";
             const pct = Math.max(16, (Math.abs(val) / maxVal) * 100);
             return (

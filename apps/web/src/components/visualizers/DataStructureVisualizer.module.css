@@ -67,8 +67,8 @@
 
 .label {
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
@@ -153,8 +153,8 @@
 
 .metricLabel {
   font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
@@ -208,8 +208,8 @@
 .auxTitle {
   margin: 0 0 0.45rem;
   font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
@@ -238,7 +238,7 @@
   color: var(--text-muted);
   font-weight: 500;
   font-size: 0.72rem;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .distTable tr:last-child td {
@@ -291,8 +291,8 @@
 .badge {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  letter-spacing: 0;
   padding: 0.2rem 0.5rem;
   border: 1px solid var(--border-strong);
   color: var(--text-secondary);
@@ -343,8 +343,8 @@
 .logHeader {
   margin: 0 0 0.5rem;
   font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 

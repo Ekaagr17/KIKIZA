@@ -167,7 +167,7 @@ export function GraphAlgorithmVisualizer({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#848aa6" />
               </marker>
             </defs>
 
@@ -181,12 +181,12 @@ export function GraphAlgorithmVisualizer({
               const isAcc = matchEdge(step.acceptedEdges, edge.from, edge.to);
               const isRej = matchEdge(step.rejectedEdges, edge.from, edge.to);
               const stroke = isAct
-                ? "#f59e0b"
+                ? "#ffe600"
                 : isRej
-                  ? "#f43f5e"
+                  ? "#ff2a85"
                   : isAcc
-                    ? "#10b981"
-                    : "#334155";
+                    ? "#00e676"
+                    : "#31344d";
               const mx = (a.x + b.x) / 2;
               const my = (a.y + b.y) / 2;
               return (
@@ -204,7 +204,7 @@ export function GraphAlgorithmVisualizer({
                   />
                   {edge.weight !== undefined && (
                     <g>
-                      <circle cx={mx} cy={my} r={11} fill="#090e18" />
+                      <circle cx={mx} cy={my} r={11} fill="#090a10" />
                       <text
                         x={mx}
                         y={my + 4}
@@ -226,14 +226,14 @@ export function GraphAlgorithmVisualizer({
               const isAct = step.activeNode === node.id;
               const isVis = step.visitedNodes.includes(node.id);
               const fill = isAct
-                ? "#38bdf8"
+                ? "#ff1e42"
                 : isVis
-                  ? "rgba(16, 185, 129, 0.25)"
-                  : "#131c2d";
+                  ? "rgba(0, 230, 118, 0.25)"
+                  : "#1e2130";
               const stroke = isAct
-                ? "#7dd3fc"
+                ? "#5ce1ff"
                 : isVis
-                  ? "#10b981"
+                  ? "#00e676"
                   : "rgba(148,163,184,0.35)";
               return (
                 <g key={node.id}>
@@ -250,7 +250,7 @@ export function GraphAlgorithmVisualizer({
                     x={node.x}
                     y={node.y + 5}
                     textAnchor="middle"
-                    fill={isAct ? "#02131f" : "#f8fafc"}
+                    fill={isAct ? "#02131f" : "#f7f8fc"}
                     fontSize={14}
                     fontWeight={700}
                     fontFamily="var(--font-mono)"

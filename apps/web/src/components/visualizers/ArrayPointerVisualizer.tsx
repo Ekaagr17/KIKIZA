@@ -38,10 +38,10 @@ const DEFAULT_ARRAYS: Record<ArrayPointerMode, number[]> = {
 };
 
 const TONE_COLOR = {
-  blue: "#38bdf8",
-  amber: "#f59e0b",
-  green: "#10b981",
-  red: "#f43f5e",
+  blue: "#ff1e42",
+  amber: "#ffe600",
+  green: "#00e676",
+  red: "#ff2a85",
 } as const;
 
 export interface ArrayPointerVisualizerProps {
@@ -308,13 +308,13 @@ export function ArrayPointerVisualizer({
             const isDim = step.dimmedIndices.includes(idx);
             const isFound = step.foundIndex === idx;
             const bg = isFound
-              ? "#10b981"
+              ? "#00e676"
               : isActive
                 ? isSwapPair
-                  ? "#f59e0b"
-                  : "#38bdf8"
-                : "#131c2d";
-            const fg = isFound || isActive ? "#02131f" : "#f8fafc";
+                  ? "#ffe600"
+                  : "#ff1e42"
+                : "#1e2130";
+            const fg = isFound || isActive ? "#02131f" : "#f7f8fc";
             return (
               <div
                 key={`${idx}-${val}`}

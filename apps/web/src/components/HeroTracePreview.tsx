@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./HeroTracePreview.module.css";
 
 interface TraceFrame {
   lo: number;
@@ -8,6 +9,8 @@ interface TraceFrame {
   hi: number;
   activeLine: number;
   status: string;
+  windowLabel: string;
+  comparisons: string;
   found: boolean;
 }
 
@@ -20,7 +23,9 @@ const FRAMES: readonly TraceFrame[] = [
     mid: 2,
     hi: 5,
     activeLine: 2,
-    status: "Check mid = 2 → arr[2] = 3 < 9, discard left half",
+    status: "mid = 2, arr[2] = 3 < 9, discard left half",
+    windowLabel: "[0, 5]",
+    comparisons: "1 / 3",
     found: false,
   },
   {
@@ -28,7 +33,9 @@ const FRAMES: readonly TraceFrame[] = [
     mid: 4,
     hi: 5,
     activeLine: 3,
-    status: "Check mid = 4 → arr[4] = 9 == 9, match found",
+    status: "mid = 4, arr[4] = 9 == 9, match found",
+    windowLabel: "[3, 5]",
+    comparisons: "2 / 3",
     found: true,
   },
 ];
@@ -46,15 +53,18 @@ export function HeroTracePreview() {
 
   return (
     <div
-      className="hero-trace-card"
+      className={styles.instrument}
       aria-label="Interactive binary search preview"
     >
-      <div className="hero-trace-head">
-        <span className="hero-trace-title mono">binary_search.py</span>
-        <span className="hero-trace-target mono">target = {TARGET}</span>
+      <div className={styles.head}>
+        <span className={styles.file}>
+          <span className={styles.liveTick} aria-hidden="true" />
+          binary_search.py
+        </span>
+        <span className={styles.target}>target = {TARGET}</span>
       </div>
 
-      <div className="hero-trace-cells" role="img" aria-label={frame.status}>
+      <div className={styles.cellsBand} role="img" aria-label={frame.status}>
         {DEMO_ARRAY.map((val, idx) => {
           const isMid = idx === frame.mid;
           const isEliminated = idx < frame.lo || idx > frame.hi;
@@ -62,33 +72,38 @@ export function HeroTracePreview() {
           const isHi = idx === frame.hi;
           const cellClass =
             frame.found && isMid
-              ? "hero-cell hero-cell-found"
+              ? `${styles.cell} ${styles.cellFound}`
               : isMid
-                ? "hero-cell hero-cell-mid"
-                : "hero-cell";
+                ? `${styles.cell} ${styles.cellMid}`
+                : styles.cell;
+
+          const ptrLabel = isMid ? "mid" : isLo ? "lo" : isHi ? "hi" : "\u00A0";
 
           return (
             <div
               key={val}
-              className="hero-cell-slot"
+              className={styles.slot}
               style={{ opacity: isEliminated ? 0.28 : 1 }}
             >
-              <span className="hero-ptr mono">
-                {isMid ? "mid" : isLo ? "lo" : isHi ? "hi" : "\u00A0"}
+              <span
+                className={
+                  frame.found && isMid
+                    ? `${styles.ptr} ${styles.ptrFound}`
+                    : isMid
+                      ? styles.ptr
+                      : `${styles.ptr} ${styles.ptrMuted}`
+                }
+              >
+                {ptrLabel}
               </span>
-              <span className="hero-ptr-tri" aria-hidden="true">
-                {isMid || isLo || isHi ? "▾" : "\u00A0"}
-              </span>
-              <div className={cellClass}>
-                <span className="mono">{val}</span>
-              </div>
-              <span className="hero-idx mono">{idx}</span>
+              <div className={cellClass}>{val}</div>
+              <span className={styles.idx}>{idx}</span>
             </div>
           );
         })}
       </div>
 
-      <pre className="hero-trace-code">
+      <pre className={styles.codeWell}>
         <code>
           {CODE_LINES.map((line, i) => {
             const lineNum = i + 1;
@@ -98,11 +113,11 @@ export function HeroTracePreview() {
                 key={lineNum}
                 className={
                   active
-                    ? "hero-code-line hero-code-line-active"
-                    : "hero-code-line"
+                    ? `${styles.codeLine} ${styles.codeActive}`
+                    : styles.codeLine
                 }
               >
-                <span className="hero-code-num">{lineNum}</span>
+                <span className={styles.lineNum}>{lineNum}</span>
                 <span>{line}</span>
               </div>
             );
@@ -110,25 +125,48 @@ export function HeroTracePreview() {
         </code>
       </pre>
 
-      <div className="hero-trace-foot">
-        <span className="hero-trace-status">{frame.status}</span>
-        <div className="hero-trace-actions">
+      <div className={styles.foot}>
+        <span
+          className={
+            frame.found
+              ? `${styles.status} ${styles.statusFound}`
+              : styles.status
+          }
+        >
+          {frame.status}
+        </span>
+        <div className={styles.controls}>
           <button
             type="button"
-            className="hero-mini-btn"
-            disabled={step >= FRAMES.length - 1}
-            onClick={() => setStep((s) => Math.min(FRAMES.length - 1, s + 1))}
-          >
-            Step
-          </button>
-          <button
-            type="button"
-            className="hero-mini-btn"
+            className={styles.resetBtn}
             disabled={step === 0}
             onClick={() => setStep(0)}
           >
             Reset
           </button>
+          <button
+            type="button"
+            className={styles.stepBtn}
+            disabled={step >= FRAMES.length - 1}
+            onClick={() => setStep((s) => Math.min(FRAMES.length - 1, s + 1))}
+          >
+            Step
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.telemetry}>
+        <div className={styles.metricCell}>
+          <span className={styles.metricLabel}>Active window</span>
+          <span className={styles.metricVal}>{frame.windowLabel}</span>
+        </div>
+        <div className={styles.metricCell}>
+          <span className={styles.metricLabel}>Checks</span>
+          <span className={styles.metricVal}>{frame.comparisons}</span>
+        </div>
+        <div className={styles.metricCell}>
+          <span className={styles.metricLabel}>Time bound</span>
+          <span className={styles.metricVal}>O(log n)</span>
         </div>
       </div>
     </div>

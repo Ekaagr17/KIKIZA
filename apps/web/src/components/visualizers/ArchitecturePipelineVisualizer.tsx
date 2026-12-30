@@ -169,7 +169,7 @@ export function ArchitecturePipelineVisualizer({
                       style={{
                         textAlign: "center",
                         fontSize: "0.72rem",
-                        color: c + 1 === p.cycle ? "#38bdf8" : "#64748b",
+                        color: c + 1 === p.cycle ? "#ff1e42" : "#848aa6",
                       }}
                     >
                       C{c + 1}

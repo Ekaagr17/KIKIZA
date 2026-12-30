@@ -250,7 +250,7 @@ describe("visualizer registry resolver", () => {
   });
 
   it("covers all 22+ technical subjects in kikiza_v6 with >= 1 interactive visualizer", () => {
-    assert.equal(SIMULATOR_CATALOG.length, 24);
+    assert.equal(SIMULATOR_CATALOG.length, 26);
     const twentyTwoSubjects = [
       ["cseg1027-u1", "Problem Solving"],
       ["cseg1041-u4", "Programming in C"],
@@ -362,11 +362,11 @@ describe("array-pointer simulation engine", () => {
   });
 });
 
-describe("271-topic bespoke blueprint & inputSummary coverage", () => {
-  it("defines non-empty TopicBlueprints, inputSummary, and valid simulator IDs for all 271 kikiza_v6 topics", () => {
+describe("273-topic bespoke blueprint & inputSummary coverage", () => {
+  it("defines non-empty TopicBlueprints, inputSummary, and valid simulator IDs for all 273 kikiza_v6 root topics", () => {
     const validIds = new Set(SIMULATOR_CATALOG.map((item) => item.id));
-    assert.equal(ALL_KIKIZA_V6_TOPIC_SLUGS.length, 271);
-    assert.equal(Object.keys(TOPIC_BLUEPRINTS).length, 271);
+    assert.equal(ALL_KIKIZA_V6_TOPIC_SLUGS.length, 273);
+    assert.equal(Object.keys(TOPIC_BLUEPRINTS).length, 273);
     for (const slug of ALL_KIKIZA_V6_TOPIC_SLUGS) {
       const entry = TOPIC_BLUEPRINTS[slug];
       assert.ok(entry, `Missing blueprint for ${slug}`);

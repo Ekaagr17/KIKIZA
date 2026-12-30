@@ -205,11 +205,13 @@ export function generateLcsDpTrace(strA = "ABCB", strB = "BDCB"): DpStep[] {
   }
 
   const trace: DpCellCoord[] = [];
+  const matched: string[] = [];
   let r = m;
   let c = n;
   while (r > 0 && c > 0) {
     trace.push({ r, c });
     if (strA[r - 1] === strB[c - 1]) {
+      matched.push(strA[r - 1]!);
       r--;
       c--;
     } else if ((dp[r - 1]![c] ?? 0) >= (dp[r]![c - 1] ?? 0)) {
@@ -218,6 +220,7 @@ export function generateLcsDpTrace(strA = "ABCB", strB = "BDCB"): DpStep[] {
       c--;
     }
   }
+  const lcsStr = matched.reverse().join("");
   steps.push({
     table: cloneTable(dp),
     rowLabels,
@@ -225,13 +228,19 @@ export function generateLcsDpTrace(strA = "ABCB", strB = "BDCB"): DpStep[] {
     activeCell: null,
     parentCells: [],
     tracebackCells: trace,
-    formula: `LCS length = ${dp[m]![n]} ("BCB")`,
+    formula: `LCS length = ${dp[m]![n]} ("${lcsStr}")`,
     headline: `Complete! Longest Common Subsequence length is ${dp[m]![n]}.`,
     activeCodeLine: 5,
   });
   return steps;
 }
 
-export function generateDpTrace(mode: DpMode): DpStep[] {
-  return mode === "lcs" ? generateLcsDpTrace() : generateKnapsackDpTrace();
+export function generateDpTrace(
+  mode: DpMode,
+  lcsA = "ABCB",
+  lcsB = "BDCB",
+): DpStep[] {
+  return mode === "lcs"
+    ? generateLcsDpTrace(lcsA, lcsB)
+    : generateKnapsackDpTrace();
 }

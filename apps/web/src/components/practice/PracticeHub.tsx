@@ -10,6 +10,11 @@ import type {
   SpecializationSummary,
   SubjectSummary,
 } from "@kikiza/contracts";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAuth } from "@/components/AuthProvider";
 import { MathText } from "@/components/MathText";
 import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
@@ -586,70 +591,46 @@ export function PracticeHub() {
   return (
     <div className={styles.hub}>
       <div className={styles.hubTopRow}>
-        <div
-          className={styles.tabBar}
+        <TabList
           role="tablist"
           aria-label="Practice sections"
+          value={activeTab}
+          onChange={(val) => setActiveTab(val as HubTab)}
+          hasDivider={false}
+          size="lg"
         >
-          <button
+          <Tab
             id="tab-bank"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "bank"}
-            aria-controls="panel-bank"
-            className={
-              activeTab === "bank"
-                ? `${styles.tabButton} ${styles.tabActive}`
-                : styles.tabButton
-            }
-            onClick={() => setActiveTab("bank")}
-          >
-            By Semester
-          </button>
-
-          <button
+            value="bank"
+            label="By Semester"
+            panelId="panel-bank"
+          />
+          <Tab
             id="tab-mistakes"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "mistakes"}
-            aria-controls="panel-mistakes"
-            className={
-              activeTab === "mistakes"
-                ? `${styles.tabButton} ${styles.tabActive}`
-                : styles.tabButton
+            value="mistakes"
+            label="Mistake Bank"
+            panelId="panel-mistakes"
+            endContent={
+              user && mistakesLoaded ? (
+                <span
+                  className={
+                    mistakes.length > 0
+                      ? `${styles.tabBadge} ${styles.tabBadgeWarn}`
+                      : styles.tabBadge
+                  }
+                >
+                  {mistakes.length}
+                </span>
+              ) : undefined
             }
-            onClick={() => setActiveTab("mistakes")}
-          >
-            Mistake Bank
-            {user && mistakesLoaded && (
-              <span
-                className={
-                  mistakes.length > 0
-                    ? `${styles.tabBadge} ${styles.tabBadgeWarn}`
-                    : styles.tabBadge
-                }
-              >
-                {mistakes.length}
-              </span>
-            )}
-          </button>
-
-          <button
+          />
+          <Tab
             id="tab-history"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "history"}
-            aria-controls="panel-history"
-            className={
-              activeTab === "history"
-                ? `${styles.tabButton} ${styles.tabActive}`
-                : styles.tabButton
-            }
-            onClick={() => setActiveTab("history")}
-          >
-            Attempt History
-          </button>
-        </div>
+            value="history"
+            label="Attempt History"
+            panelId="panel-history"
+          />
+        </TabList>
 
         {!authLoading && !user && (
           <span className={styles.modeNote}>
@@ -707,7 +688,7 @@ export function PracticeHub() {
               data-testid="practice-specialization-bar"
               style={{ marginBottom: "0.25rem" }}
             >
-              <span className="spec-selector-label mono">TRACK</span>
+              <span className="spec-selector-label">Specialization</span>
               <div className="spec-selector-scroll">
                 {specializations.map((spec) => {
                   const active = spec.slug === selectedSpec;
@@ -924,27 +905,20 @@ export function PracticeHub() {
                   </h2>
                 </div>
 
-                <div
-                  className={styles.chipGroup}
-                  role="group"
-                  aria-label="Filter by difficulty"
+                <SegmentedControl
+                  value={difficulty}
+                  onChange={(val) => setDifficulty(val as DifficultyTier)}
+                  label="Filter by difficulty"
+                  size="sm"
                 >
                   {DIFFICULTY_PILLS.map((opt) => (
-                    <button
+                    <SegmentedControlItem
                       key={opt.value}
-                      type="button"
-                      aria-pressed={difficulty === opt.value}
-                      className={
-                        difficulty === opt.value
-                          ? `${styles.chip} ${styles.chipActive}`
-                          : styles.chip
-                      }
-                      onClick={() => setDifficulty(opt.value)}
-                    >
-                      {opt.label}
-                    </button>
+                      value={opt.value}
+                      label={opt.label}
+                    />
                   ))}
-                </div>
+                </SegmentedControl>
               </div>
 
               {submitError && (

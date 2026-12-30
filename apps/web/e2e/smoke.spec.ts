@@ -20,19 +20,34 @@ test("renders asymmetric unslopped landing shell with live trace preview", async
   await page.goto("/");
 
   await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1280) > 820) {
+    await expect(
+      page.getByRole("navigation", { name: "Primary" }),
+    ).toBeVisible();
+  } else {
+    await expect(
+      page.getByRole("button", { name: "Open navigation menu" }),
+    ).toBeVisible();
+  }
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /Stop memorizing code\. Watch it run/i,
+      name: /Watch .* actually make sense\./i,
     }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Start Now" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open Visualizer" }),
+  ).toBeVisible();
   await expect(page.getByText("API & Database Connectivity")).toHaveCount(0);
 
-  // Interactive miniature trace preview advances on Step click.
-  await page.getByRole("button", { name: "Step", exact: true }).click();
-  await expect(page.getByText(/match found/i)).toBeVisible();
+  // Interactive Pokédex schematic switcher switches decks cleanly.
+  await page.getByRole("tab", { name: "Pipeline" }).click();
+  await expect(
+    page
+      .getByRole("img", { name: /Five stage CPU pipeline schematic/i })
+      .first(),
+  ).toBeVisible();
 });
 
 test("displays clear error state when API is unreachable", async ({ page }) => {

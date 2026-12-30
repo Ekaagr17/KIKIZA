@@ -14,6 +14,7 @@ import { DataStructureVisualizer } from "@/components/visualizers/DataStructureV
 import { DistributedSystemVisualizer } from "@/components/visualizers/DistributedSystemVisualizer";
 import { DynamicProgrammingVisualizer } from "@/components/visualizers/DynamicProgrammingVisualizer";
 import { GraphAlgorithmVisualizer } from "@/components/visualizers/GraphAlgorithmVisualizer";
+import { GreedyHuffmanVisualizer } from "@/components/visualizers/GreedyHuffmanVisualizer";
 import { InputDataBar } from "@/components/visualizers/InputDataBar";
 import { LogicGateVisualizer } from "@/components/visualizers/LogicGateVisualizer";
 import { MathFunctionPlotter } from "@/components/visualizers/MathFunctionPlotter";
@@ -21,6 +22,7 @@ import { NetworkPacketVisualizer } from "@/components/visualizers/NetworkPacketV
 import { NeuralNetVisualizer } from "@/components/visualizers/NeuralNetVisualizer";
 import { OopRuntimeVisualizer } from "@/components/visualizers/OopRuntimeVisualizer";
 import { OsConcurrencyVisualizer } from "@/components/visualizers/OsConcurrencyVisualizer";
+import { PhysicsDerivationVisualizer } from "@/components/visualizers/PhysicsDerivationVisualizer";
 import { SortingVisualizer } from "@/components/visualizers/SortingVisualizer";
 import { TreeBacktrackingVisualizer } from "@/components/visualizers/TreeBacktrackingVisualizer";
 import type { ArchMode } from "@/lib/simulations/architecture-pipeline";
@@ -36,6 +38,7 @@ import type { MathPlotMode } from "@/lib/simulations/math-plots";
 import type { NetworkScenario } from "@/lib/simulations/networking";
 import type { OopRuntimeMode } from "@/lib/simulations/oop-runtime";
 import type { OsConcurrencyMode } from "@/lib/simulations/os-concurrency";
+import type { PhysicsMode } from "@/lib/simulations/physics-derivation";
 import {
   SIMULATOR_CATALOG,
   resolveVisualizersForTopic,
@@ -55,6 +58,9 @@ const SELF_INPUT_BAR_ENGINES = new Set<SimulatorId>([
   "architecture-pipeline",
   "oop-runtime",
   "concept-flow",
+  "greedy-huffman",
+  "physics-derivation",
+  "dynamic-programming",
 ]);
 
 export interface VisualizerRegistryProps {
@@ -284,6 +290,26 @@ export function VisualizerRegistry({
       );
     }
 
+    if (id === "greedy-huffman") {
+      return (
+        <GreedyHuffmanVisualizer
+          key="greedy-huffman"
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "physics-derivation") {
+      return (
+        <PhysicsDerivationVisualizer
+          key={`phys-${initMode ?? "optical-fibre"}`}
+          initialMode={(initMode as PhysicsMode) || "optical-fibre"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+        />
+      );
+    }
+
     if (id === "binary-search" || id === "linear-search") {
       const cfg = parseSearchConfig(simulationBlock, id);
       return (
@@ -412,7 +438,7 @@ export function VisualizerRegistry({
               className={styles.codeLinkBtn}
               onClick={launchChallenge}
             >
-              Write Code in KIKIZA LIVE →
+              Write Code in KIKIZA LIVE
             </button>
           </div>
         )}

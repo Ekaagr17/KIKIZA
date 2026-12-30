@@ -21,7 +21,7 @@ const NODE_POS = [
   { x: 390, y: 55 },
   { x: 360, y: 130 },
 ];
-const PALETTE = ["#34d399", "#7aa2f7", "#d8a657", "#f87171"];
+const PALETTE = ["#00e676", "#00e5ff", "#ffe600", "#ff2a85"];
 
 export function AutomataCompilerVisualizer({
   initialMode = "dfa",
@@ -136,7 +136,7 @@ export function AutomataCompilerVisualizer({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7aa2f7" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#00e5ff" />
                 </marker>
               </defs>
               {dfa.states.map((st, idx) => {
@@ -151,7 +151,7 @@ export function AutomataCompilerVisualizer({
                         y1={65}
                         x2={cx + 132}
                         y2={65}
-                        stroke="#4b5563"
+                        stroke="#3f3f4a"
                         strokeWidth={2}
                         markerEnd={`url(#${arrowId})`}
                       />
@@ -162,7 +162,7 @@ export function AutomataCompilerVisualizer({
                       r={28}
                       fill={isActive ? "rgba(216,166,87,0.22)" : "#14141c"}
                       stroke={
-                        isActive ? "#d8a657" : isAccept ? "#34d399" : "#52525e"
+                        isActive ? "#ffe600" : isAccept ? "#00e676" : "#3f3f4a"
                       }
                       strokeWidth={isActive ? 2.5 : 1.5}
                     />
@@ -172,7 +172,7 @@ export function AutomataCompilerVisualizer({
                         cy={65}
                         r={22}
                         fill="none"
-                        stroke={isActive ? "#d8a657" : "#34d399"}
+                        stroke={isActive ? "#ffe600" : "#00e676"}
                         strokeWidth={1.2}
                       />
                     )}
@@ -313,7 +313,7 @@ export function AutomataCompilerVisualizer({
                 y1={NODE_POS[a]!.y}
                 x2={NODE_POS[b]!.x}
                 y2={NODE_POS[b]!.y}
-                stroke="#4b5563"
+                stroke="#3f3f4a"
                 strokeWidth={2}
               />
             ))}
@@ -330,7 +330,7 @@ export function AutomataCompilerVisualizer({
                   x={pos.x}
                   y={pos.y + 5}
                   textAnchor="middle"
-                  fill="#09090b"
+                  fill="#0c0d14"
                   fontFamily="var(--font-mono)"
                   fontWeight={700}
                   fontSize={12}

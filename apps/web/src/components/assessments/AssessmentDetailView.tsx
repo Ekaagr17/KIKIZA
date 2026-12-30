@@ -305,8 +305,8 @@ export function AssessmentDetailView({ slug }: { slug: string }) {
           <ol className={styles.previewList}>
             {orderedQuestions.map((question, idx) => (
               <li key={question.question_id} className={styles.previewItem}>
-                <span className={styles.previewIndex}>
-                  Q{String(idx + 1).padStart(2, "0")}
+                <span className={styles.previewIndex} data-num="true">
+                  Q{idx + 1}
                 </span>
                 <div>
                   <p className={styles.previewPrompt}>{question.prompt}</p>

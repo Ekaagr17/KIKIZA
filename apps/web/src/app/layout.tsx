@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
-import {
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
-} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import "@astryxdesign/core/astryx.css";
 import "katex/dist/katex.min.css";
+import { AstryxThemeProvider } from "@/components/AstryxThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
@@ -15,19 +13,27 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0c0d14",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -37,23 +43,23 @@ export const metadata: Metadata = {
         : "http://localhost:3000"),
   ),
   title: {
-    default: "KIKIZA — Interactive B.Tech CSE Studio",
+    default: "KIKIZA — Spider-Dex CS Deck",
     template: "%s — KIKIZA",
   },
   description:
-    "Step through live pointers, memory frames, trees, DP tables, and algorithms across B.Tech CSE.",
+    "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
   openGraph: {
-    title: "KIKIZA — Stop memorizing code. Watch it run",
+    title: "KIKIZA — Watch pointers, trees, and physics click",
     description:
-      "Interactive B.Tech CSE workbench with 19 step-by-step visualizers and isolated Python, C, and Java tracing.",
+      "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
     type: "website",
     siteName: "KIKIZA",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KIKIZA — Stop memorizing code. Watch it run",
+    title: "KIKIZA — Watch pointers, trees, and physics click",
     description:
-      "Interactive B.Tech CSE workbench with 19 step-by-step visualizers and isolated Python, C, and Java tracing.",
+      "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
   },
 };
 
@@ -65,13 +71,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+      data-theme="dark"
     >
       <body>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <AuthProvider>{children}</AuthProvider>
+        <AstryxThemeProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </AstryxThemeProvider>
       </body>
     </html>
   );

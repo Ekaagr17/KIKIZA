@@ -74,6 +74,12 @@ test("redirects unauthenticated visitors from protected routes and completes ful
   await expect(page.getByText("completed", { exact: true })).toBeVisible();
 
   // 6. Sign out and verify /progress redirects back to /login.
+  const mobileMenuBtn = page.getByRole("button", {
+    name: "Open navigation menu",
+  });
+  if (await mobileMenuBtn.isVisible()) {
+    await mobileMenuBtn.click();
+  }
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/progress");

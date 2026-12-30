@@ -1,0 +1,80 @@
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  min-width: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.frameSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.frameSvg :is(path, polygon, ellipse, line) {
+  fill: var(--hairline-plate, #090a10);
+  stroke: var(--hairline-mid, rgba(0, 229, 255, 0.34));
+  stroke-width: var(--hairline-stroke, 1.05);
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 260ms var(--ease-bench);
+}
+
+.frameSvg :global(.sil) {
+  stroke: var(--hairline-edge, rgba(255, 255, 255, 0.56));
+}
+
+.frameSvg :global(.hi) {
+  stroke: var(--hairline-hi, var(--accent));
+}
+
+.frameSvg :global(.lo) {
+  stroke: var(--hairline-lo, rgba(255, 255, 255, 0.1));
+}
+
+.frameSvg :global(.nf) {
+  fill: none;
+}
+
+.frameSvg :global(.dash) {
+  stroke-dasharray: 3.5 3.5;
+}
+
+.dot {
+  stroke: none;
+  fill: var(--hairline-hi, var(--accent));
+  transition: fill 260ms var(--ease-bench);
+}
+
+.dotM {
+  stroke: none;
+  fill: var(--hairline-edge, rgba(255, 255, 255, 0.56));
+}
+
+.dotOff {
+  stroke: none;
+  fill: var(--hairline-lo, rgba(255, 255, 255, 0.14));
+}
+
+.readout {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameSvg :is(path, polygon, ellipse, line),
+  .dot {
+    transition: none;
+  }
+}

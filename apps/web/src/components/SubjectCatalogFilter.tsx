@@ -7,6 +7,16 @@ import type {
   SpecializationSummary,
   SubjectSummary,
 } from "@kikiza/contracts";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
+import {
+  ComicIndexTag,
+  ElementalTypePill,
+  HudMeterBar,
+  resolveSubjectType,
+} from "@/components/pokedex/PokedexPrimitives";
 import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
 
 export const SPECIALIZATION_STORAGE_KEY = "kikiza.selectedSpecialization";
@@ -49,21 +59,45 @@ function SubjectCardGrid({
                 href={`/learn/subjects/${subj.slug}`}
                 className="subject-card-link"
               >
-                <span className="mono subject-code-pill">{subj.code}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span className="mono subject-code-pill">{subj.code}</span>
+                  <ElementalTypePill
+                    type={resolveSubjectType(subj.code, subj.title)}
+                  />
+                </div>
                 <span className="subject-link">{subj.title}</span>
-                <span className="subject-counts">
+                <span className="subject-counts" data-num="true">
                   {subj.topic_count}{" "}
                   {subj.topic_count === 1 ? "topic" : "topics"}
                 </span>
                 {showProgress && doneCount > 0 && (
                   <div
-                    className="catalog-progress-track catalog-progress-track-full"
-                    aria-label={`${doneCount} of ${subj.topic_count} topics completed`}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "4px",
+                      marginTop: "auto",
+                    }}
                   >
-                    <div
-                      className="catalog-progress-fill"
-                      style={{ width: `${subjPct}%` }}
+                    <HudMeterBar
+                      pct={subjPct}
+                      label={`${doneCount} of ${subj.topic_count} topics completed`}
                     />
+                    <span
+                      className="mono"
+                      data-num="true"
+                      style={{ fontSize: "11px", color: "var(--text-muted)" }}
+                    >
+                      {doneCount} / {subj.topic_count}
+                    </span>
                   </div>
                 )}
               </Link>
@@ -208,18 +242,20 @@ export function SubjectCatalogFilter({
           aria-label="Search subjects"
           className="workspace-tools-select catalog-search-input"
         />
-        <select
+        <SegmentedControl
           value={kind}
-          onChange={(e) => setKind(e.target.value)}
-          aria-label="Filter by subject kind"
-          className="workspace-tools-select catalog-kind-select"
+          onChange={setKind}
+          label="Filter by subject kind"
+          size="md"
         >
           {KIND_FILTERS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
+            <SegmentedControlItem
+              key={opt.value}
+              value={opt.value}
+              label={opt.label}
+            />
           ))}
-        </select>
+        </SegmentedControl>
         {isFiltering && (
           <span className="mono workspace-tools-hint" role="status">
             {matchedCount} match{matchedCount === 1 ? "" : "es"}
@@ -267,7 +303,7 @@ export function SubjectCatalogFilter({
           aria-label="Select specialization track"
           data-testid="learn-specialization-bar"
         >
-          <span className="spec-selector-label mono">TRACK</span>
+          <span className="spec-selector-label">Specialization</span>
           <div className="spec-selector-scroll">
             {specializations.map((spec) => {
               const active = spec.slug === selectedSpec;
@@ -309,8 +345,11 @@ export function SubjectCatalogFilter({
                     : "semester-row"
                 }
               >
-                <span className="semester-num mono">
-                  {String(sem.semester_number).padStart(2, "0")}
+                <span className="semester-num">
+                  <ComicIndexTag
+                    value={sem.semester_number}
+                    tone={totalInSem > 0 ? "volt" : "cyan"}
+                  />
                 </span>
                 <div className="semester-body">
                   <div className="semester-heading-line">

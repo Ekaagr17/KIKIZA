@@ -2,12 +2,20 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoBanner } from "@/components/DemoBanner";
+import {
+  ComicIndexTag,
+  ElementalTypePill,
+  HudMeterBar,
+  resolveSubjectType,
+} from "@/components/pokedex/PokedexPrimitives";
 import { SiteHeader } from "@/components/SiteHeader";
 import { fetchProgressSummary, fetchSubjectDetail } from "@/lib/api";
+import { extractCleanSummary } from "@/lib/text-summary";
 import {
   ARCHETYPE_LABELS,
   SUBJECT_KIND_LABELS,
 } from "@/lib/curriculum-archetypes";
+import styles from "./SubjectSyllabus.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +63,7 @@ export default async function SubjectPage({
 
       <DemoBanner />
 
-      <main id="main-content" className="main-content">
+      <main id="main-content" className="main-content main-wide">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link href="/learn">Semesters</Link>
           <span aria-hidden="true">/</span>
@@ -66,17 +74,22 @@ export default async function SubjectPage({
           <span>{subject.code}</span>
         </nav>
 
-        <section className="page-intro">
-          <div className="subject-header-pills">
-            <span className="eyebrow">
-              {subject.code} · {subject.semester_title}
+        <section className={styles.intro}>
+          <div className={styles.metaRow}>
+            <span className={styles.codeBadge}>{subject.code}</span>
+            <ElementalTypePill
+              type={resolveSubjectType(subject.code, subject.title)}
+            />
+            <span className={styles.kindBadge}>{subject.semester_title}</span>
+            <span className={styles.kindBadge}>{kindLabel}</span>
+            <span className={styles.kindBadge} data-num="true">
+              {subject.units.length}{" "}
+              {subject.units.length === 1 ? "unit" : "units"}
             </span>
-            <span className="meta-pill meta-pill-kind">{kindLabel}</span>
-            {subject.is_demo && (
-              <span className="meta-pill meta-pill-demo">Synthetic Demo</span>
-            )}
           </div>
-          <h1 className="page-title">{subject.title}</h1>
+          <h1 className="page-title" style={{ margin: 0 }}>
+            {subject.title}
+          </h1>
           {subject.summary && <p className="hero-copy">{subject.summary}</p>}
         </section>
 
@@ -99,7 +112,7 @@ export default async function SubjectPage({
                           href={`/learn/subjects/${pre.slug}`}
                           className="prereq-link-chip"
                         >
-                          <span className="mono">{pre.code}</span> {pre.title} →
+                          <span className="mono">{pre.code}</span> {pre.title}
                         </Link>
                       </li>
                     ))}
@@ -118,7 +131,7 @@ export default async function SubjectPage({
                           href={`/learn/subjects/${pre.slug}`}
                           className="prereq-link-chip"
                         >
-                          <span className="mono">{pre.code}</span> {pre.title} →
+                          <span className="mono">{pre.code}</span> {pre.title}
                         </Link>
                       </li>
                     ))}
@@ -129,126 +142,88 @@ export default async function SubjectPage({
           </section>
         )}
 
-        <div className="unit-stack">
+        <ol className={styles.unitGrid} aria-label="Course units">
           {subject.units.map((unit) => {
-            const unitCompleted = unit.topics.filter(
+            // Collect individual topics (subtopics when populated, else root topics)
+            const allTopics = unit.topics.flatMap((t) =>
+              (t.subtopics?.length ?? 0) > 0 ? (t.subtopics ?? []) : [t],
+            );
+            const totalCount = allTopics.length;
+            const completedCount = unit.topics.filter(
               (t) => statusBySlug[t.slug] === "completed",
             ).length;
+            const pct =
+              totalCount > 0
+                ? Math.min(100, Math.round((completedCount / totalCount) * 100))
+                : 0;
+            const unitHref = `/learn/subjects/${subject.slug}/units/${unit.unit_number}`;
+            const firstArchetype = unit.topics[0]
+              ? (ARCHETYPE_LABELS[unit.topics[0].topic_archetype] ??
+                unit.topics[0].topic_archetype)
+              : null;
+
             return (
-              <section
-                key={unit.id}
-                className="unit-section"
-                aria-labelledby={`unit-${unit.unit_number}`}
-              >
-                <div className="unit-header">
-                  <div className="unit-header-top">
-                    <p className="eyebrow">Unit {unit.unit_number}</p>
+              <li key={unit.id} className={styles.unitCard}>
+                <Link href={unitHref} className={styles.unitLink}>
+                  <div className={styles.unitTop}>
+                    <span className={styles.unitNum}>
+                      <ComicIndexTag value={unit.unit_number} tone="crimson" />
+                      <span>Unit {unit.unit_number}</span>
+                    </span>
+                    <span className={styles.unitCount} data-num="true">
+                      {hasAccountProgress
+                        ? `${completedCount} / ${totalCount}`
+                        : `${totalCount} ${totalCount === 1 ? "topic" : "topics"}`}
+                    </span>
+                  </div>
+
+                  <h2 className={styles.unitTitle}>{unit.title}</h2>
+                  {(() => {
+                    const clean = extractCleanSummary(unit.summary, 118);
+                    return clean ? (
+                      <p className={styles.unitSummary}>{clean}</p>
+                    ) : null;
+                  })()}
+
+                  <div className={styles.unitFoot}>
+                    <span className={styles.openLabel}>
+                      {firstArchetype ? firstArchetype : "Open unit"}
+                    </span>
                     {hasAccountProgress && (
-                      <span className="progress-chip mono">
-                        {unitCompleted} / {unit.topics.length} completed
-                      </span>
+                      <div style={{ flex: 1, maxWidth: "150px" }}>
+                        <HudMeterBar
+                          pct={pct}
+                          label={`${completedCount} of ${totalCount} completed`}
+                        />
+                      </div>
                     )}
                   </div>
-                  <h2 id={`unit-${unit.unit_number}`} className="section-title">
-                    {unit.title}
-                  </h2>
-                  {unit.summary && <p className="track-desc">{unit.summary}</p>}
-                </div>
+                </Link>
 
-                <ol className="topic-list">
-                  {unit.topics.map((topic, idx) => {
-                    const topicStatus = statusBySlug[topic.slug];
-                    const archetypeLabel =
-                      ARCHETYPE_LABELS[topic.topic_archetype] ??
-                      topic.topic_archetype;
-                    const subtopics = topic.subtopics ?? [];
-                    return (
-                      <li key={topic.id} className="topic-row-wrap">
-                        <div className="topic-row">
-                          <span className="mono track-phase">
-                            {unit.unit_number}.{idx + 1}
-                          </span>
-                          <div>
-                            <Link
-                              href={`/learn/topics/${topic.slug}`}
-                              className="topic-link"
-                            >
-                              {topic.title} →
-                            </Link>
-                            {topic.summary && (
-                              <p className="track-desc">{topic.summary}</p>
-                            )}
-                            <div className="topic-tags-line">
-                              <span className="meta-pill meta-pill-subtle">
-                                {archetypeLabel}
-                              </span>
-                              {topicStatus && (
-                                <span
-                                  className={`status-tag status-tag-${topicStatus}`}
-                                >
-                                  {topicStatus.replace("_", " ")}
-                                </span>
-                              )}
-                            </div>
-                            {(topic.prerequisite_slugs?.length ?? 0) > 0 && (
-                              <p className="prereq-hint">
-                                Builds on:{" "}
-                                {(topic.prerequisite_slugs ?? []).join(", ")}
-                              </p>
-                            )}
-                          </div>
-                          <span className="mono track-state">
-                            {topic.estimated_minutes
-                              ? `${topic.estimated_minutes} min`
-                              : topic.difficulty}
-                          </span>
-                        </div>
-
-                        {subtopics.length > 0 && (
-                          <ol
-                            className="subtopic-list"
-                            aria-label={`Subtopics of ${topic.title}`}
-                          >
-                            {subtopics.map((sub, sIdx) => {
-                              const subStatus = statusBySlug[sub.slug];
-                              return (
-                                <li key={sub.id} className="subtopic-row">
-                                  <span className="mono subtopic-num">
-                                    {unit.unit_number}.{idx + 1}.{sIdx + 1}
-                                  </span>
-                                  <div className="subtopic-body">
-                                    <Link
-                                      href={`/learn/topics/${sub.slug}`}
-                                      className="subtopic-link"
-                                    >
-                                      {sub.title} →
-                                    </Link>
-                                    {subStatus && (
-                                      <span
-                                        className={`status-tag status-tag-${subStatus}`}
-                                      >
-                                        {subStatus.replace("_", " ")}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <span className="mono subtopic-meta">
-                                    {sub.estimated_minutes
-                                      ? `${sub.estimated_minutes} min`
-                                      : ARCHETYPE_LABELS[sub.topic_archetype]}
-                                  </span>
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
+                {/* Keep direct topic links accessible for E2E & quick jump */}
+                {unit.topics.length > 0 && (
+                  <div className={styles.topicQuickList}>
+                    {unit.topics.flatMap((t) => {
+                      const items =
+                        (t.subtopics?.length ?? 0) > 0
+                          ? [t, ...(t.subtopics ?? [])]
+                          : [t];
+                      return items.slice(0, 3).map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/learn/topics/${item.slug}`}
+                          className={styles.topicQuickLink}
+                        >
+                          {item.title}
+                        </Link>
+                      ));
+                    })}
+                  </div>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ol>
       </main>
     </div>
   );

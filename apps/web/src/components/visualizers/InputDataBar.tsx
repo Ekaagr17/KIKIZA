@@ -45,7 +45,7 @@ export function InputDataBar({
     <div className={styles.inputBarWrap} data-testid={dataTestId}>
       <div className={styles.inputBar}>
         <div className={styles.inputBarItems} aria-label="Active input data">
-          <span className={styles.inputBarPrefix}>INPUT</span>
+          <span className={styles.inputBarPrefix}>Input</span>
           {items.map((item, idx) => (
             <span key={`${item.label}-${idx}`} className={styles.inputPill}>
               <span className={styles.inputPillLabel}>{item.label}:</span>{" "}
