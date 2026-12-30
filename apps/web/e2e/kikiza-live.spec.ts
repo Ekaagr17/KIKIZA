@@ -375,6 +375,12 @@ test("KIKIZA LIVE mounts CodeMirror, replays trace over SSE with reconnect, sani
   await expect(page.locator(".cm-editor")).toBeVisible();
   await expect(page.locator(".cm-lineNumbers")).toBeVisible();
 
+  // Switch to Server engine mode to exercise mocked remote SSE/error/sanitization paths.
+  await page
+    .getByRole("group", { name: "Execution engine" })
+    .getByRole("button", { name: "Server", exact: true })
+    .click();
+
   // 1. Trace mode + SSE reconnect (Last-Event-ID: 10) + debugger stepping!
   await page.getByRole("button", { name: "Trace", exact: true }).click();
   await expect(page.getByTestId("execution-status-pill")).toHaveText(

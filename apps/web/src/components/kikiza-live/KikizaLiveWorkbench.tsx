@@ -29,6 +29,7 @@ import {
   WORKBENCH_LANGUAGES,
   type WorkbenchLanguage,
 } from "@/lib/kikiza-live-starter";
+import { runInBrowserSandbox } from "@/lib/local-runner/browserRunner";
 import type { TopicCodeChallenge } from "@/lib/simulations/topic-blueprints";
 import {
   comparePrediction,
@@ -145,6 +146,8 @@ export function KikizaLiveWorkbench({
   );
   const [breakpoints, setBreakpoints] = useState<Set<number>>(() => new Set());
   const [selectedMode, setSelectedMode] = useState<ExecutionMode>("trace");
+  const [engineMode, setEngineMode] = useState<"browser" | "remote">("browser");
+  const [runtimeNote, setRuntimeNote] = useState<string | null>(null);
   const [demoModeActive, setDemoModeActive] = useState<boolean>(false);
   const [demoTraceRaw, setDemoTraceRaw] = useState<Record<
     string,
@@ -381,25 +384,66 @@ export function KikizaLiveWorkbench({
       setBpNotice(null);
       setIsPlaying(false);
       setReconnectNotice(null);
+      setRuntimeNote(null);
       setSelectedMode(mode);
       setDemoModeActive(false);
       setDemoTraceRaw(null);
       setDemoStdout("");
       setSelectedFrameIndex(null);
 
-      if (!user || !csrfToken) {
-        setUiError(
-          `Sign in to run or trace ${LANGUAGE_META_BY_ID[language].label} code in the sandbox.`,
-        );
-        setUiErrorStatus(401);
-        return;
-      }
-
       if (!code.trim()) {
         setUiError(
           `Editor is empty. Write ${LANGUAGE_META_BY_ID[language].label} code before running.`,
         );
         setUiErrorStatus(400);
+        return;
+      }
+
+      if (engineMode === "browser") {
+        stopStream();
+        setJobId(null);
+        setJobDetail(null);
+        setJobStatus("running");
+        setStepIndex(0);
+        setBottomTab("output");
+        setShowBottomPanel(true);
+
+        const localRes = await runInBrowserSandbox({
+          language,
+          mode,
+          code,
+          stdin: stdinText,
+          onStatus: (msg) => setRuntimeNote(msg),
+        });
+        setRuntimeNote(null);
+        setJobStatus(localRes.status);
+        setJobDetail({
+          id: `local-${Date.now()}`,
+          language,
+          mode,
+          status: localRes.status,
+          stdout: localRes.stdout,
+          stderr: localRes.stderr,
+          stdout_truncated: false,
+          stderr_truncated: false,
+          duration_ms: localRes.durationMs,
+          error_summary: localRes.errorSummary,
+          trace: localRes.trace,
+          cancel_requested: false,
+          created_at: new Date().toISOString(),
+          finished_at: new Date().toISOString(),
+        });
+        if (localRes.status === "succeeded" && mode === "trace") {
+          setShowRightPanel(true);
+        }
+        return;
+      }
+
+      if (!user || !csrfToken) {
+        setUiError(
+          `Sign in to run or trace ${LANGUAGE_META_BY_ID[language].label} code in the sandbox.`,
+        );
+        setUiErrorStatus(401);
         return;
       }
 
@@ -448,6 +492,7 @@ export function KikizaLiveWorkbench({
     },
     [
       isJobActive,
+      engineMode,
       language,
       user,
       csrfToken,
@@ -775,17 +820,61 @@ export function KikizaLiveWorkbench({
       <div className="live-status-strip">
         <div className="live-status-items">
           <span
-            className={`live-status-pill live-tone-${demoModeActive ? "active" : tone}`}
+            className={`live-status-pill live-tone-${demoModeActive ? "active" : jobStatus ? tone : engineMode === "browser" ? "ok" : "idle"}`}
             role="status"
             aria-live="polite"
             data-testid="execution-status-pill"
           >
             {demoModeActive
               ? "Demo trace"
-              : jobStatus
-                ? STATUS_LABELS[jobStatus]
-                : "Ready"}
+              : runtimeNote
+                ? runtimeNote
+                : jobStatus
+                  ? STATUS_LABELS[jobStatus]
+                  : engineMode === "browser"
+                    ? "Browser Sandbox Ready · Local WASM/JS Engine"
+                    : "Ready"}
           </span>
+          <div
+            className="live-lang-switcher"
+            role="group"
+            aria-label="Execution engine"
+          >
+            <button
+              type="button"
+              className={
+                engineMode === "browser"
+                  ? "live-lang-btn live-lang-btn-active"
+                  : "live-lang-btn"
+              }
+              aria-pressed={engineMode === "browser"}
+              onClick={() => {
+                setEngineMode("browser");
+                setJobStatus(null);
+                setUiError(null);
+                setUiErrorStatus(null);
+              }}
+            >
+              Local
+            </button>
+            <button
+              type="button"
+              className={
+                engineMode === "remote"
+                  ? "live-lang-btn live-lang-btn-active"
+                  : "live-lang-btn"
+              }
+              aria-pressed={engineMode === "remote"}
+              onClick={() => {
+                setEngineMode("remote");
+                setJobStatus(null);
+                setUiError(null);
+                setUiErrorStatus(null);
+              }}
+            >
+              Server
+            </button>
+          </div>
           <div
             className="live-lang-switcher"
             role="group"
@@ -851,9 +940,10 @@ export function KikizaLiveWorkbench({
       </div>
 
       {/* Notices & Errors */}
-      {!authLoading && !user && (
+      {engineMode === "remote" && !authLoading && !user && (
         <div className="live-notice live-notice-warn" role="note">
-          Sign in to submit {langMeta.label} code to the isolated sandbox.{" "}
+          Sign in to submit {langMeta.label} code to the isolated server
+          sandbox.{" "}
           <Link
             href={`/login?next=${encodeURIComponent(`/learn/topics/${topic.slug}`)}`}
             className="inline-link"
@@ -864,9 +954,11 @@ export function KikizaLiveWorkbench({
       )}
 
       {jobStatus === "worker_unavailable" && !uiError && (
-        <div className="live-notice live-notice-warn" role="status">
-          Live compiler worker offline — click <strong>Demo Trace</strong> to
-          step through memory locally.
+        <div className="live-notice live-notice-warn" role="alert">
+          Live compiler worker offline — KIKIZA fails closed and never runs
+          student code inside the API or on your host machine. Click{" "}
+          <strong>Demo Trace</strong> to step through memory locally, or start
+          the sandbox worker coordinator.
         </div>
       )}
 
@@ -888,7 +980,7 @@ export function KikizaLiveWorkbench({
           </strong>{" "}
           <span>
             {uiErrorStatus === 503
-              ? "click Demo Trace to step through memory locally."
+              ? "KIKIZA fails closed without the sandbox worker. Click Demo Trace to step through memory locally."
               : sanitizeUntrustedText(uiError, { preserveNewlines: false })
                   .text}
           </span>
@@ -903,13 +995,6 @@ export function KikizaLiveWorkbench({
               </Link>
             </>
           )}
-        </div>
-      )}
-
-      {jobStatus === "worker_unavailable" && (
-        <div className="live-notice live-notice-warn" role="alert">
-          Execution worker is offline. KIKIZA fails closed and never runs
-          student code inside the API or on your host machine.
         </div>
       )}
 

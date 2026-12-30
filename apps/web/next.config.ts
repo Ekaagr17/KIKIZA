@@ -11,14 +11,15 @@ const isDev = process.env.NODE_ENV === "development";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  // React 19 DevTools uses eval() for callstack reconstruction in development only.
+  // React 19 DevTools uses eval() in development only. Pyodide WASM needs 'wasm-unsafe-eval' + jsdelivr.
   isDev
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self' 'unsafe-inline'",
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"
+    : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "connect-src 'self' https://cdn.jsdelivr.net",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
