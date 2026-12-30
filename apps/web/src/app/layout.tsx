@@ -4,6 +4,12 @@ import "@astryxdesign/core/astryx.css";
 import "katex/dist/katex.min.css";
 import { AstryxThemeProvider } from "@/components/AstryxThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -36,30 +42,38 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000"),
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "KIKIZA — Spider-Dex CS Deck",
-    template: "%s — KIKIZA",
+    default: DEFAULT_TITLE,
+    template: "%s | KIKIZA",
   },
-  description:
-    "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
+  description: DEFAULT_DESCRIPTION,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "KIKIZA — Watch pointers, trees, and physics click",
-    description:
-      "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
     type: "website",
-    siteName: "KIKIZA",
+    siteName: SITE_NAME,
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KIKIZA — Watch pointers, trees, and physics click",
-    description:
-      "Interactive CS engineering deck with live visualizers, diagrams, and memory tracing.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
 };
 

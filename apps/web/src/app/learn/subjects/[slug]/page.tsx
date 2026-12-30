@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoBanner } from "@/components/DemoBanner";
+import { JsonLd } from "@/components/JsonLd";
 import {
   ComicIndexTag,
   ElementalTypePill,
@@ -10,6 +12,13 @@ import {
 } from "@/components/pokedex/PokedexPrimitives";
 import { SiteHeader } from "@/components/SiteHeader";
 import { fetchProgressSummary, fetchSubjectDetail } from "@/lib/api";
+import {
+  clampDescription,
+  clampTitle,
+  DEFAULT_OG_IMAGES,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import { extractCleanSummary } from "@/lib/text-summary";
 import {
   ARCHETYPE_LABELS,
@@ -18,6 +27,46 @@ import {
 import styles from "./SubjectSyllabus.module.css";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const subject = await fetchSubjectDetail(slug);
+    const title = clampTitle(`${subject.code}: ${subject.title}`);
+    const description = clampDescription(
+      extractCleanSummary(subject.summary, 152) ||
+        `Explore ${subject.title} (${subject.code}) units, interactive visualizers, diagrams, and practice questions.`,
+    );
+    const url = `${SITE_URL}/learn/subjects/${subject.slug}`;
+    return {
+      title,
+      description,
+      alternates: { canonical: `/learn/subjects/${subject.slug}` },
+      openGraph: {
+        title: `${title} | ${SITE_NAME}`,
+        description,
+        url,
+        type: "website",
+        images: DEFAULT_OG_IMAGES,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} | ${SITE_NAME}`,
+        description,
+        images: [DEFAULT_OG_IMAGES[0]!.url],
+      },
+    };
+  } catch {
+    return {
+      title: "Subject Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+}
 
 export default async function SubjectPage({
   params,
@@ -57,8 +106,60 @@ export default async function SubjectPage({
   const kindLabel =
     SUBJECT_KIND_LABELS[subject.subject_kind] ?? subject.subject_kind;
 
+  const subjectUrl = `${SITE_URL}/learn/subjects/${subject.slug}`;
+  const subjectSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Course",
+        name: `${subject.code}: ${subject.title}`,
+        courseCode: subject.code,
+        description: clampDescription(
+          extractCleanSummary(subject.summary, 152) ||
+            `${subject.title} syllabus with structured units, interactive visualizers, and practice.`,
+        ),
+        url: subjectUrl,
+        provider: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+        offers: {
+          "@type": "Offer",
+          category: "Free",
+          price: "0",
+          priceCurrency: "USD",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Curriculum",
+            item: `${SITE_URL}/learn`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: `${subject.code}: ${subject.title}`,
+            item: subjectUrl,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="page-shell">
+      <JsonLd data={subjectSchema} />
       <SiteHeader active="learn" />
 
       <DemoBanner />

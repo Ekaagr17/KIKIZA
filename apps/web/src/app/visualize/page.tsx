@@ -1,11 +1,29 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StandaloneVisualizerLab } from "@/components/visualizers/StandaloneVisualizerLab";
+import { DEFAULT_OG_IMAGES, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+const VIZ_TITLE = "Interactive CS Visualizer Studio";
+const VIZ_DESC =
+  "Step through sorting, graphs, dynamic programming, Huffman trees, CPU pipelines, OS concurrency, networks, and physics derivations live.";
 
 export const metadata: Metadata = {
-  title: "Visualizer Lab — KIKIZA",
-  description:
-    "Interactive B.Tech CSE visualizers organized across algorithms, data structures, systems, networks, security, math, and databases.",
+  title: VIZ_TITLE,
+  description: VIZ_DESC,
+  alternates: { canonical: "/visualize" },
+  openGraph: {
+    title: `${VIZ_TITLE} | ${SITE_NAME}`,
+    description: VIZ_DESC,
+    url: `${SITE_URL}/visualize`,
+    type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${VIZ_TITLE} | ${SITE_NAME}`,
+    description: VIZ_DESC,
+    images: [DEFAULT_OG_IMAGES[0]!.url],
+  },
 };
 
 export default function VisualizePage() {

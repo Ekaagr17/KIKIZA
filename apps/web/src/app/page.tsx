@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ApiOfflineBanner } from "@/components/ApiOfflineBanner";
 import {
@@ -6,6 +7,7 @@ import {
   MemoryBridgeFigure,
   TreeMergeFigure,
 } from "@/components/hairline/KikizaHairlineFigures";
+import { JsonLd } from "@/components/JsonLd";
 import { KineticHero } from "@/components/KineticHero";
 import {
   ComicIndexTag,
@@ -15,7 +17,65 @@ import {
   type ElementalDomain,
 } from "@/components/pokedex/PokedexPrimitives";
 import { SiteHeader } from "@/components/SiteHeader";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import styles from "./HomePage.module.css";
+
+export const metadata: Metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: `${SITE_URL}/`,
+    siteName: SITE_NAME,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+};
+
+const HOME_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      description: DEFAULT_DESCRIPTION,
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      description: DEFAULT_DESCRIPTION,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      featureList: [
+        "Interactive algorithm and graph visualizers",
+        "Physics derivations and Mermaid architecture diagrams",
+        "Browser-based C, Python, and Java memory tracing (KIKIZA LIVE)",
+        "Semester 1 to 8 B.Tech CS practice and Mistake Bank",
+      ],
+    },
+  ],
+};
 
 const DECK_MODULES: ReadonlyArray<{
   index: number;
@@ -104,6 +164,7 @@ const DOMAIN_DECK: ReadonlyArray<{
 export default function HomePage() {
   return (
     <div className="page-shell">
+      <JsonLd data={HOME_SCHEMA} />
       <SiteHeader active="overview" />
 
       <main id="main-content" className={styles.main}>

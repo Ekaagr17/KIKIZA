@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { SpecializationSummary, SubjectSummary } from "@kikiza/contracts";
@@ -9,8 +10,32 @@ import {
   fetchSemesterSubjects,
   fetchSpecializations,
 } from "@/lib/api";
+import { DEFAULT_OG_IMAGES, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+const LEARN_TITLE = "B.Tech CS Curriculum (Semesters 1 to 8)";
+const LEARN_DESC =
+  "Browse core and specialization computer science subjects across Semesters 1 to 8 with structured units, Mermaid diagrams, and visualizers.";
+
+export const metadata: Metadata = {
+  title: LEARN_TITLE,
+  description: LEARN_DESC,
+  alternates: { canonical: "/learn" },
+  openGraph: {
+    title: `${LEARN_TITLE} | ${SITE_NAME}`,
+    description: LEARN_DESC,
+    url: `${SITE_URL}/learn`,
+    type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${LEARN_TITLE} | ${SITE_NAME}`,
+    description: LEARN_DESC,
+    images: [DEFAULT_OG_IMAGES[0]!.url],
+  },
+};
 
 export default async function LearnIndexPage() {
   let error: string | null = null;
