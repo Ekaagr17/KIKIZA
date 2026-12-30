@@ -122,7 +122,7 @@ def extract_unit_topics(
                 body = (b["body_markdown"] or "").strip()
                 if len(body) < 80:
                     continue
-                sig = hashlib.sha1(body[:240].encode("utf-8")).hexdigest()
+                sig = hashlib.sha256(body[:240].encode("utf-8")).hexdigest()
                 if sig in seen_bodies:
                     continue
                 seen_bodies.add(sig)
@@ -185,21 +185,20 @@ def main() -> int:
     skipped_existing = 0
     units_enriched = 0
 
-    with psycopg.connect(db_url, row_factory=dict_row) as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
+    with psycopg.connect(db_url, row_factory=dict_row) as conn, conn.cursor() as cur:
+        cur.execute(
+            """
                 SELECT count(*) AS total_topics,
                        count(*) FILTER (WHERE parent_topic_id IS NULL) AS roots,
                        count(*) FILTER (WHERE parent_topic_id IS NOT NULL) AS children
                 FROM topics
                 """
-            )
-            before = cur.fetchone()
-            print(f"BEFORE: {before}")
+        )
+        before = cur.fetchone()
+        print(f"BEFORE: {before}")
 
-            cur.execute(
-                """
+        cur.execute(
+            """
                 SELECT t.id, t.unit_id, t.slug, t.title, t.difficulty, t.topic_archetype, t.is_demo
                 FROM topics t
                 JOIN units u ON u.id = t.unit_id
@@ -207,67 +206,67 @@ def main() -> int:
                 WHERE t.parent_topic_id IS NULL
                 ORDER BY s.code, u.unit_number, t.sequence_order
                 """
+        )
+        roots = cur.fetchall()
+
+        for root in roots:
+            # Check existing child topics for idempotency
+            cur.execute(
+                "SELECT count(*) AS cnt FROM topics WHERE parent_topic_id = %s",
+                (root["id"],),
             )
-            roots = cur.fetchall()
+            existing_children = cur.fetchone()["cnt"]
+            if existing_children > 0:
+                skipped_existing += 1
+                continue
 
-            for root in roots:
-                # Check existing child topics for idempotency
-                cur.execute(
-                    "SELECT count(*) AS cnt FROM topics WHERE parent_topic_id = %s",
-                    (root["id"],),
-                )
-                existing_children = cur.fetchone()["cnt"]
-                if existing_children > 0:
-                    skipped_existing += 1
-                    continue
-
-                cur.execute(
-                    """
+            cur.execute(
+                """
                     SELECT pillar, content_kind, title, body_markdown, payload_json, sequence_order
                     FROM topic_content_blocks
                     WHERE topic_id = %s AND status = 'published'
                     ORDER BY pillar, sequence_order
                     """,
-                    (root["id"],),
-                )
-                all_blocks = cur.fetchall()
-                learn_blocks = [
-                    b
-                    for b in all_blocks
-                    if b["pillar"] == "learn" and b["content_kind"] == "explanation"
-                ]
-                diagram_blocks = [
-                    b
-                    for b in all_blocks
-                    if b["pillar"] == "visualize" and b["content_kind"] == "diagram_spec"
-                ]
-                cheat_blocks = [
-                    b
-                    for b in all_blocks
-                    if b["pillar"] == "revise" and b["content_kind"] == "cheat_sheet"
-                ]
+                (root["id"],),
+            )
+            all_blocks = cur.fetchall()
+            learn_blocks = [
+                b
+                for b in all_blocks
+                if b["pillar"] == "learn" and b["content_kind"] == "explanation"
+            ]
+            diagram_blocks = [
+                b
+                for b in all_blocks
+                if b["pillar"] == "visualize" and b["content_kind"] == "diagram_spec"
+            ]
+            cheat_blocks = [
+                b
+                for b in all_blocks
+                if b["pillar"] == "revise" and b["content_kind"] == "cheat_sheet"
+            ]
 
-                extracted = extract_unit_topics(root["slug"], root["title"], learn_blocks)
-                if not extracted:
+            extracted = extract_unit_topics(root["slug"], root["title"], learn_blocks)
+            if not extracted:
+                continue
+
+            units_enriched += 1
+            if args.dry_run and units_enriched <= 5:
+                print(
+                    f"  [DRY-RUN] {root['slug']} -> {len(extracted)} topics: "
+                    + ", ".join(t[0] for t in extracted)
+                )
+
+            for seq, (title, body_md, meta) in enumerate(extracted):
+                sfx, summary = meta.split("|", 1)
+                child_slug = f"{root['slug']}--{sfx}"
+                est_min = 18
+                if args.dry_run:
+                    created_topics += 1
                     continue
 
-                units_enriched += 1
-                if args.dry_run and units_enriched <= 5:
-                    print(
-                        f"  [DRY-RUN] {root['slug']} -> {len(extracted)} topics: "
-                        + ", ".join(t[0] for t in extracted)
-                    )
-
-                for seq, (title, body_md, meta) in enumerate(extracted):
-                    sfx, summary = meta.split("|", 1)
-                    child_slug = f"{root['slug']}--{sfx}"
-                    est_min = 18
-                    if args.dry_run:
-                        created_topics += 1
-                        continue
-
-                    cur.execute(
-                        """
+                cur.execute(
+                    """
                         INSERT INTO topics (
                             unit_id, parent_topic_id, slug, title, summary,
                             sequence_order, estimated_minutes, difficulty,
@@ -277,103 +276,112 @@ def main() -> int:
                         ON CONFLICT (unit_id, slug) DO NOTHING
                         RETURNING id
                         """,
-                        (
-                            root["unit_id"],
-                            root["id"],
-                            child_slug,
-                            title,
-                            summary,
-                            seq,
-                            est_min,
-                            root["difficulty"],
-                            root["topic_archetype"],
-                            root["is_demo"],
-                        ),
-                    )
-                    inserted = cur.fetchone()
-                    if not inserted:
-                        continue
-                    child_id = inserted["id"]
-                    created_topics += 1
+                    (
+                        root["unit_id"],
+                        root["id"],
+                        child_slug,
+                        title,
+                        summary,
+                        seq,
+                        est_min,
+                        root["difficulty"],
+                        root["topic_archetype"],
+                        root["is_demo"],
+                    ),
+                )
+                inserted = cur.fetchone()
+                if not inserted:
+                    continue
+                child_id = inserted["id"]
+                created_topics += 1
 
-                    # Core explanation block
-                    cur.execute(
-                        """
+                # Core explanation block
+                cur.execute(
+                    """
                         INSERT INTO topic_content_blocks (
                             topic_id, pillar, content_kind, title, body_markdown,
                             payload_json, sequence_order, origin_kind, status
                         )
-                        VALUES (%s, 'learn', 'explanation', %s, %s, '{}'::jsonb, 0, 'authored', 'published')
+                        VALUES (
+                            %s, 'learn', 'explanation', %s, %s,
+                            '{}'::jsonb, 0, 'authored', 'published'
+                        )
                         ON CONFLICT (topic_id, pillar, sequence_order) DO NOTHING
                         """,
-                        (child_id, title, body_md),
+                    (child_id, title, body_md),
+                )
+                created_blocks += cur.rowcount
+
+                # Attach unit's diagram_spec if present so Mermaid renders on the topic
+                if diagram_blocks:
+                    db_row = diagram_blocks[0]
+                    cur.execute(
+                        """
+                            INSERT INTO topic_content_blocks (
+                                topic_id, pillar, content_kind, title, body_markdown,
+                                payload_json, sequence_order, origin_kind, status
+                            )
+                            VALUES (
+                                %s, 'visualize', 'diagram_spec', %s, %s,
+                                %s::jsonb, 0, 'authored', 'published'
+                            )
+                            ON CONFLICT (topic_id, pillar, sequence_order) DO NOTHING
+                            """,
+                        (
+                            child_id,
+                            db_row["title"],
+                            db_row["body_markdown"],
+                            json.dumps(db_row["payload_json"] or {}),
+                        ),
                     )
                     created_blocks += cur.rowcount
 
-                    # Attach unit's diagram_spec if present so Mermaid renders on the topic
-                    if diagram_blocks:
-                        db_row = diagram_blocks[0]
-                        cur.execute(
-                            """
+                # Attach unit cheat_sheet for quick revision tab
+                if cheat_blocks:
+                    cb_row = cheat_blocks[0]
+                    cur.execute(
+                        """
                             INSERT INTO topic_content_blocks (
                                 topic_id, pillar, content_kind, title, body_markdown,
                                 payload_json, sequence_order, origin_kind, status
                             )
-                            VALUES (%s, 'visualize', 'diagram_spec', %s, %s, %s::jsonb, 0, 'authored', 'published')
-                            ON CONFLICT (topic_id, pillar, sequence_order) DO NOTHING
-                            """,
-                            (
-                                child_id,
-                                db_row["title"],
-                                db_row["body_markdown"],
-                                json.dumps(db_row["payload_json"] or {}),
-                            ),
-                        )
-                        created_blocks += cur.rowcount
-
-                    # Attach unit cheat_sheet for quick revision tab
-                    if cheat_blocks:
-                        cb_row = cheat_blocks[0]
-                        cur.execute(
-                            """
-                            INSERT INTO topic_content_blocks (
-                                topic_id, pillar, content_kind, title, body_markdown,
-                                payload_json, sequence_order, origin_kind, status
+                            VALUES (
+                                %s, 'revise', 'cheat_sheet', %s, %s,
+                                %s::jsonb, 0, 'authored', 'published'
                             )
-                            VALUES (%s, 'revise', 'cheat_sheet', %s, %s, %s::jsonb, 0, 'authored', 'published')
                             ON CONFLICT (topic_id, pillar, sequence_order) DO NOTHING
                             """,
-                            (
-                                child_id,
-                                cb_row["title"],
-                                cb_row["body_markdown"],
-                                json.dumps(cb_row["payload_json"] or {}),
-                            ),
-                        )
-                        created_blocks += cur.rowcount
+                        (
+                            child_id,
+                            cb_row["title"],
+                            cb_row["body_markdown"],
+                            json.dumps(cb_row["payload_json"] or {}),
+                        ),
+                    )
+                    created_blocks += cur.rowcount
 
-            if args.dry_run:
-                conn.rollback()
-                print(
-                    f"DRY-RUN SUMMARY: units_to_enrich={units_enriched}, "
-                    f"would_create_topics={created_topics}, skipped_existing={skipped_existing}"
-                )
-            else:
-                conn.commit()
-                cur.execute(
-                    """
+        if args.dry_run:
+            conn.rollback()
+            print(
+                f"DRY-RUN SUMMARY: units_to_enrich={units_enriched}, "
+                f"would_create_topics={created_topics}, skipped_existing={skipped_existing}"
+            )
+        else:
+            conn.commit()
+            cur.execute(
+                """
                     SELECT count(*) AS total_topics,
                            count(*) FILTER (WHERE parent_topic_id IS NULL) AS roots,
                            count(*) FILTER (WHERE parent_topic_id IS NOT NULL) AS children
                     FROM topics
                     """
-                )
-                after = cur.fetchone()
-                print(
-                    f"APPLIED: units_enriched={units_enriched}, created_topics={created_topics}, "
-                    f"created_blocks={created_blocks}, skipped_existing={skipped_existing}"
-                )
-                print(f"AFTER: {after}")
+            )
+            after = cur.fetchone()
+            print(
+                f"APPLIED: units_enriched={units_enriched}, created_topics={created_topics}, "
+                f"created_blocks={created_blocks}, skipped_existing={skipped_existing}"
+            )
+            print(f"AFTER: {after}")
 
     return 0
 

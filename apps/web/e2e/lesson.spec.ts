@@ -21,7 +21,10 @@ test("walks Semester 1 demo lesson and interacts with Binary Search visualizer",
 
   await page.getByRole("link", { name: /Searching & Iteration/i }).click();
   await expect(page).toHaveURL(/\/units\/\d+/);
-  await page.getByRole("link", { name: /Binary Search/i }).first().click();
+  await page
+    .getByRole("link", { name: /Binary Search/i })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/learn\/topics\/binary-search/);
 
   // Visualizer is the centrepiece and opens by default on Binary Search.

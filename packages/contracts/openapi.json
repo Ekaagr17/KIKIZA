@@ -5800,7 +5800,7 @@
         "description": "Grounded Socratic tutor question scoped to a single approved topic.",
         "properties": {
           "question": {
-            "maxLength": 1000,
+            "maxLength": 2000,
             "minLength": 3,
             "title": "Question",
             "type": "string"
@@ -5808,7 +5808,7 @@
           "student_code": {
             "anyOf": [
               {
-                "maxLength": 8000,
+                "maxLength": 4000,
                 "type": "string"
               },
               {
@@ -7415,6 +7415,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
           },
           "500": {
             "content": {

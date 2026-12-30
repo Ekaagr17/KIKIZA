@@ -12,10 +12,7 @@ export const kikizaBenchTheme = defineTheme({
       "rgba(255, 30, 66, 0.18)",
     ],
     "--color-on-accent": ["#ffffff", "#ffffff"],
-    "--color-neutral": [
-      "rgba(12, 13, 20, 0.1)",
-      "rgba(247, 248, 252, 0.08)",
-    ],
+    "--color-neutral": ["rgba(12, 13, 20, 0.1)", "rgba(247, 248, 252, 0.08)"],
     "--color-background-body": ["#f7f8fc", "#0c0d14"],
     "--color-background-surface": ["#ffffff", "#151722"],
     "--color-background-card": ["#ffffff", "#151722"],

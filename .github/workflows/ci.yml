@@ -144,8 +144,8 @@ jobs:
       - name: Build Next.js production bundle
         run: npm run build:web
 
-      - name: Install Playwright browsers (Chromium & WebKit)
-        run: npx --workspace @kikiza/web playwright install --with-deps chromium webkit
+      - name: Install Playwright browsers (Chromium, WebKit & Firefox)
+        run: npx --workspace @kikiza/web playwright install --with-deps chromium webkit firefox
 
       - name: Migrate, seed demo & E2E fixtures, start API, and run Playwright E2E
         run: |
