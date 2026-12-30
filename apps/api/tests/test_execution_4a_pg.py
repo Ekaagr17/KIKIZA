@@ -1,4 +1,4 @@
-"""PostgreSQL 18 integration & security tests for Milestone 4A (PRAXIS LIVE foundation).
+"""PostgreSQL 18 integration & security tests for Milestone 4A (KIKIZA LIVE foundation).
 
 Covers:
 - Production fail-closed gate (cannot enable execution without hardened runtime flag)
@@ -28,15 +28,15 @@ from pydantic import ValidationError
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 WORKER_TOKEN = "w" * 40
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -88,29 +88,29 @@ def clean_exec_env(migrated_pg_url: str) -> Iterator[str]:
 def _cfg(url: str, *, enabled: bool = True, worker_token: str | None = WORKER_TOKEN) -> Settings:
     return Settings(
         _env_file=None,
-        praxis_env="test",
+        kikiza_env="test",
         database_url=url,
-        praxis_cookie_secure=False,
-        praxis_cors_origins="http://127.0.0.1:3000",
-        praxis_argon2_memory_kib=19456,
-        praxis_argon2_time_cost=2,
-        praxis_argon2_parallelism=1,
-        praxis_execution_enabled=enabled,
-        praxis_worker_token=worker_token,
-        praxis_exec_sse_heartbeat_seconds=1.0,
-        praxis_exec_sse_max_seconds=5.0,
+        kikiza_cookie_secure=False,
+        kikiza_cors_origins="http://127.0.0.1:3000",
+        kikiza_argon2_memory_kib=19456,
+        kikiza_argon2_time_cost=2,
+        kikiza_argon2_parallelism=1,
+        kikiza_execution_enabled=enabled,
+        kikiza_worker_token=worker_token,
+        kikiza_exec_sse_heartbeat_seconds=1.0,
+        kikiza_exec_sse_max_seconds=5.0,
     )
 
 
 def test_production_blocks_unhardened_execution() -> None:
-    with pytest.raises(ValidationError, match="PRAXIS_HARDENED_RUNTIME_CONFIRMED"):
+    with pytest.raises(ValidationError, match="KIKIZA_HARDENED_RUNTIME_CONFIRMED"):
         Settings(
             _env_file=None,
-            praxis_env="production",
-            praxis_cookie_secure=True,
-            praxis_cors_origins="https://praxis.example.edu",
-            praxis_execution_enabled=True,
-            praxis_hardened_runtime_confirmed=False,
+            kikiza_env="production",
+            kikiza_cookie_secure=True,
+            kikiza_cors_origins="https://kikiza.example.edu",
+            kikiza_execution_enabled=True,
+            kikiza_hardened_runtime_confirmed=False,
         )
 
 
@@ -842,12 +842,12 @@ def test_sse_live_wakeup_and_per_user_stream_cap(clean_exec_env: str) -> None:
 
                 # Exhaust per-user stream cap on broker directly -> 429 on SSE GET.
                 broker = app.state.execution_broker
-                for _ in range(cfg.praxis_exec_max_sse_per_user):
-                    assert broker.try_acquire_user_stream(uid, cfg.praxis_exec_max_sse_per_user)
+                for _ in range(cfg.kikiza_exec_max_sse_per_user):
+                    assert broker.try_acquire_user_stream(uid, cfg.kikiza_exec_max_sse_per_user)
                 assert (
                     await student.get(f"/api/v1/execution/jobs/{job_id}/events")
                 ).status_code == 429
-                for _ in range(cfg.praxis_exec_max_sse_per_user):
+                for _ in range(cfg.kikiza_exec_max_sse_per_user):
                     broker.release_user_stream(uid)
 
                 # Trigger worker claim & result concurrently while SSE stream is open.

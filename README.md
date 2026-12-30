@@ -1,9 +1,9 @@
-# PRAXIS
+# KIKIZA
 
-**PRAXIS** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
+**KIKIZA** is a curriculum-aware, interactive computer science learning platform designed initially for **UPES B.Tech CSE** and architected to expand cleanly to additional universities and programmes.
 
-> **Project Status: Milestone 4A — PRAXIS LIVE Security Foundation (implemented, uncommitted awaiting owner review; public execution DISABLED)**
-> Builds on committed Milestone 2C.2 (`e797c54`). Adds the threat model (`docs/security/THREAT_MODEL_PRAXIS_LIVE.md`), Python 3.14 PEP 669 (`sys.monitoring`) safe tracer (`apps/worker/sandbox/`), isolated plain-Docker **local-dev-only** sandbox & separate trusted coordinator (`apps/worker/coordinator/`), migration `0004_praxis_live` (`execution_jobs`, durable `execution_job_events` SSE replay log, `worker_heartbeats`, `coding_exercises`, `coding_test_cases`, append-only `code_submissions`), internal worker API (`/internal/v1/worker/*`), and authenticated SSE streaming (`ADR-0010`). **Execution is disabled by default (`PRAXIS_EXECUTION_ENABLED=false`) and blocked in production unless `PRAXIS_HARDENED_RUNTIME_CONFIRMED=true` after gVisor/Firecracker/Kata evaluation.** Zero official UPES syllabus content loaded; `curriculum/source/` remains unread and gitignored.
+> **Project Status: Milestone 4A — KIKIZA LIVE Security Foundation (implemented, uncommitted awaiting owner review; public execution DISABLED)**
+> Builds on committed Milestone 2C.2 (`e797c54`). Adds the threat model (`docs/security/THREAT_MODEL_KIKIZA_LIVE.md`), Python 3.14 PEP 669 (`sys.monitoring`) safe tracer (`apps/worker/sandbox/`), isolated plain-Docker **local-dev-only** sandbox & separate trusted coordinator (`apps/worker/coordinator/`), migration `0004_kikiza_live` (`execution_jobs`, durable `execution_job_events` SSE replay log, `worker_heartbeats`, `coding_exercises`, `coding_test_cases`, append-only `code_submissions`), internal worker API (`/internal/v1/worker/*`), and authenticated SSE streaming (`ADR-0010`). **Execution is disabled by default (`KIKIZA_EXECUTION_ENABLED=false`) and blocked in production unless `KIKIZA_HARDENED_RUNTIME_CONFIRMED=true` after gVisor/Firecracker/Kata evaluation.** Zero official UPES syllabus content loaded; `curriculum/source/` remains unread and gitignored.
 
 ---
 
@@ -14,7 +14,7 @@ Most computer science students oscillate between two broken tools:
 - **Conventional LMS platforms** host static PDFs, slides, and disconnected quizzes with little conceptual feedback or debugging practice.
 - **Generic AI chatbots** answer questions quickly without grounding in a university's actual syllabus, learning outcomes, prerequisite structure, or verifiable runtime behavior — often encouraging passive copying over understanding.
 
-PRAXIS bridges that gap by grounding interactive explanations, simulations, code execution tracing, assessments, and AI guidance directly in verified, versioned university curricula.
+KIKIZA bridges that gap by grounding interactive explanations, simulations, code execution tracing, assessments, and AI guidance directly in verified, versioned university curricula.
 
 ---
 
@@ -30,7 +30,7 @@ PRAXIS bridges that gap by grounding interactive explanations, simulations, code
 
 1. **Curriculum-aligned learning workspace** linking programme outcomes, prerequisites, lessons, and worked examples.
 2. **Interactive 2D & selective 3D visualizations** (`D3`/`SVG` and `Three.js`) to build durable mental models.
-3. **PRAXIS LIVE** — an isolated, step-by-step code execution and state-tracing environment (starting with **Python**, extensible to **C** and **C++**).
+3. **KIKIZA LIVE** — an isolated, step-by-step code execution and state-tracing environment (starting with **Python**, extensible to **C** and **C++**).
 4. **Practice & server-verified assessments** with public/hidden test suites and prediction-before-execution prompts.
 5. **Grounded AI tutoring** providing Socratic hints and misconception feedback anchored in verified curriculum and execution traces.
 6. **Mastery & retention tracking** focused on transfer, prediction accuracy, delayed recall, and debugging skill rather than raw time-on-page.
@@ -43,7 +43,7 @@ PRAXIS bridges that gap by grounding interactive explanations, simulations, code
 - Curriculum Engine (versioned, provenance-tracked graph)
 - Learning Engine (lesson progression & concept prerequisites)
 - Interactive Simulation Engine (browser-side deterministic models)
-- PRAXIS LIVE Execution Worker (isolated untrusted-code runner & tracer)
+- KIKIZA LIVE Execution Worker (isolated untrusted-code runner & tracer)
 - Assessment Engine (quizzes, coding assignments, deterministic grading)
 - Mastery & Analytics Engine (evidence-based retention & misconception tracking)
 - AI Orchestrator (grounded hints, guardrails, cost/rate budgets)
@@ -71,11 +71,11 @@ See [TECH_STACK.md](docs/architecture/TECH_STACK.md) for verified runtime versio
 ## Repository Organization (Current)
 
 ```text
-PRAXIS/
+KIKIZA/
 ├── apps/
 │   ├── api/                  # Python 3.14 + FastAPI modular monolith, SQLAlchemy 2.x, Alembic
 │   ├── web/                  # Next.js 16 (App Router, TypeScript strict) editorial shell & E2E
-│   └── worker/               # Separate PRAXIS LIVE coordinator & local-dev Python 3.14 sandbox
+│   └── worker/               # Separate KIKIZA LIVE coordinator & local-dev Python 3.14 sandbox
 ├── packages/
 │   └── contracts/            # OpenAPI 3.1 JSON + generated TypeScript types
 ├── infra/
@@ -94,7 +94,7 @@ PRAXIS/
 
 Ensure Node.js **`26.15.1`** (`.nvmrc`; `engine-strict=true` blocks older versions on `npm install`), `uv` with Python **`3.14.10`** (`.python-version`), and Docker Desktop (WSL2) are active.
 
-> **Security notice:** `PRAXIS_EXECUTION_ENABLED` defaults to `false`. Plain Docker (`runc`) in `apps/worker/` is **local development only** and must never be exposed publicly without hardened runtime evaluation (gVisor, Firecracker, or Kata) and independent security review. Never mount `/var/run/docker.sock` on FastAPI or sandbox containers.
+> **Security notice:** `KIKIZA_EXECUTION_ENABLED` defaults to `false`. Plain Docker (`runc`) in `apps/worker/` is **local development only** and must never be exposed publicly without hardened runtime evaluation (gVisor, Firecracker, or Kata) and independent security review. Never mount `/var/run/docker.sock` on FastAPI or sandbox containers.
 
 ```powershell
 # 1. Start PostgreSQL 18 (after copying infra/docker/.env.example -> infra/docker/.env)
@@ -131,7 +131,7 @@ npm run build:web
 npm run test:e2e
 ```
 
-*Windows Python 3.14 + `psycopg` v3 async:* `npm run dev:api` invokes `uvicorn --reload --loop praxis_api.core.runtime:create_event_loop`, returning `asyncio.SelectorEventLoop` on Windows (and standard `asyncio.new_event_loop()` on POSIX) without using the deprecated `asyncio.set_event_loop_policy` API. Alembic migrations run synchronously via `psycopg` v3 for cross-platform parity.
+*Windows Python 3.14 + `psycopg` v3 async:* `npm run dev:api` invokes `uvicorn --reload --loop kikiza_api.core.runtime:create_event_loop`, returning `asyncio.SelectorEventLoop` on Windows (and standard `asyncio.new_event_loop()` on POSIX) without using the deprecated `asyncio.set_event_loop_policy` API. Alembic migrations run synchronously via `psycopg` v3 for cross-platform parity.
 
 ---
 
@@ -149,7 +149,7 @@ Local source handbooks placed in `curriculum/source/` are **excluded from Git vi
 - [Roadmap](docs/product/ROADMAP.md)
 - [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
 - [Technology Stack & Versions](docs/architecture/TECH_STACK.md)
-- [PRAXIS LIVE Threat Model](docs/security/THREAT_MODEL_PRAXIS_LIVE.md)
+- [KIKIZA LIVE Threat Model](docs/security/THREAT_MODEL_KIKIZA_LIVE.md)
 - [Architecture Decision Records](docs/architecture/decisions/)
 - [Design Requirements](docs/design/DESIGN_REQUIREMENTS.md)
 - [Phase Tracker](docs/project/PHASE_TRACKER.md)

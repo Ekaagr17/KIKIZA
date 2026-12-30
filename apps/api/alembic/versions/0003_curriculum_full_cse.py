@@ -6,7 +6,7 @@ Adds:
 - Partial unique topic ordering indexes (root topics vs. subtopics under parent)
 - subject_prerequisites table (course-level dependency DAG)
 - curriculum_review_events table (status transition audit log)
-- Widened topic_content_blocks (praxis_live, assess + new content kinds)
+- Widened topic_content_blocks (kikiza_live, assess + new content kinds)
 - Widened practice_questions.question_type (predict_output, debug_python, coding_python)
 
 Revision ID: 0003_curriculum_full_cse
@@ -26,7 +26,7 @@ depends_on: str | Sequence[str] | None = None
 
 _OLD_PILLAR_CHECK = "pillar IN ('learn', 'visualize', 'experiment', 'practice', 'revise')"
 _NEW_PILLAR_CHECK = (
-    "pillar IN ('learn', 'visualize', 'experiment', 'praxis_live', 'practice', 'assess', 'revise')"
+    "pillar IN ('learn', 'visualize', 'experiment', 'kikiza_live', 'practice', 'assess', 'revise')"
 )
 _OLD_CONTENT_KIND_CHECK = (
     "content_kind IN ("

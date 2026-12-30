@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type {
   AssessmentSessionSummary,
   AssessmentSummary,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import { fetchAssessments, fetchMyAssessmentSessions } from "@/lib/cycle2-api";

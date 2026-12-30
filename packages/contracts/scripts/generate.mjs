@@ -15,8 +15,8 @@ const committedTypes = path.join(pkgRoot, "src", "schema.d.ts");
 const isCheck = process.argv.includes("--check");
 
 function findPython() {
-  if (process.env.PRAXIS_PYTHON) {
-    return process.env.PRAXIS_PYTHON;
+  if (process.env.KIKIZA_PYTHON) {
+    return process.env.KIKIZA_PYTHON;
   }
   const winVenv = path.join(apiRoot, ".venv", "Scripts", "python.exe");
   if (fs.existsSync(winVenv)) {
@@ -34,7 +34,7 @@ function normalizeLf(text) {
 }
 
 async function main() {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "praxis-contracts-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "kikiza-contracts-"));
   const tmpOpenApi = path.join(tmpDir, "openapi.json");
 
   try {

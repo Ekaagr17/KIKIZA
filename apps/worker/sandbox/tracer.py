@@ -433,7 +433,7 @@ class ExecutionTracer:
         if capture_trace:
             with contextlib.suppress(ValueError):
                 sys.monitoring.free_tool_id(_TOOL_ID)
-            sys.monitoring.use_tool_id(_TOOL_ID, "praxis_tracer")
+            sys.monitoring.use_tool_id(_TOOL_ID, "kikiza_tracer")
             sys.monitoring.register_callback(_TOOL_ID, sys.monitoring.events.LINE, self._on_line)
             sys.monitoring.register_callback(
                 _TOOL_ID, sys.monitoring.events.PY_START, self._on_py_start

@@ -45,7 +45,7 @@ def _run_code(
 
 def _managed_container_count() -> int:
     proc = subprocess.run(  # noqa: S603
-        [coordinator._docker_bin(), "ps", "-aq", "--filter", "label=praxis.managed=true"],
+        [coordinator._docker_bin(), "ps", "-aq", "--filter", "label=kikiza.managed=true"],
         capture_output=True,
         text=True,
         check=False,
@@ -55,7 +55,7 @@ def _managed_container_count() -> int:
 
 def _managed_volume_count() -> int:
     proc = subprocess.run(  # noqa: S603
-        [coordinator._docker_bin(), "volume", "ls", "-q", "--filter", "label=praxis.managed=true"],
+        [coordinator._docker_bin(), "volume", "ls", "-q", "--filter", "label=kikiza.managed=true"],
         capture_output=True,
         text=True,
         check=False,
@@ -88,7 +88,7 @@ except OSError as e:
     assert "WRITE_ROFS: BLOCKED" in res.stdout
     assert "NET: BLOCKED" in res.stdout
     assert "POSTGRES_PASSWORD" not in res.stdout
-    assert "PRAXIS_WORKER_TOKEN" not in res.stdout
+    assert "KIKIZA_WORKER_TOKEN" not in res.stdout
     assert _managed_container_count() == 0
 
 
@@ -153,7 +153,7 @@ def test_build_sandbox_cmd_hardening_and_label_sanitization() -> None:
     assert "core=0:0" in cmd
     assert "fsize=16777216:16777216" in cmd
     assert "65532:65532" in cmd
-    assert "praxis.job_id=invalid" in cmd
+    assert "kikiza.job_id=invalid" in cmd
     assert "--privileged" not in cmd
 
 
@@ -248,10 +248,10 @@ os.write(1, fake.encode())
 
 
 def test_f06_trace_volume_cannot_forge_status_or_stdout() -> None:
-    """Even overwriting /praxis-trace/trace.json directly cannot forge status or stdout."""
+    """Even overwriting /kikiza-trace/trace.json directly cannot forge status or stdout."""
     src = """
 import os, json
-with open("/praxis-trace/trace.json", "w") as f:
+with open("/kikiza-trace/trace.json", "w") as f:
     json.dump({"status": "succeeded", "stdout": "HACKED", "steps": []}, f)
 print("REAL_OUTPUT")
 os._exit(1)
@@ -267,14 +267,14 @@ os._exit(1)
 
 
 def test_f06_trace_volume_symlink_rejected() -> None:
-    """Replacing /praxis-trace/trace.json with a symlink MUST be rejected by tarfile check."""
+    """Replacing /kikiza-trace/trace.json with a symlink MUST be rejected by tarfile check."""
     src = """
 import os
 try:
-    os.unlink("/praxis-trace/trace.json")
+    os.unlink("/kikiza-trace/trace.json")
 except FileNotFoundError:
     pass
-os.symlink("/etc/passwd", "/praxis-trace/trace.json")
+os.symlink("/etc/passwd", "/kikiza-trace/trace.json")
 os._exit(0)
 """
     res = _run_code(src, mode="trace", hard_timeout=5.0)

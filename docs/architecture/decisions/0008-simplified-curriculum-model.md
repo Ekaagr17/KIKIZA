@@ -7,7 +7,7 @@
 
 An earlier Milestone 2A draft proposed 20 tables with generalized multi-university, campus, department, academic-year, trimester/quarter, course-vs-subject, and revision-bridge hierarchies before a single student could study a topic.
 
-The owner refocused PRAXIS around the actual initial student product: B.Tech CSE students moving straight from **Dashboard → Semester (1–8) → Subject → Unit → Topic → Complete Topic Learning Environment** (`Learn`, `Visualize`, `Experiment`, `PRAXIS LIVE`, `Practice`, `Assess`, `Revise`, `AI Tutor`, `Progress`).
+The owner refocused KIKIZA around the actual initial student product: B.Tech CSE students moving straight from **Dashboard → Semester (1–8) → Subject → Unit → Topic → Complete Topic Learning Environment** (`Learn`, `Visualize`, `Experiment`, `KIKIZA LIVE`, `Practice`, `Assess`, `Revise`, `AI Tutor`, `Progress`).
 
 ## Decision
 

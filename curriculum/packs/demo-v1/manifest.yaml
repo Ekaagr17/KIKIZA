@@ -8,8 +8,8 @@ reviewed_by: demo-seed
 review_note: Synthetic structural fixture covering Semesters 1–8. Contains zero official UPES syllabus content.
 source:
   source_type: demo_synthetic
-  title: PRAXIS Synthetic Demonstration Content (8-Semester Fixture)
-  document_code: PRAXIS-DEMO-SEARCH-01
+  title: KIKIZA Synthetic Demonstration Content (8-Semester Fixture)
+  document_code: KIKIZA-DEMO-SEARCH-01
   edition_label: demo-v1
   license_classification: demo_synthetic
   notes: Original synthetic structural demonstration pack. Zero proprietary UPES handbook material.

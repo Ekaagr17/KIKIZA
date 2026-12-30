@@ -8,9 +8,9 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
 
-from praxis_api.db.base import Base
-from praxis_api.modules.assessments import models as assessment_models
-from praxis_api.modules.assessments.grader import (
+from kikiza_api.db.base import Base
+from kikiza_api.modules.assessments import models as assessment_models
+from kikiza_api.modules.assessments.grader import (
     CODING_GRADER_DISABLED_REASON,
     PublicTestFeedback,
     build_public_test_feedback,
@@ -18,12 +18,12 @@ from praxis_api.modules.assessments.grader import (
     compute_score_summary,
     score_assessment_mcq,
 )
-from praxis_api.modules.assessments.router import router as assessments_router
-from praxis_api.modules.assessments.schemas import (
+from kikiza_api.modules.assessments.router import router as assessments_router
+from kikiza_api.modules.assessments.schemas import (
     AssessmentAnswerSubmission,
     AssessmentSubmitRequest,
 )
-from praxis_api.modules.auth.dependencies import require_csrf_user, require_current_user
+from kikiza_api.modules.auth.dependencies import require_csrf_user, require_current_user
 
 
 def _collect_schema_properties(
@@ -165,8 +165,8 @@ def test_build_public_test_feedback_shows_public_outputs_and_validates_direct_mo
             passed=False,
             actual_stdout="raw",
         )
-    assert "PRAXIS_EXECUTION_ENABLED=false" not in CODING_GRADER_DISABLED_REASON
-    assert "PRAXIS_EXECUTION_ENABLED=true" in CODING_GRADER_DISABLED_REASON
+    assert "KIKIZA_EXECUTION_ENABLED=false" not in CODING_GRADER_DISABLED_REASON
+    assert "KIKIZA_EXECUTION_ENABLED=true" in CODING_GRADER_DISABLED_REASON
 
 
 def test_score_assessment_mcq_and_score_summary() -> None:

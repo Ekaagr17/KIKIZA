@@ -1,4 +1,4 @@
-# PRAXIS — Product Vision
+# KIKIZA — Product Vision
 
 > **Status:** Foundation Phase — Strategic Product Definition. All capabilities described here are planned.
 
@@ -36,7 +36,7 @@ The result is familiar: students pass exams or copy working code, yet struggle t
 
 - See a coherent map of their actual degree/semester courses, topics, and prerequisites — not a flat list of PDFs.
 - Learn inside a comfortable, distraction-free workspace combining concise explanations, interactive 2D/3D visualizations, and worked examples.
-- Run and trace their own code safely inside **PRAXIS LIVE**, watching execution steps, variables, call stacks, and failures clearly.
+- Run and trace their own code safely inside **KIKIZA LIVE**, watching execution steps, variables, call stacks, and failures clearly.
 - Practice intentionally with targeted checks, debugging exercises, and DSA/interview preparation linked back to foundational concepts.
 - Receive Socratic, syllabus-scoped AI hints that nudge reasoning rather than dumping full solutions.
 - Build an honest picture of what they have mastered, what is decaying, and what deserves review.
@@ -53,12 +53,12 @@ The result is familiar: students pass exams or copy working code, yet struggle t
 
 ---
 
-## 6. How PRAXIS Differs
+## 6. How KIKIZA Differs
 
-| Dimension | Conventional LMS | Generic AI Chatbot | PRAXIS (Target) |
+| Dimension | Conventional LMS | Generic AI Chatbot | KIKIZA (Target) |
 |---|---|---|---|
 | **Curriculum awareness** | Hosts uploaded files; weak concept graph | None / user must paste context | Versioned, provenance-tracked concept & outcome graph |
-| **Execution & state truth** | External / none | Unverified text reasoning | Isolated **PRAXIS LIVE** runner with structured traces |
+| **Execution & state truth** | External / none | Unverified text reasoning | Isolated **KIKIZA LIVE** runner with structured traces |
 | **Visual mental models** | Static diagrams | Static text / occasional code | Interactive D3/SVG & selective Three.js simulations |
 | **AI role** | Absent or bolted on | Direct answer generator | Grounded Socratic tutor constrained by syllabus & trace |
 | **Evaluation metric** | Submission completion & grades | Conversation length | Prediction accuracy, delayed retention, debugging & transfer |
@@ -68,7 +68,7 @@ The result is familiar: students pass exams or copy working code, yet struggle t
 
 ## 7. Long-Term Institutional Potential
 
-If PRAXIS proves measurable learning gains in its initial UPES B.Tech CSE focus, the same architecture can support:
+If KIKIZA proves measurable learning gains in its initial UPES B.Tech CSE focus, the same architecture can support:
 
 - Additional specializations and departments within an institution.
 - Onboarding partner universities with their own versioned programmes, credit systems, and outcome frameworks.
@@ -81,7 +81,7 @@ If PRAXIS proves measurable learning gains in its initial UPES B.Tech CSE focus,
 
 ## 8. How Learning Effectiveness Will Be Measured
 
-PRAXIS intentionally avoids optimizing purely for vanity engagement metrics (clicks, minutes logged, or immediate quiz retries). Primary effectiveness signals will include:
+KIKIZA intentionally avoids optimizing purely for vanity engagement metrics (clicks, minutes logged, or immediate quiz retries). Primary effectiveness signals will include:
 
 1. **Learning transfer:** Performance on novel, structurally related problems not seen during initial study.
 2. **Prediction accuracy:** How accurately learners predict code output, state transitions, or algorithm behavior *before* execution or stepping.

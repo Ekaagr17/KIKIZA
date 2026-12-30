@@ -1,4 +1,4 @@
-# PRAXIS — Milestone Roadmap
+# KIKIZA — Milestone Roadmap
 
 > **Status:** Foundation Phase.
 > This roadmap orders milestones by **dependency and risk**, not arbitrary calendar deadlines. Scope at later stages remains subject to pilot evidence and owner approval.
@@ -7,7 +7,7 @@
 
 ## MVP Milestone Definitions
 
-- **Technical MVP — First Demonstrable Vertical Slice** *(target after Phases 1C–5A)*: Proves the end-to-end learning loop on one verified course slice — a student can (1) open a course, (2) select a topic, (3) study verified learning content, (4) interact with a relevant visualization, (5) predict Python execution behavior, (6) run Python code through isolated PRAXIS LIVE, (7) inspect a bounded execution trace, (8) complete a short assessment, and (9) have learning evidence recorded.
+- **Technical MVP — First Demonstrable Vertical Slice** *(target after Phases 1C–5A)*: Proves the end-to-end learning loop on one verified course slice — a student can (1) open a course, (2) select a topic, (3) study verified learning content, (4) interact with a relevant visualization, (5) predict Python execution behavior, (6) run Python code through isolated KIKIZA LIVE, (7) inspect a bounded execution trace, (8) complete a short assessment, and (9) have learning evidence recorded.
 - **Pilot-Ready MVP** *(target after Phase 9A)*: Adds the security hardening (including production sandbox evaluation), privacy/legal compliance, IP clearance, institutional authorization, reliability, backup/recovery, and operational readiness required for an approved student pilot.
 
 *Neither MVP milestone is implemented yet.*
@@ -24,7 +24,7 @@
                  │      └── 3A Core Learning Workspace & 2D Sim
                  ├── 2B AuthN/AuthZ & Tenant Baseline
                  │      └── 3A Core Learning Workspace & 2D Sim
-                 └── 4A PRAXIS LIVE Python Sandbox (Security-First)
+                 └── 4A KIKIZA LIVE Python Sandbox (Security-First)
                         └── 4B Trace Protocol & Live UI Integration
                                └── 5A Practice, Assessments & Mastery Evidence
                                       ├── 6A Grounded AI Orchestrator
@@ -62,13 +62,13 @@
   - *Depends on:* 3A.
   - *Delivers:* Expanded deterministic simulation core (introducing `D3` where scales/graphs warrant it) with step/scrub/keyboard/reduced-motion support. (Selective `Three.js` deferred until a topic clearly benefits.)
 
-### Phase 4 — PRAXIS LIVE (Python First)
+### Phase 4 — KIKIZA LIVE (Python First)
 - **4A — Isolated Python Execution Worker & Adversarial Security Suite:**
   - *Depends on:* 1C (Linux Docker runtime).
   - *Delivers:* Separate `worker-exec` service, hardened Python sandbox image (non-root, `--network=none`, RO rootfs, caps dropped, seccomp, CPU/mem/PID/time/output limits), and mandatory adversarial tests (fork bomb, OOM, infinite loop, FS/network escape, stdout bomb).
 - **4B — Bounded Execution Trace & Live UI:**
   - *Depends on:* 3A, 4A.
-  - *Delivers:* Versioned bounded trace schema with explicit truncation states, golden-trace tests, streaming/polled status UX, and developer-grade PRAXIS LIVE workspace (including mobile tabbed layout).
+  - *Delivers:* Versioned bounded trace schema with explicit truncation states, golden-trace tests, streaming/polled status UX, and developer-grade KIKIZA LIVE workspace (including mobile tabbed layout).
 
 ### Phase 5 — Practice, Assessments & Mastery
 - **5A — Assessments & Append-Only Mastery Evidence:**
@@ -89,7 +89,7 @@
   - *Delivers:* Section-scoped mastery views, misconception hotspot summaries, assignment/rubric/hidden-test management, submission inspection, and audited manual overrides.
 
 ### Phase 8 — Language & Visualization Expansion
-- **8A — PRAXIS LIVE C & C++ Support:**
+- **8A — KIKIZA LIVE C & C++ Support:**
   - *Depends on:* 4A, 4B (proven Python runner stability).
   - *Delivers:* Additional isolated compile/run/trace worker images for C and C++ with language-specific security and memory/UB bounds testing.
 - **8B — Selective 3D Visualizations & DSA/Interview Tracks:**
@@ -113,5 +113,5 @@
 
 ## Scope & Validation Caveats
 
-- Pilot scope may intentionally ship **before** 6A (AI) or 8A (C/C++) if the core curriculum + visualization + Python PRAXIS LIVE loop delivers strong standalone value.
+- Pilot scope may intentionally ship **before** 6A (AI) or 8A (C/C++) if the core curriculum + visualization + Python KIKIZA LIVE loop delivers strong standalone value.
 - All faculty reporting, SSO/LTI, accreditation mapping, and legal compliance items require validation with actual institutional stakeholders.

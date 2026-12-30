@@ -13,7 +13,7 @@ import {
   stepOut,
   stepOver,
 } from "./trace-replay.ts";
-import { LANGUAGE_STARTERS } from "./praxis-live-starter.ts";
+import { LANGUAGE_STARTERS } from "./kikiza-live-starter.ts";
 
 const SAMPLE_TRACE = {
   trace_schema_version: 1,

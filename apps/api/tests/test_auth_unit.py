@@ -7,70 +7,70 @@ import pytest
 from fastapi import Response
 from pydantic import ValidationError
 
-from praxis_api.core.config import Settings
-from praxis_api.modules.auth.dependencies import AuthenticatedContext, set_session_cookie
-from praxis_api.modules.auth.models import User, UserSession
-from praxis_api.modules.auth.schemas import (
+from kikiza_api.core.config import Settings
+from kikiza_api.modules.auth.dependencies import AuthenticatedContext, set_session_cookie
+from kikiza_api.modules.auth.models import User, UserSession
+from kikiza_api.modules.auth.schemas import (
     LoginRequest,
     RegisterRequest,
     UpdateProfileRequest,
 )
-from praxis_api.modules.auth.security import (
+from kikiza_api.modules.auth.security import (
     AuthCapacityError,
     PasswordService,
     verify_csrf_token,
 )
-from praxis_api.modules.practice.models import PracticeQuestion
-from praxis_api.modules.practice.schemas import AttemptSubmitRequest
-from praxis_api.modules.progress.schemas import TopicProgressUpdateRequest
+from kikiza_api.modules.practice.models import PracticeQuestion
+from kikiza_api.modules.practice.schemas import AttemptSubmitRequest
+from kikiza_api.modules.progress.schemas import TopicProgressUpdateRequest
 
 
 def test_production_requires_secure_cookie_and_https_origins() -> None:
-    with pytest.raises(ValidationError, match="PRAXIS_COOKIE_SECURE"):
+    with pytest.raises(ValidationError, match="KIKIZA_COOKIE_SECURE"):
         Settings(
             _env_file=None,
-            praxis_env="production",
-            praxis_cookie_secure=False,
-            praxis_cors_origins="https://praxis.example.edu",
+            kikiza_env="production",
+            kikiza_cookie_secure=False,
+            kikiza_cors_origins="https://kikiza.example.edu",
         )
 
     with pytest.raises(ValidationError, match="https://"):
         Settings(
             _env_file=None,
-            praxis_env="production",
-            praxis_cookie_secure=True,
-            praxis_cors_origins="http://praxis.example.edu",
+            kikiza_env="production",
+            kikiza_cookie_secure=True,
+            kikiza_cors_origins="http://kikiza.example.edu",
         )
 
     with pytest.raises(ValidationError, match="https://"):
         Settings(
             _env_file=None,
-            praxis_env="production",
-            praxis_cookie_secure=True,
-            praxis_cors_origins="*",
+            kikiza_env="production",
+            kikiza_cookie_secure=True,
+            kikiza_cors_origins="*",
         )
 
     ok = Settings(
         _env_file=None,
-        praxis_env="production",
-        praxis_cookie_secure=True,
-        praxis_cors_origins="https://praxis.example.edu",
+        kikiza_env="production",
+        kikiza_cookie_secure=True,
+        kikiza_cors_origins="https://kikiza.example.edu",
     )
-    assert ok.session_cookie_name == "__Host-praxis_session"
+    assert ok.session_cookie_name == "__Host-kikiza_session"
 
 
 def test_host_prefix_cookie_attributes_have_no_domain() -> None:
     cfg = Settings(
         _env_file=None,
-        praxis_env="production",
-        praxis_cookie_secure=True,
-        praxis_cors_origins="https://praxis.example.edu",
+        kikiza_env="production",
+        kikiza_cookie_secure=True,
+        kikiza_cors_origins="https://kikiza.example.edu",
     )
     resp = Response()
     set_session_cookie(resp, "opaque-test-token", cfg)
     header = resp.headers["set-cookie"]
 
-    assert header.startswith("__Host-praxis_session=opaque-test-token")
+    assert header.startswith("__Host-kikiza_session=opaque-test-token")
     assert "HttpOnly" in header
     assert "Secure" in header
     assert "Path=/" in header
@@ -157,11 +157,11 @@ def test_csrf_comparison_and_secret_redacted_reprs() -> None:
 def test_argon2_bounded_concurrency_rejects_when_saturated() -> None:
     cfg = Settings(
         _env_file=None,
-        praxis_argon2_memory_kib=19456,
-        praxis_argon2_time_cost=2,
-        praxis_argon2_parallelism=1,
-        praxis_argon2_max_concurrent=1,
-        praxis_argon2_wait_timeout_seconds=0.06,
+        kikiza_argon2_memory_kib=19456,
+        kikiza_argon2_time_cost=2,
+        kikiza_argon2_parallelism=1,
+        kikiza_argon2_max_concurrent=1,
+        kikiza_argon2_wait_timeout_seconds=0.06,
     )
     svc = PasswordService(cfg)
 

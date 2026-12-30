@@ -399,7 +399,7 @@ export function TreeBacktrackingVisualizer({
             className={styles.codeLinkBtn}
             onClick={onOpenCode}
           >
-            Write Code in PRAXIS LIVE →
+            Write Code in KIKIZA LIVE →
           </button>
         )}
       </div>

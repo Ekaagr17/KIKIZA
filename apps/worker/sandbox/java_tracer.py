@@ -39,7 +39,7 @@ def _work_dir() -> tuple[pathlib.Path, bool]:
     base = pathlib.Path("/work")
     if base.is_dir() and os.access(base, os.W_OK):
         return base, False
-    return pathlib.Path(tempfile.mkdtemp(prefix="praxis-java-")), True
+    return pathlib.Path(tempfile.mkdtemp(prefix="kikiza-java-")), True
 
 
 def detect_java_main_class(source_code: str) -> str:
@@ -151,7 +151,7 @@ def run_java_source(
             err = _parse_compile_error(comp.stderr)
             return _build_empty_trace("failed", err), "", comp.stderr[: lim.max_output_bytes], 1
 
-        jdi_ready = (_JDI_CLASSES_DIR / "PraxisJdiTracer.class").is_file()
+        jdi_ready = (_JDI_CLASSES_DIR / "KikizaJdiTracer.class").is_file()
         if capture_trace and jdi_ready:
             try:
                 proc = subprocess.run(  # noqa: S603
@@ -161,7 +161,7 @@ def run_java_source(
                         "-XX:+UseSerialGC",
                         "-cp",
                         str(_JDI_CLASSES_DIR),
-                        "PraxisJdiTracer",
+                        "KikizaJdiTracer",
                         str(work),
                         main_class,
                         str(trace_out),

@@ -19,7 +19,7 @@ test("redirects unauthenticated visitors from protected routes and completes ful
   await page.goto("/progress");
   await expect(page).toHaveURL(/\/login\?next=(\/|%2F)progress/);
   await expect(
-    page.getByRole("heading", { level: 1, name: /Sign in to PRAXIS/i }),
+    page.getByRole("heading", { level: 1, name: /Sign in to KIKIZA/i }),
   ).toBeVisible();
 
   // 2. Register a student account (always via same-origin proxy).
@@ -36,14 +36,14 @@ test("redirects unauthenticated visitors from protected routes and completes ful
 
   // 3. Verify cookie is HttpOnly (absent from document.cookie) & no tokens in localStorage.
   const docCookie = await page.evaluate(() => document.cookie);
-  expect(docCookie).not.toContain("praxis_session");
+  expect(docCookie).not.toContain("kikiza_session");
   const storageKeys = await page.evaluate(() =>
     Object.keys(window.localStorage),
   );
   expect(storageKeys.join(",")).not.toMatch(/token|csrf|session|auth/i);
 
   const cookies = await context.cookies();
-  const sessionCookie = cookies.find((c) => c.name === "praxis_session");
+  const sessionCookie = cookies.find((c) => c.name === "kikiza_session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Lax");
 

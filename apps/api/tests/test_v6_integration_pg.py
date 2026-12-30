@@ -1,4 +1,4 @@
-"""PRAXIS v6 unit + PostgreSQL 18 integration & security tests."""
+"""KIKIZA v6 unit + PostgreSQL 18 integration & security tests."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.core.runtime import create_event_loop
-from praxis_api.db.session import dispose_engine, get_session_factory, init_engine
-from praxis_api.main import create_app
-from praxis_api.modules.admin.models import AcademicReviewItem
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.core.runtime import create_event_loop
+from kikiza_api.db.session import dispose_engine, get_session_factory, init_engine
+from kikiza_api.main import create_app
+from kikiza_api.modules.admin.models import AcademicReviewItem
+from kikiza_api.modules.curriculum.models import (
     CurriculumVersion,
     Semester,
     Subject,
@@ -41,31 +41,31 @@ def _run_async(coro: Coroutine[Any, Any, None]) -> None:
     asyncio.run(coro, loop_factory=create_event_loop)
 
 
-_TEST_DB_URL = os.getenv("PRAXIS_TEST_DATABASE_URL")
+_TEST_DB_URL = os.getenv("KIKIZA_TEST_DATABASE_URL")
 _requires_pg = pytest.mark.skipif(
     not _TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
 def test_production_rejects_local_authored_preview() -> None:
-    """Fail closed: PRAXIS_ALLOW_LOCAL_AUTHORED_PREVIEW must NEVER be enabled in production."""
+    """Fail closed: KIKIZA_ALLOW_LOCAL_AUTHORED_PREVIEW must NEVER be enabled in production."""
     with pytest.raises(ValidationError):
         Settings(
-            praxis_env="production",
-            praxis_cookie_secure=True,
-            praxis_cors_origins="https://praxis.example.edu",
-            praxis_allow_local_authored_preview=True,
+            kikiza_env="production",
+            kikiza_cookie_secure=True,
+            kikiza_cors_origins="https://kikiza.example.edu",
+            kikiza_allow_local_authored_preview=True,
         )
 
 
 def test_v6_importer_refuses_dev_db_and_remote_hosts() -> None:
     with pytest.raises(RuntimeError, match="REFUSED"):
-        _assert_safe_database("postgresql+psycopg://praxis:pw@127.0.0.1:5432/praxis")
+        _assert_safe_database("postgresql+psycopg://kikiza:pw@127.0.0.1:5432/kikiza")
     with pytest.raises(RuntimeError, match="non-local"):
-        _assert_safe_database("postgresql+psycopg://praxis:pw@db.prod.example.com:5432/praxis_v6")
-    assert _assert_safe_database("postgresql+psycopg://praxis:pw@127.0.0.1:5432/praxis_v6") == (
-        "praxis_v6"
+        _assert_safe_database("postgresql+psycopg://kikiza:pw@db.prod.example.com:5432/kikiza_v6")
+    assert _assert_safe_database("postgresql+psycopg://kikiza:pw@127.0.0.1:5432/kikiza_v6") == (
+        "kikiza_v6"
     )
 
 
@@ -92,10 +92,10 @@ async def _run_v6_flow() -> None:
     assert _TEST_DB_URL is not None
     get_settings.cache_clear()
     settings = Settings(
-        praxis_env="test",
+        kikiza_env="test",
         database_url=_TEST_DB_URL,
-        praxis_cookie_secure=False,
-        praxis_rl_register_ip_max=50,
+        kikiza_cookie_secure=False,
+        kikiza_rl_register_ip_max=50,
     )
     app = create_app(settings)
     await dispose_engine()

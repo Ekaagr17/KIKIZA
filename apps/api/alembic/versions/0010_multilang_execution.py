@@ -1,4 +1,4 @@
-"""PRAXIS LIVE multi-language support: allow python, c, and java in execution tables.
+"""KIKIZA LIVE multi-language support: allow python, c, and java in execution tables.
 
 Revision ID: 0010_multilang_execution
 Revises: 0009_v6_1_question_grading

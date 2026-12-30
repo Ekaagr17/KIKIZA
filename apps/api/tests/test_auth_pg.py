@@ -18,16 +18,16 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
-from praxis_api.modules.auth.models import AuthRateLimitBucket, User, UserSession
-from praxis_api.modules.auth.security import hash_sha256
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
+from kikiza_api.modules.auth.models import AuthRateLimitBucket, User, UserSession
+from kikiza_api.modules.auth.security import hash_sha256
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -86,13 +86,13 @@ def clean_auth_tables(migrated_pg_url: str) -> Iterator[str]:
 def _test_settings(pg_url: str, **overrides: Any) -> Settings:
     return Settings(
         _env_file=None,
-        praxis_env="test",
+        kikiza_env="test",
         database_url=pg_url,
-        praxis_cookie_secure=False,
-        praxis_cors_origins="http://127.0.0.1:3000",
-        praxis_argon2_memory_kib=19456,
-        praxis_argon2_time_cost=2,
-        praxis_argon2_parallelism=1,
+        kikiza_cookie_secure=False,
+        kikiza_cors_origins="http://127.0.0.1:3000",
+        kikiza_argon2_memory_kib=19456,
+        kikiza_argon2_time_cost=2,
+        kikiza_argon2_parallelism=1,
         **overrides,
     )
 
@@ -138,7 +138,7 @@ def test_register_login_csrf_rotation_logout_and_no_secret_storage(
                 assert reg_body["user"]["email"] == email
                 assert "password_hash" not in reg_body["user"]
                 csrf1 = reg_body["csrf_token"]
-                reg_token = client.cookies.get("praxis_session")
+                reg_token = client.cookies.get("kikiza_session")
                 assert reg_token is not None
 
                 # 2. Duplicate email returns 409.
@@ -199,11 +199,11 @@ def test_register_login_csrf_rotation_logout_and_no_secret_storage(
                 )
                 assert login.status_code == 200
                 csrf2 = login.json()["csrf_token"]
-                login_token = client.cookies.get("praxis_session")
+                login_token = client.cookies.get("kikiza_session")
                 assert login_token is not None and login_token != reg_token
 
                 stale = await client.get(
-                    "/api/v1/auth/me", headers={"Cookie": f"praxis_session={reg_token}"}
+                    "/api/v1/auth/me", headers={"Cookie": f"kikiza_session={reg_token}"}
                 )
                 assert stale.status_code == 401
 
@@ -216,11 +216,11 @@ def test_register_login_csrf_rotation_logout_and_no_secret_storage(
                 )
                 assert chg.status_code == 200
                 csrf3 = chg.json()["csrf_token"]
-                post_chg_token = client.cookies.get("praxis_session")
+                post_chg_token = client.cookies.get("kikiza_session")
                 assert post_chg_token is not None and post_chg_token != login_token
 
                 old_after_chg = await client.get(
-                    "/api/v1/auth/me", headers={"Cookie": f"praxis_session={login_token}"}
+                    "/api/v1/auth/me", headers={"Cookie": f"kikiza_session={login_token}"}
                 )
                 assert old_after_chg.status_code == 401
 
@@ -228,7 +228,7 @@ def test_register_login_csrf_rotation_logout_and_no_secret_storage(
                 out = await client.post("/api/v1/auth/logout", headers={"X-CSRF-Token": csrf3})
                 assert out.status_code == 204
                 me_after_logout = await client.get(
-                    "/api/v1/auth/me", headers={"Cookie": f"praxis_session={post_chg_token}"}
+                    "/api/v1/auth/me", headers={"Cookie": f"kikiza_session={post_chg_token}"}
                 )
                 assert me_after_logout.status_code == 401
 
@@ -270,8 +270,8 @@ def test_rate_limiting_and_logout_all_and_cleanup(clean_auth_tables: str) -> Non
     async def _run() -> None:
         cfg = _test_settings(
             clean_auth_tables,
-            praxis_rl_register_ip_max=2,
-            praxis_rl_register_window_seconds=3600,
+            kikiza_rl_register_ip_max=2,
+            kikiza_rl_register_window_seconds=3600,
         )
         app = create_app(cfg)
         db_session.init_engine(cfg)
@@ -316,12 +316,12 @@ def test_rate_limiting_and_logout_all_and_cleanup(clean_auth_tables: str) -> Non
                     "/api/v1/auth/login",
                     json={"email": "u1@example.edu", "password": "a valid passphrase 1"},
                 )
-                tok1 = client.cookies.get("praxis_session")
+                tok1 = client.cookies.get("kikiza_session")
                 c2 = await client.post(
                     "/api/v1/auth/login",
                     json={"email": "u1@example.edu", "password": "a valid passphrase 1"},
                 )
-                tok2 = client.cookies.get("praxis_session")
+                tok2 = client.cookies.get("kikiza_session")
                 assert c1.status_code == 200 and c2.status_code == 200
                 assert tok1 is not None and tok2 is not None
                 out_all = await client.post(
@@ -331,12 +331,12 @@ def test_rate_limiting_and_logout_all_and_cleanup(clean_auth_tables: str) -> Non
                 assert out_all.status_code == 204
                 assert (
                     await client.get(
-                        "/api/v1/auth/me", headers={"Cookie": f"praxis_session={tok1}"}
+                        "/api/v1/auth/me", headers={"Cookie": f"kikiza_session={tok1}"}
                     )
                 ).status_code == 401
                 assert (
                     await client.get(
-                        "/api/v1/auth/me", headers={"Cookie": f"praxis_session={tok2}"}
+                        "/api/v1/auth/me", headers={"Cookie": f"kikiza_session={tok2}"}
                     )
                 ).status_code == 401
         finally:

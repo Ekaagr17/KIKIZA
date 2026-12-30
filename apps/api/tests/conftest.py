@@ -1,21 +1,21 @@
-"""Shared pytest fixtures for PRAXIS API tests."""
+"""Shared pytest fixtures for KIKIZA API tests."""
 
 from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.main import create_app
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.main import create_app
 
 
 @pytest.fixture
 def test_settings() -> Settings:
     return Settings(
         _env_file=None,
-        praxis_env="test",
-        praxis_log_level="WARNING",
-        praxis_cors_origins="http://localhost:3000",
+        kikiza_env="test",
+        kikiza_log_level="WARNING",
+        kikiza_cors_origins="http://localhost:3000",
         database_url=None,
     )
 

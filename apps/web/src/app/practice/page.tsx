@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PracticeHub } from "@/components/practice/PracticeHub";
 
 export const metadata: Metadata = {
-  title: "Practice — PRAXIS",
+  title: "Practice — KIKIZA",
   description:
     "Practice B.Tech CSE questions organized by semester and subject, with Mistake Bank and attempt history.",
 };

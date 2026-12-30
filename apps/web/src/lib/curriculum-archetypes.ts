@@ -18,7 +18,7 @@ export type WorkspaceTabId =
   | "learn"
   | "visualize"
   | "experiment"
-  | "praxis_live"
+  | "kikiza_live"
   | "practice"
   | "assess"
   | "revise";
@@ -46,7 +46,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
-    "praxis_live",
+    "kikiza_live",
     "practice",
     "assess",
     "revise",
@@ -55,7 +55,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
-    "praxis_live",
+    "kikiza_live",
     "practice",
     "assess",
     "revise",
@@ -64,7 +64,7 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
-    "praxis_live",
+    "kikiza_live",
     "practice",
     "assess",
     "revise",
@@ -73,14 +73,15 @@ const ARCHETYPE_TAB_ORDER: Record<TopicArchetype, readonly WorkspaceTabId[]> = {
     "learn",
     "visualize",
     "experiment",
-    "praxis_live",
+    "kikiza_live",
     "practice",
     "assess",
     "revise",
   ],
   lab_practical: [
     "learn",
-    "praxis_live",
+    "visualize",
+    "kikiza_live",
     "experiment",
     "practice",
     "assess",
@@ -93,7 +94,7 @@ const TAB_LABELS: Record<WorkspaceTabId, string> = {
   learn: "Learn",
   visualize: "Visualize",
   experiment: "Experiment",
-  praxis_live: "PRAXIS LIVE",
+  kikiza_live: "KIKIZA LIVE",
   practice: "Practice",
   assess: "Assess",
   revise: "Revise",
@@ -111,7 +112,7 @@ export interface TabAvailabilityInput {
   learnCount: number;
   hasVisualize: boolean;
   hasExperiment: boolean;
-  hasPraxisLive: boolean;
+  hasKikizaLive: boolean;
   questionCount: number;
   hasAssess: boolean;
   reviseCount: number;
@@ -121,7 +122,7 @@ export interface TabAvailabilityInput {
  * Resolve visible learning tabs tailored to the topic archetype without forcing every
  * subject into the exact same rigid template.
  *
- * - PRAXIS LIVE appears as a clearly labelled planned slot ONLY on code/lab archetypes
+ * - KIKIZA LIVE appears as a clearly labelled planned slot ONLY on code/lab archetypes
  *   until Phase 4A/4B execution workers land.
  * - Visualize, Experiment, Assess, and Revise appear when content exists (always keeping
  *   Learn visible).
@@ -140,9 +141,9 @@ export function resolveWorkspaceTabs(
       tabs.push({ id, label: TAB_LABELS[id] });
     } else if (id === "experiment" && input.hasExperiment) {
       tabs.push({ id, label: TAB_LABELS[id] });
-    } else if (id === "praxis_live") {
+    } else if (id === "kikiza_live") {
       if (
-        input.hasPraxisLive ||
+        input.hasKikizaLive ||
         input.archetype === "algorithm_code" ||
         input.archetype === "lab_practical"
       ) {
@@ -175,7 +176,7 @@ const VISUAL_LAB_LANGUAGE_BY_CODE: Record<string, "python" | "c" | "java"> = {
 };
 
 /**
- * Resolve the pre-selected PRAXIS LIVE language for programming, systems,
+ * Resolve the pre-selected KIKIZA LIVE language for programming, systems,
  * algorithms, and numerical subjects (or null if the subject has no auto-lab).
  */
 export function resolveVisualLabLanguage(

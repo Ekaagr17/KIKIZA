@@ -7,7 +7,7 @@ SECURITY SEPARATION (F-06 fix — ZERO JSON envelope on stdout/stderr):
   timeout, OOM, and duration are determined OUTSIDE the container by the coordinator
   using OS pipes, container exit status, and external watchdogs.
 - In mode="trace", optional visualization-only trace JSON is written to the separate
-  ephemeral volume at /praxis-trace/trace.json and ALWAYS treated as untrusted data.
+  ephemeral volume at /kikiza-trace/trace.json and ALWAYS treated as untrusted data.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ if _SCRIPT_DIR not in sys.path:
 
 from tracer import ExecutionTracer, TraceLimits  # noqa: E402
 
-TRACE_OUTPUT_PATH = pathlib.Path("/praxis-trace/trace.json")
+TRACE_OUTPUT_PATH = pathlib.Path("/kikiza-trace/trace.json")
 MAX_DELTA_BUF_BYTES = 64 * 1024
 
 

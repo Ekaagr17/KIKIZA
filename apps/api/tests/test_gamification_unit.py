@@ -9,9 +9,9 @@ from fastapi import FastAPI
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from praxis_api.db.base import Base
-from praxis_api.modules.auth.dependencies import require_csrf_user, require_current_user
-from praxis_api.modules.gamification import (
+from kikiza_api.db.base import Base
+from kikiza_api.modules.auth.dependencies import require_csrf_user, require_current_user
+from kikiza_api.modules.gamification import (
     DAILY_XP_CAP,
     MAX_SINGLE_XP_AWARD,
     award_xp_event,
@@ -20,9 +20,9 @@ from praxis_api.modules.gamification import (
     get_period_key,
     router,
 )
-from praxis_api.modules.gamification import service as gamification_service
-from praxis_api.modules.gamification.models import UserGamificationState, XpEvent
-from praxis_api.modules.gamification.schemas import (
+from kikiza_api.modules.gamification import service as gamification_service
+from kikiza_api.modules.gamification.models import UserGamificationState, XpEvent
+from kikiza_api.modules.gamification.schemas import (
     GamificationPreferencesRequest,
     LeaderboardEntry,
 )

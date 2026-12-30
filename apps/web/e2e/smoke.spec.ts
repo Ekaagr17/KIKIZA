@@ -9,7 +9,7 @@ test("renders asymmetric unslopped landing shell with live trace preview", async
       contentType: "application/json",
       body: JSON.stringify({
         status: "ok",
-        service: "praxis-api",
+        service: "kikiza-api",
         version: "0.1.0",
         environment: "test",
         database: { status: "connected" },

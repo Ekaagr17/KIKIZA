@@ -8,7 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { AuthSessionResponse, UserSummary } from "@praxis/contracts";
+import type { AuthSessionResponse, UserSummary } from "@kikiza/contracts";
 import { ApiError, fetchCurrentSession, logoutAccount } from "@/lib/api";
 
 interface AuthContextValue {

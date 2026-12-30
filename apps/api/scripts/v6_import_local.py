@@ -1,9 +1,9 @@
-"""Isolated local importer for PRAXIS-authored v5/v5.2 learning content (`praxis_v6`).
+"""Isolated local importer for KIKIZA-authored v5/v5.2 learning content (`kikiza_v6`).
 
 Safeguards:
 - Validates the bundle via ``v5_content_import.validate_v5_bundle`` before touching PostgreSQL.
-- HARD REFUSES to write to the ``praxis`` development database (must use an isolated DB such
-  as ``praxis_v6`` or ``praxis_test``).
+- HARD REFUSES to write to the ``kikiza`` development database (must use an isolated DB such
+  as ``kikiza_v6`` or ``kikiza_test``).
 - Imports content honestly with ``CurriculumVersion.status='needs_review'`` and child
   records as ``status='draft'`` / ``origin_kind='authored'`` — NEVER promotes AI-authored
   content to ``reviewed``, ``approved``, or ``published``.
@@ -35,9 +35,9 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 from v5_content_import import validate_v5_bundle  # noqa: E402
 
-from praxis_api.modules.admin.models import AcademicReviewItem  # noqa: E402
-from praxis_api.modules.assessments.models import Assessment, AssessmentQuestion  # noqa: E402
-from praxis_api.modules.curriculum.models import (  # noqa: E402
+from kikiza_api.modules.admin.models import AcademicReviewItem  # noqa: E402
+from kikiza_api.modules.assessments.models import Assessment, AssessmentQuestion  # noqa: E402
+from kikiza_api.modules.curriculum.models import (  # noqa: E402
     CurriculumVersion,
     Semester,
     Subject,
@@ -45,8 +45,8 @@ from praxis_api.modules.curriculum.models import (  # noqa: E402
     TopicContentBlock,
     Unit,
 )
-from praxis_api.modules.practice.models import PracticeQuestion  # noqa: E402
-from praxis_api.modules.revision.models import RevisionCard  # noqa: E402
+from kikiza_api.modules.practice.models import PracticeQuestion  # noqa: E402
+from kikiza_api.modules.revision.models import RevisionCard  # noqa: E402
 
 _SEMESTER_TITLES = {
     1: "Semester 1 — Foundations",
@@ -113,10 +113,10 @@ def _assert_safe_database(database_url: str) -> str:
     db_name = (parsed.path or "").lstrip("/")
     if not database_url.startswith("postgresql+psycopg://"):
         raise ValueError("DATABASE_URL must explicitly use postgresql+psycopg://")
-    if db_name == "praxis":
+    if db_name == "kikiza":
         raise RuntimeError(
-            "REFUSED: v6_import_local.py will NOT modify the 'praxis' development database. "
-            "Target an isolated DB such as 'praxis_v6' or 'praxis_test'."
+            "REFUSED: v6_import_local.py will NOT modify the 'kikiza' development database. "
+            "Target an isolated DB such as 'kikiza_v6' or 'kikiza_test'."
         )
     if parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
         raise RuntimeError(
@@ -266,7 +266,7 @@ def _build_lesson_blocks(
 
     for lab in lab_guides:
         _add(
-            "praxis_live",
+            "kikiza_live",
             "code_lab_ref",
             f"Lab {lab.get('exp', '')}: {lab.get('title', 'Lab Guide')}",
             _scrub_restricted_text(str(lab.get("objective") or "")),
@@ -338,7 +338,7 @@ def import_v6_bundle(
                     status="needs_review",
                     is_demo=False,
                     review_note=(
-                        "Imported locally from PRAXIS-authored v5.2 bundle for isolated "
+                        "Imported locally from KIKIZA-authored v5.2 bundle for isolated "
                         f"integration testing ({db_name}). Not faculty-reviewed or published."
                     ),
                 )

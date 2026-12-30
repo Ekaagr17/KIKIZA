@@ -6,10 +6,10 @@ import type {
   ContentBlockResponse,
   PracticeQuestionPublic,
   TopicDetailResponse,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
-import { CodingExercisePanel } from "@/components/praxis-live/CodingExercisePanel";
-import { PraxisLiveWorkbench } from "@/components/praxis-live/PraxisLiveWorkbench";
+import { CodingExercisePanel } from "@/components/kikiza-live/CodingExercisePanel";
+import { KikizaLiveWorkbench } from "@/components/kikiza-live/KikizaLiveWorkbench";
 import { MathText } from "@/components/MathText";
 import { MermaidDiagram } from "@/components/MermaidDiagram";
 import { AiTutorPanel } from "@/components/revision/AiTutorPanel";
@@ -40,7 +40,7 @@ import {
   worstCaseComparisons,
 } from "@/lib/simulations/searching";
 
-const STORAGE_PREFIX = "praxis-demo-progress:";
+const STORAGE_PREFIX = "kikiza-demo-progress:";
 
 interface QuestionFeedback {
   selectedIndex: number;
@@ -86,7 +86,7 @@ export function TopicWorkspace({
       learn: [],
       visualize: [],
       experiment: [],
-      praxis_live: [],
+      kikiza_live: [],
       assess: [],
       revise: [],
     };
@@ -157,8 +157,8 @@ export function TopicWorkspace({
         hasVisualize:
           (grouped.visualize?.length ?? 0) > 0 || matchedVisualizers.length > 0,
         hasExperiment: (grouped.experiment?.length ?? 0) > 0,
-        hasPraxisLive:
-          (grouped.praxis_live?.length ?? 0) > 0 ||
+        hasKikizaLive:
+          (grouped.kikiza_live?.length ?? 0) > 0 ||
           visualLabLanguage !== null ||
           Boolean(topicBlueprint?.codeChallenge),
         questionCount: questions.length,
@@ -570,7 +570,7 @@ export function TopicWorkspace({
               onLaunchCodeChallenge={(challenge) => {
                 setLaunchedChallenge(challenge);
                 setChallengeSeq((n) => n + 1);
-                setActiveTab("praxis_live");
+                setActiveTab("kikiza_live");
               }}
             />
             {diagramBlocks.length > 0 && (
@@ -733,14 +733,14 @@ export function TopicWorkspace({
         </div>
       )}
 
-      {activeTab === "praxis_live" && (
+      {activeTab === "kikiza_live" && (
         <div
           role="tabpanel"
-          id="panel-praxis_live"
-          aria-labelledby="tab-praxis_live"
+          id="panel-kikiza_live"
+          aria-labelledby="tab-kikiza_live"
           className="lesson-panel"
         >
-          <PraxisLiveWorkbench
+          <KikizaLiveWorkbench
             key={`${topic.slug}-${visualLabLanguage ?? "python"}-${challengeSeq}`}
             topic={topic}
             defaultLanguage={visualLabLanguage ?? "python"}

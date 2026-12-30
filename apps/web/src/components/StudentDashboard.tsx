@@ -9,7 +9,7 @@ import type {
   GamificationProfileResponse,
   LeaderboardResponse,
   StudentProgressSummaryResponse,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, fetchMyAttempts, fetchProgressSummary } from "@/lib/api";
 import {

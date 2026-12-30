@@ -37,21 +37,21 @@ export const metadata: Metadata = {
         : "http://localhost:3000"),
   ),
   title: {
-    default: "PRAXIS — Interactive B.Tech CSE Studio",
-    template: "%s — PRAXIS",
+    default: "KIKIZA — Interactive B.Tech CSE Studio",
+    template: "%s — KIKIZA",
   },
   description:
     "Step through live pointers, memory frames, trees, DP tables, and algorithms across B.Tech CSE.",
   openGraph: {
-    title: "PRAXIS — Stop memorizing code. Watch it run",
+    title: "KIKIZA — Stop memorizing code. Watch it run",
     description:
       "Interactive B.Tech CSE workbench with 19 step-by-step visualizers and isolated Python, C, and Java tracing.",
     type: "website",
-    siteName: "PRAXIS",
+    siteName: "KIKIZA",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PRAXIS — Stop memorizing code. Watch it run",
+    title: "KIKIZA — Stop memorizing code. Watch it run",
     description:
       "Interactive B.Tech CSE workbench with 19 step-by-step visualizers and isolated Python, C, and Java tracing.",
   },

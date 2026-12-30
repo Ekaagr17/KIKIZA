@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://praxis.local/schema/expected-manifest-v2.schema.json",
-  "title": "PRAXIS Expected-Curriculum Manifest (Schema v2 — Source-Verified & Editorial Separation)",
-  "description": "Versioned JSON Schema supporting PRAXIS v3.2/v3.3+ extracted curriculum manifests while keeping expected-manifest.schema.json (v1) completely intact. Preserves strict typing, provenance, string/decimal/combined experiment labels, sub-experiments, source ambiguities, editorial normalization separation, and introductory Unit 0 sections.",
+  "$id": "https://kikiza.local/schema/expected-manifest-v2.schema.json",
+  "title": "KIKIZA Expected-Curriculum Manifest (Schema v2 — Source-Verified & Editorial Separation)",
+  "description": "Versioned JSON Schema supporting KIKIZA v3.2/v3.3+ extracted curriculum manifests while keeping expected-manifest.schema.json (v1) completely intact. Preserves strict typing, provenance, string/decimal/combined experiment labels, sub-experiments, source ambiguities, editorial normalization separation, and introductory Unit 0 sections.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -41,8 +41,8 @@
     "origin_label": {
       "enum": [
         "source_extracted",
-        "praxis_authored",
-        "praxis_editorial_decomposition",
+        "kikiza_authored",
+        "kikiza_editorial_decomposition",
         "demo_synthetic"
       ]
     },
@@ -194,8 +194,8 @@
         "parent_id": { "type": "string", "minLength": 3 },
         "source_syllabus_item": { "type": "string", "minLength": 1 },
         "origin_label": { "type": "string", "minLength": 2 },
-        "praxis_proposed_topic": { "type": ["string", "null"] },
-        "praxis_proposed_subtopic": { "type": ["string", "null"] },
+        "kikiza_proposed_topic": { "type": ["string", "null"] },
+        "kikiza_proposed_subtopic": { "type": ["string", "null"] },
         "hierarchy_confidence": { "type": "string" },
         "source_page": { "type": ["integer", "null"], "minimum": 1 },
         "extraction_status": { "type": "string" }
@@ -240,8 +240,8 @@
         "title_status": { "type": "string" },
         "source_topic_title": { "type": ["string", "null"] },
         "source_subtopic_title": { "type": ["string", "null"] },
-        "praxis_proposed_topic": { "type": ["string", "null"] },
-        "praxis_proposed_subtopic": { "type": ["string", "null"] },
+        "kikiza_proposed_topic": { "type": ["string", "null"] },
+        "kikiza_proposed_subtopic": { "type": ["string", "null"] },
         "origin_label": { "type": "string" },
         "lecture_hours": { "type": ["integer", "null"], "minimum": 0 },
         "source_page": { "type": ["integer", "null"], "minimum": 1 },

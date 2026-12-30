@@ -9,8 +9,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import create_engine, delete, or_
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import get_settings
-from praxis_api.modules.auth.models import AuthRateLimitBucket, UserSession
+from kikiza_api.core.config import get_settings
+from kikiza_api.modules.auth.models import AuthRateLimitBucket, UserSession
 
 
 def cleanup_auth_state(
@@ -59,7 +59,7 @@ def main() -> None:
         with Session(engine) as session:
             result = cleanup_auth_state(
                 session,
-                revoked_retention_days=settings.praxis_revoked_session_retention_days,
+                revoked_retention_days=settings.kikiza_revoked_session_retention_days,
             )
             print(f"Auth cleanup complete: {result}")
     finally:

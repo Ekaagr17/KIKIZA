@@ -18,11 +18,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
-from praxis_api.modules.curriculum import repository
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
+from kikiza_api.modules.curriculum import repository
+from kikiza_api.modules.curriculum.models import (
     CurriculumReviewEvent,
     CurriculumVersion,
     Semester,
@@ -30,12 +30,12 @@ from praxis_api.modules.curriculum.models import (
     Topic,
     Unit,
 )
-from praxis_api.modules.curriculum.pack import load_pack
+from kikiza_api.modules.curriculum.pack import load_pack
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -280,9 +280,9 @@ def test_import_demo_pack_idempotency_and_api_v2_fields(clean_curriculum: str) -
     async def _check_api() -> None:
         cfg = Settings(
             _env_file=None,
-            praxis_env="test",
+            kikiza_env="test",
             database_url=clean_curriculum,
-            praxis_cookie_secure=False,
+            kikiza_cookie_secure=False,
         )
         app = create_app(cfg)
         db_session.init_engine(cfg)

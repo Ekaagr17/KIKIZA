@@ -1,21 +1,21 @@
-name: praxis-dev
+name: kikiza-dev
 
 services:
   postgres:
     image: postgres:18.7-alpine
-    container_name: praxis-postgres-dev
+    container_name: kikiza-postgres-dev
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-praxis}
-      POSTGRES_USER: ${POSTGRES_USER:-praxis}
+      POSTGRES_DB: ${POSTGRES_DB:-kikiza}
+      POSTGRES_USER: ${POSTGRES_USER:-kikiza}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/docker/.env}
     ports:
       # Bind strictly to loopback so PostgreSQL is never exposed to the local network.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - praxis_postgres_data:/var/lib/postgresql
+      - kikiza_postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-praxis} -d ${POSTGRES_DB:-praxis}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kikiza} -d ${POSTGRES_DB:-kikiza}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,15 +30,15 @@ services:
     build:
       context: ../../apps/worker/coordinator
       dockerfile: Dockerfile.coordinator
-    container_name: praxis-worker-exec-dev
+    container_name: kikiza-worker-exec-dev
     restart: unless-stopped
     environment:
-      PRAXIS_INTERNAL_API_URL: ${PRAXIS_INTERNAL_API_URL:-http://host.docker.internal:8000}
+      KIKIZA_INTERNAL_API_URL: ${KIKIZA_INTERNAL_API_URL:-http://host.docker.internal:8000}
       # Validated fail-closed (>= 32 chars) inside coordinator.py on startup.
       # Using `:-` avoids breaking default PG-only `npm run db:up` during Compose interpolation.
-      PRAXIS_WORKER_TOKEN: ${PRAXIS_WORKER_TOKEN:-}
-      PRAXIS_SANDBOX_IMAGE: ${PRAXIS_SANDBOX_IMAGE:-praxis-sandbox-python:dev}
-      PRAXIS_WORKER_ID: ${PRAXIS_WORKER_ID:-worker-dev-1}
+      KIKIZA_WORKER_TOKEN: ${KIKIZA_WORKER_TOKEN:-}
+      KIKIZA_SANDBOX_IMAGE: ${KIKIZA_SANDBOX_IMAGE:-kikiza-sandbox-python:dev}
+      KIKIZA_WORKER_ID: ${KIKIZA_WORKER_ID:-worker-dev-1}
     volumes:
       # Host-security boundary: ONLY the trusted coordinator mounts the container runtime socket.
       - /var/run/docker.sock:/var/run/docker.sock
@@ -48,5 +48,5 @@ services:
       - ALL
 
 volumes:
-  praxis_postgres_data:
-    name: praxis_postgres_data
+  kikiza_postgres_data:
+    name: kikiza_postgres_data

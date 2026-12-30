@@ -14,11 +14,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.core.runtime import create_event_loop
-from praxis_api.db.session import dispose_engine, get_session_factory, init_engine
-from praxis_api.main import create_app
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.core.runtime import create_event_loop
+from kikiza_api.db.session import dispose_engine, get_session_factory, init_engine
+from kikiza_api.main import create_app
+from kikiza_api.modules.curriculum.models import (
     CurriculumVersion,
     Semester,
     Subject,
@@ -31,10 +31,10 @@ def _run_async(coro: Coroutine[Any, Any, None]) -> None:
     asyncio.run(coro, loop_factory=create_event_loop)
 
 
-_TEST_DB_URL = os.getenv("PRAXIS_TEST_DATABASE_URL")
+_TEST_DB_URL = os.getenv("KIKIZA_TEST_DATABASE_URL")
 _requires_pg = pytest.mark.skipif(
     not _TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -58,10 +58,10 @@ async def _run_workspace_tools_flow() -> None:
     assert _TEST_DB_URL is not None
     get_settings.cache_clear()
     settings = Settings(
-        praxis_env="test",
+        kikiza_env="test",
         database_url=_TEST_DB_URL,
-        praxis_cookie_secure=False,
-        praxis_rl_register_ip_max=50,
+        kikiza_cookie_secure=False,
+        kikiza_rl_register_ip_max=50,
     )
     app = create_app(settings)
     await dispose_engine()

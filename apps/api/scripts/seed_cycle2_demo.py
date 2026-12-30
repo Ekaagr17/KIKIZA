@@ -13,11 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from praxis_api.core.config import get_settings
-from praxis_api.db import session as db_session
-from praxis_api.modules.curriculum.models import Topic
-from praxis_api.modules.execution.models import CodingExercise, CodingTestCase
-from praxis_api.modules.practice import models as _practice_models  # noqa: F401
+from kikiza_api.core.config import get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.modules.curriculum.models import Topic
+from kikiza_api.modules.execution.models import CodingExercise, CodingTestCase
+from kikiza_api.modules.practice import models as _practice_models  # noqa: F401
 
 EXERCISE_TITLE = "Binary Search Index Finder (Demo)"
 EXERCISE_PROMPT = (

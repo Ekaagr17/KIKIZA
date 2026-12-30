@@ -1,32 +1,41 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ContentBlockResponse } from "@praxis/contracts";
+import type { ContentBlockResponse } from "@kikiza/contracts";
 import { SearchVisualizer } from "@/components/SearchVisualizer";
+import { ArchitecturePipelineVisualizer } from "@/components/visualizers/ArchitecturePipelineVisualizer";
 import { ArrayPointerVisualizer } from "@/components/visualizers/ArrayPointerVisualizer";
 import { AutomataCompilerVisualizer } from "@/components/visualizers/AutomataCompilerVisualizer";
+import { ConceptFlowVisualizer } from "@/components/visualizers/ConceptFlowVisualizer";
 import { CpuSchedulingVisualizer } from "@/components/visualizers/CpuSchedulingVisualizer";
 import { CryptoSecurityVisualizer } from "@/components/visualizers/CryptoSecurityVisualizer";
 import { DatabaseRelationalVisualizer } from "@/components/visualizers/DatabaseRelationalVisualizer";
 import { DataStructureVisualizer } from "@/components/visualizers/DataStructureVisualizer";
 import { DistributedSystemVisualizer } from "@/components/visualizers/DistributedSystemVisualizer";
 import { DynamicProgrammingVisualizer } from "@/components/visualizers/DynamicProgrammingVisualizer";
+import { GraphAlgorithmVisualizer } from "@/components/visualizers/GraphAlgorithmVisualizer";
+import { InputDataBar } from "@/components/visualizers/InputDataBar";
 import { LogicGateVisualizer } from "@/components/visualizers/LogicGateVisualizer";
 import { MathFunctionPlotter } from "@/components/visualizers/MathFunctionPlotter";
 import { NetworkPacketVisualizer } from "@/components/visualizers/NetworkPacketVisualizer";
 import { NeuralNetVisualizer } from "@/components/visualizers/NeuralNetVisualizer";
+import { OopRuntimeVisualizer } from "@/components/visualizers/OopRuntimeVisualizer";
+import { OsConcurrencyVisualizer } from "@/components/visualizers/OsConcurrencyVisualizer";
 import { SortingVisualizer } from "@/components/visualizers/SortingVisualizer";
 import { TreeBacktrackingVisualizer } from "@/components/visualizers/TreeBacktrackingVisualizer";
+import type { ArchMode } from "@/lib/simulations/architecture-pipeline";
 import type { ArrayPointerMode } from "@/lib/simulations/array-pointer";
 import type { AutomataMode } from "@/lib/simulations/automata-compiler";
 import type { CryptoMode } from "@/lib/simulations/crypto-security";
 import type { DbMode } from "@/lib/simulations/database-relational";
 import type { DistMode } from "@/lib/simulations/distributed-systems";
 import type { DpMode } from "@/lib/simulations/dynamic-programming";
+import type { GraphAlgoMode } from "@/lib/simulations/graph-algorithms";
 import type { CircuitKind } from "@/lib/simulations/logic-gates";
 import type { MathPlotMode } from "@/lib/simulations/math-plots";
 import type { NetworkScenario } from "@/lib/simulations/networking";
-import type { TreeBacktrackMode } from "@/lib/simulations/tree-backtracking";
+import type { OopRuntimeMode } from "@/lib/simulations/oop-runtime";
+import type { OsConcurrencyMode } from "@/lib/simulations/os-concurrency";
 import {
   SIMULATOR_CATALOG,
   resolveVisualizersForTopic,
@@ -37,7 +46,16 @@ import {
   getTopicBlueprint,
   type TopicCodeChallenge,
 } from "@/lib/simulations/topic-blueprints";
+import type { TreeBacktrackMode } from "@/lib/simulations/tree-backtracking";
 import styles from "./ConceptVisualizers.module.css";
+
+const SELF_INPUT_BAR_ENGINES = new Set<SimulatorId>([
+  "graph-algorithms",
+  "os-concurrency",
+  "architecture-pipeline",
+  "oop-runtime",
+  "concept-flow",
+]);
 
 export interface VisualizerRegistryProps {
   topicSlug: string;
@@ -122,13 +140,16 @@ export function VisualizerRegistry({
 
   const resolvedIds = useMemo(() => {
     if (blueprint) return [blueprint.simulatorId];
-    return resolveVisualizersForTopic({
+    const fromRules = resolveVisualizersForTopic({
       slug: topicSlug,
       title: topicTitle,
       subjectTitle,
       unitTitle,
       simulationRef,
     });
+    return fromRules.length > 0
+      ? fromRules
+      : (["concept-flow"] as SimulatorId[]);
   }, [
     blueprint,
     topicSlug,
@@ -139,7 +160,7 @@ export function VisualizerRegistry({
   ]);
 
   const [selectedId, setSelectedId] = useState<SimulatorId | null>(
-    () => resolvedIds[0] ?? null,
+    () => resolvedIds[0] ?? "concept-flow",
   );
   const [showExplore, setShowExplore] = useState(false);
 
@@ -152,7 +173,84 @@ export function VisualizerRegistry({
       ? () => onLaunchCodeChallenge(blueprint.codeChallenge!)
       : undefined;
 
+  const fallbackPills = useMemo(() => {
+    if (isBlueprintActive && blueprint.inputSummary.length > 0) {
+      return blueprint.inputSummary;
+    }
+    if (activeId === "binary-search" || activeId === "linear-search") {
+      const cfg = parseSearchConfig(simulationBlock, activeId);
+      return [
+        { label: "Array", value: `[${cfg.defaultArray.join(", ")}]` },
+        { label: "Target", value: String(cfg.defaultTarget) },
+      ];
+    }
+    return [
+      { label: "Topic", value: topicTitle ?? topicSlug },
+      { label: "Engine", value: activeId ? labelForSimulator(activeId) : "—" },
+    ];
+  }, [
+    isBlueprintActive,
+    blueprint,
+    activeId,
+    simulationBlock,
+    topicTitle,
+    topicSlug,
+  ]);
+
   function renderSimulator(id: SimulatorId) {
+    if (id === "graph-algorithms") {
+      return (
+        <GraphAlgorithmVisualizer
+          key={`graph-${topicSlug}-${initMode ?? "bfs"}`}
+          initialMode={(initMode as GraphAlgoMode) || "bfs"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "os-concurrency") {
+      return (
+        <OsConcurrencyVisualizer
+          key={`os-conc-${topicSlug}-${initMode ?? "ipc-race"}`}
+          initialMode={(initMode as OsConcurrencyMode) || "ipc-race"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "architecture-pipeline") {
+      return (
+        <ArchitecturePipelineVisualizer
+          key={`arch-${topicSlug}-${initMode ?? "pipeline-5"}`}
+          initialMode={(initMode as ArchMode) || "pipeline-5"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+        />
+      );
+    }
+
+    if (id === "oop-runtime") {
+      return (
+        <OopRuntimeVisualizer
+          key={`oop-${topicSlug}-${initMode ?? "vtable-dispatch"}`}
+          initialMode={(initMode as OopRuntimeMode) || "vtable-dispatch"}
+          title={isBlueprintActive ? blueprint.headline : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
+    if (id === "concept-flow") {
+      return (
+        <ConceptFlowVisualizer
+          key={`cflow-${topicSlug}`}
+          spec={isBlueprintActive ? blueprint.conceptFlow : undefined}
+          onOpenCode={launchChallenge}
+        />
+      );
+    }
+
     if (id === "array-pointer") {
       return (
         <ArrayPointerVisualizer
@@ -294,19 +392,27 @@ export function VisualizerRegistry({
         </div>
       )}
 
+      {activeId && !SELF_INPUT_BAR_ENGINES.has(activeId) && (
+        <InputDataBar items={fallbackPills} />
+      )}
+
       {activeId && renderSimulator(activeId)}
 
       {launchChallenge &&
         activeId !== "array-pointer" &&
         activeId !== "tree-backtracking" &&
-        activeId !== "dynamic-programming" && (
+        activeId !== "dynamic-programming" &&
+        activeId !== "graph-algorithms" &&
+        activeId !== "os-concurrency" &&
+        activeId !== "oop-runtime" &&
+        activeId !== "concept-flow" && (
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <button
               type="button"
               className={styles.codeLinkBtn}
               onClick={launchChallenge}
             >
-              Write Code in PRAXIS LIVE →
+              Write Code in KIKIZA LIVE →
             </button>
           </div>
         )}
@@ -324,15 +430,6 @@ export function VisualizerRegistry({
                 ? "Hide Simulators"
                 : `Explore All Simulators (${SIMULATOR_CATALOG.length})`}
             </button>
-            {activeId && resolvedIds.length === 0 && (
-              <button
-                type="button"
-                className={styles.pill}
-                onClick={() => setSelectedId(null)}
-              >
-                Close simulator
-              </button>
-            )}
           </div>
 
           {showExplore && (

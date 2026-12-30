@@ -6,6 +6,7 @@ import {
   SIMULATOR_CATALOG,
   type SimulatorId,
 } from "@/lib/simulations/registry";
+import { VISUALIZER_SUBJECT_INDEX } from "@/lib/simulations/subject-catalog-index";
 import styles from "./ConceptVisualizers.module.css";
 
 interface DomainCategory {
@@ -26,6 +27,11 @@ const DOMAIN_CATEGORIES: readonly DomainCategory[] = [
     simulators: ["sorting"],
   },
   {
+    id: "graphs",
+    label: "Graphs",
+    simulators: ["graph-algorithms", "dijkstra"],
+  },
+  {
     id: "trees",
     label: "Trees & Backtracking",
     simulators: ["tree-backtracking", "bst"],
@@ -37,13 +43,23 @@ const DOMAIN_CATEGORIES: readonly DomainCategory[] = [
   },
   {
     id: "ds",
-    label: "Data Structures",
-    simulators: ["stack", "queue", "dijkstra"],
+    label: "Stacks & Queues",
+    simulators: ["stack", "queue"],
   },
   {
     id: "os",
-    label: "OS & Systems",
-    simulators: ["cpu-scheduling", "logic-gates", "distributed-systems"],
+    label: "OS & Architecture",
+    simulators: [
+      "os-concurrency",
+      "cpu-scheduling",
+      "architecture-pipeline",
+      "logic-gates",
+    ],
+  },
+  {
+    id: "oop",
+    label: "OOP & Concept Flows",
+    simulators: ["oop-runtime", "concept-flow", "distributed-systems"],
   },
   {
     id: "net-sec",
@@ -52,7 +68,7 @@ const DOMAIN_CATEGORIES: readonly DomainCategory[] = [
   },
   {
     id: "math-db",
-    label: "Math & Databases",
+    label: "Math, AI & DBMS",
     simulators: [
       "math-plots",
       "database-relational",
@@ -64,10 +80,15 @@ const DOMAIN_CATEGORIES: readonly DomainCategory[] = [
 
 const TOPIC_SLUG_FOR_SIM: Partial<Record<SimulatorId, string>> = {
   "array-pointer": "cseg1041-u3",
-  "tree-backtracking": "cseg1043-u4",
-  "dynamic-programming": "cseg1027-u3",
+  "tree-backtracking": "cseg3053-u5",
+  "dynamic-programming": "cseg3053-u4",
   "binary-search": "binary-search",
   "linear-search": "linear-search",
+  "graph-algorithms": "cseg3053-u3",
+  "os-concurrency": "cseg2060-u3",
+  "architecture-pipeline": "cseg1032-u6",
+  "oop-runtime": "cseg1044-u2",
+  "concept-flow": "cseg3015-u1",
   "cpu-scheduling": "cseg2060-u2",
   networking: "cseg2080-u5",
   "database-relational": "cseg2072-u1",
@@ -75,7 +96,7 @@ const TOPIC_SLUG_FOR_SIM: Partial<Record<SimulatorId, string>> = {
   "crypto-security": "cseg3040-u3",
   "automata-compiler": "cseg3055-u1",
   "distributed-systems": "cseg4042-u4",
-  "logic-gates": "cseg1032-u2",
+  "logic-gates": "eceg1012-u2",
   "neural-net": "csds4004p-u1",
 };
 
@@ -84,8 +105,22 @@ function labelFor(id: SimulatorId): string {
 }
 
 export function StandaloneVisualizerLab() {
+  const [browseMode, setBrowseMode] = useState<"domain" | "subject">("domain");
   const [categoryId, setCategoryId] = useState<string>("arrays");
   const [selected, setSelected] = useState<SimulatorId>("array-pointer");
+
+  const [subjectCode, setSubjectCode] = useState<string>(
+    VISUALIZER_SUBJECT_INDEX[0]?.code ?? "CSEG1027",
+  );
+  const activeSubject =
+    VISUALIZER_SUBJECT_INDEX.find((s) => s.code === subjectCode) ??
+    VISUALIZER_SUBJECT_INDEX[0]!;
+  const [topicSlug, setTopicSlug] = useState<string>(
+    activeSubject.topics[0]?.slug ?? "cseg1027-u1",
+  );
+  const activeTopic =
+    activeSubject.topics.find((t) => t.slug === topicSlug) ??
+    activeSubject.topics[0]!;
 
   const activeCategory =
     DOMAIN_CATEGORIES.find((c) => c.id === categoryId) ?? DOMAIN_CATEGORIES[0]!;
@@ -98,6 +133,12 @@ export function StandaloneVisualizerLab() {
     }
   }
 
+  function handleSelectSubject(code: string) {
+    setSubjectCode(code);
+    const subj = VISUALIZER_SUBJECT_INDEX.find((s) => s.code === code);
+    if (subj?.topics[0]) setTopicSlug(subj.topics[0].slug);
+  }
+
   return (
     <div
       style={{
@@ -107,87 +148,165 @@ export function StandaloneVisualizerLab() {
         minWidth: 0,
       }}
     >
-      {/* Clean Domain Category Selector */}
+      {/* Browse mode toggle: By Domain | By Subject */}
       <div
-        role="tablist"
-        aria-label="Visualizer domain categories"
-        style={{
-          display: "flex",
-          flexWrap: "nowrap",
-          gap: "0.3rem",
-          padding: "4px",
-          borderRadius: "10px",
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          overflowX: "auto",
-        }}
+        className={styles.row}
+        style={{ alignItems: "center", gap: "0.5rem" }}
       >
-        {DOMAIN_CATEGORIES.map((cat) => {
-          const isActive = cat.id === activeCategory.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleSelectCategory(cat)}
-              style={{
-                appearance: "none",
-                border: 0,
-                borderRadius: "7px",
-                background: isActive ? "var(--accent-ui-tint)" : "transparent",
-                color: isActive
-                  ? "var(--accent-hover)"
-                  : "var(--text-secondary)",
-                fontFamily: "var(--font-sans)",
-                fontSize: "0.84rem",
-                fontWeight: 500,
-                padding: "0.45rem 0.85rem",
-                minHeight: "36px",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-                cursor: "pointer",
-                transition: "background-color 140ms ease, color 140ms ease",
-              }}
-            >
-              {cat.label}
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          className={
+            browseMode === "domain"
+              ? `${styles.pill} ${styles.pillActive}`
+              : styles.pill
+          }
+          aria-pressed={browseMode === "domain"}
+          onClick={() => setBrowseMode("domain")}
+        >
+          By Domain ({SIMULATOR_CATALOG.length})
+        </button>
+        <button
+          type="button"
+          className={
+            browseMode === "subject"
+              ? `${styles.pill} ${styles.pillActive}`
+              : styles.pill
+          }
+          aria-pressed={browseMode === "subject"}
+          onClick={() => setBrowseMode("subject")}
+        >
+          By Subject ({VISUALIZER_SUBJECT_INDEX.length})
+        </button>
       </div>
 
-      {/* Compact Sub-Simulator Picker only when category has >1 simulator */}
-      {activeCategory.simulators.length > 1 && (
-        <div
-          className={styles.tabRow}
-          role="group"
-          aria-label={`${activeCategory.label} simulators`}
-        >
-          {activeCategory.simulators.map((id) => {
-            const isActive = id === selected;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={isActive}
-                className={
-                  isActive ? `${styles.pill} ${styles.pillActive}` : styles.pill
-                }
-                onClick={() => setSelected(id)}
-              >
-                {labelFor(id)}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {browseMode === "domain" ? (
+        <>
+          <div
+            role="tablist"
+            aria-label="Visualizer domain categories"
+            style={{
+              display: "flex",
+              flexWrap: "nowrap",
+              gap: "0.3rem",
+              padding: "4px",
+              borderRadius: "10px",
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+              overflowX: "auto",
+            }}
+          >
+            {DOMAIN_CATEGORIES.map((cat) => {
+              const isActive = cat.id === activeCategory.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectCategory(cat)}
+                  style={{
+                    appearance: "none",
+                    border: 0,
+                    borderRadius: "7px",
+                    background: isActive
+                      ? "var(--accent-ui-tint)"
+                      : "transparent",
+                    color: isActive
+                      ? "var(--accent-hover)"
+                      : "var(--text-secondary)",
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "0.84rem",
+                    fontWeight: 500,
+                    padding: "0.45rem 0.85rem",
+                    minHeight: "36px",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                    cursor: "pointer",
+                    transition: "background-color 140ms ease, color 140ms ease",
+                  }}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
 
-      <VisualizerRegistry
-        key={selected}
-        topicSlug={TOPIC_SLUG_FOR_SIM[selected] ?? selected}
-        topicTitle={activeItem?.label}
-        hideExploreBar
-      />
+          {activeCategory.simulators.length > 1 && (
+            <div
+              className={styles.tabRow}
+              role="group"
+              aria-label={`${activeCategory.label} simulators`}
+            >
+              {activeCategory.simulators.map((id) => {
+                const isActive = id === selected;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={
+                      isActive
+                        ? `${styles.pill} ${styles.pillActive}`
+                        : styles.pill
+                    }
+                    onClick={() => setSelected(id)}
+                  >
+                    {labelFor(id)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <VisualizerRegistry
+            key={`domain-${selected}`}
+            topicSlug={TOPIC_SLUG_FOR_SIM[selected] ?? selected}
+            topicTitle={activeItem?.label}
+            hideExploreBar
+          />
+        </>
+      ) : (
+        <>
+          <div className={styles.row} style={{ alignItems: "flex-end" }}>
+            <label className={`${styles.field} ${styles.fieldGrow}`}>
+              <span className={styles.label}>Subject (Semesters 1–8)</span>
+              <select
+                className={styles.input}
+                value={activeSubject.code}
+                onChange={(e) => handleSelectSubject(e.target.value)}
+              >
+                {VISUALIZER_SUBJECT_INDEX.map((subj) => (
+                  <option key={subj.code} value={subj.code}>
+                    Sem {subj.semester} · {subj.code} — {subj.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={`${styles.field} ${styles.fieldGrow}`}>
+              <span className={styles.label}>Unit / Topic</span>
+              <select
+                className={styles.input}
+                value={activeTopic.slug}
+                onChange={(e) => setTopicSlug(e.target.value)}
+              >
+                {activeSubject.topics.map((t) => (
+                  <option key={t.slug} value={t.slug}>
+                    Unit {t.unitNumber}: {t.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <VisualizerRegistry
+            key={`subj-${activeTopic.slug}`}
+            topicSlug={activeTopic.slug}
+            topicTitle={activeTopic.title}
+            subjectTitle={activeSubject.title}
+            hideExploreBar
+          />
+        </>
+      )}
     </div>
   );
 }

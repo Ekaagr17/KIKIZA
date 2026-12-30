@@ -7,4 +7,4 @@ _SRC = str(Path(__file__).resolve().parent / "src")
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
-from praxis_api.main import app  # noqa: E402, F401
+from kikiza_api.main import app  # noqa: E402, F401

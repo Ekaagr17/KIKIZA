@@ -2,6 +2,7 @@ import type {
   AuthSessionResponse,
   HealthResponse,
   SemesterListResponse,
+  SpecializationListResponse,
   SubjectDetailResponse,
   SubjectListResponse,
   TopicDetailResponse,
@@ -12,7 +13,7 @@ import type {
   StudentProgressSummaryResponse,
   SingleTopicProgressResponse,
   ProgressStatus,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 
 const DEFAULT_INTERNAL_API_BASE = "http://127.0.0.1:8000";
 
@@ -34,7 +35,7 @@ export function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
     return "";
   }
-  const internal = process.env.PRAXIS_API_INTERNAL_URL?.trim();
+  const internal = process.env.KIKIZA_API_INTERNAL_URL?.trim();
   const configured = internal || process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
   return configured && configured.length > 0
     ? configured.replace(/\/$/, "")
@@ -106,12 +107,32 @@ export function fetchSemesters(
   return requestJson<SemesterListResponse>("/api/v1/semesters", { signal });
 }
 
+export function fetchSpecializations(
+  signal?: AbortSignal,
+): Promise<SpecializationListResponse> {
+  return requestJson<SpecializationListResponse>(
+    "/api/v1/curriculum/specializations",
+    { signal },
+  );
+}
+
 export function fetchSemesterSubjects(
   semesterId: string,
-  signal?: AbortSignal,
+  optsOrSignal?:
+    AbortSignal | { specialization?: string; signal?: AbortSignal },
 ): Promise<SubjectListResponse> {
+  const signal =
+    optsOrSignal instanceof AbortSignal ? optsOrSignal : optsOrSignal?.signal;
+  const specialization =
+    optsOrSignal instanceof AbortSignal
+      ? undefined
+      : optsOrSignal?.specialization;
+  const qs = new URLSearchParams({ limit: "50", offset: "0" });
+  if (specialization && specialization.trim()) {
+    qs.set("specialization", specialization.trim());
+  }
   return requestJson<SubjectListResponse>(
-    `/api/v1/semesters/${encodeURIComponent(semesterId)}/subjects?limit=50&offset=0`,
+    `/api/v1/semesters/${encodeURIComponent(semesterId)}/subjects?${qs.toString()}`,
     { signal },
   );
 }

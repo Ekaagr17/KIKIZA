@@ -7,7 +7,7 @@
           "type": "service",
           "service": "backend",
           "format": "url",
-          "env": "PRAXIS_API_INTERNAL_URL"
+          "env": "KIKIZA_API_INTERNAL_URL"
         }
       ]
     },

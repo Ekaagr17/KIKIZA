@@ -6,7 +6,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-from praxis_api.modules.curriculum.pack import (
+from kikiza_api.modules.curriculum.pack import (
     LoadedPack,
     PackContentBlock,
     PackManifest,
@@ -255,7 +255,7 @@ def test_missing_practice_or_coding_fails_activity_gate() -> None:
 
     r2 = evaluate_completeness(_sample_manifest(requires_coding=True), _sample_pack())
     assert r2.gate_passed is False
-    assert any("praxis_live" in f.reason for f in r2.failures)
+    assert any("kikiza_live" in f.reason for f in r2.failures)
 
 
 def test_ai_draft_and_demo_mismatch_fail_quality_and_publication_gates() -> None:

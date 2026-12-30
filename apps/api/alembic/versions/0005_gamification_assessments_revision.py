@@ -1,7 +1,7 @@
 """Gamification, assessments, and spaced-revision (SM-2) tables + append-only triggers.
 
 Revision ID: 0005_gamif_assess_rev
-Revises: 0004_praxis_live
+Revises: 0004_kikiza_live
 Create Date: 2026-12-24
 """
 
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0005_gamif_assess_rev"
-down_revision: str | None = "0004_praxis_live"
+down_revision: str | None = "0004_kikiza_live"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

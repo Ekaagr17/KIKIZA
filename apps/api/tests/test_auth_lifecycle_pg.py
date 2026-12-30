@@ -17,19 +17,19 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
-from praxis_api.modules.auth import lifecycle
-from praxis_api.modules.auth.lifecycle import EmailVerificationToken, PasswordResetToken
-from praxis_api.modules.auth.lifecycle_router import router as lifecycle_router
-from praxis_api.modules.auth.models import User, UserSession
-from praxis_api.modules.auth.security import hash_sha256
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
+from kikiza_api.modules.auth import lifecycle
+from kikiza_api.modules.auth.lifecycle import EmailVerificationToken, PasswordResetToken
+from kikiza_api.modules.auth.lifecycle_router import router as lifecycle_router
+from kikiza_api.modules.auth.models import User, UserSession
+from kikiza_api.modules.auth.security import hash_sha256
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -50,13 +50,13 @@ def _build_app(cfg: Settings) -> FastAPI:
 def _test_settings(pg_url: str, **overrides: Any) -> Settings:
     return Settings(
         _env_file=None,
-        praxis_env="test",
+        kikiza_env="test",
         database_url=pg_url,
-        praxis_cookie_secure=False,
-        praxis_cors_origins="http://127.0.0.1:3000",
-        praxis_argon2_memory_kib=19456,
-        praxis_argon2_time_cost=2,
-        praxis_argon2_parallelism=1,
+        kikiza_cookie_secure=False,
+        kikiza_cors_origins="http://127.0.0.1:3000",
+        kikiza_argon2_memory_kib=19456,
+        kikiza_argon2_time_cost=2,
+        kikiza_argon2_parallelism=1,
         **overrides,
     )
 
@@ -224,18 +224,18 @@ def test_email_verification_flow_and_token_security(clean_lifecycle_tables: str)
 def test_expose_dev_token_suppressed_in_production() -> None:
     prod_cfg = Settings(
         _env_file=None,
-        praxis_env="production",
-        praxis_cookie_secure=True,
-        praxis_cors_origins="https://praxis.example.edu",
+        kikiza_env="production",
+        kikiza_cookie_secure=True,
+        kikiza_cors_origins="https://kikiza.example.edu",
     )
     assert lifecycle.expose_dev_token("secret-token-value", prod_cfg) is None
     assert lifecycle.expose_dev_token(None, prod_cfg) is None
 
     dev_cfg = Settings(
         _env_file=None,
-        praxis_env="development",
-        praxis_cookie_secure=False,
-        praxis_cors_origins="http://127.0.0.1:3000",
+        kikiza_env="development",
+        kikiza_cookie_secure=False,
+        kikiza_cors_origins="http://127.0.0.1:3000",
     )
     assert lifecycle.expose_dev_token("secret-token-value", dev_cfg) == "secret-token-value"
 
@@ -566,7 +566,7 @@ def test_account_deletion_password_gate_and_cascade(clean_lifecycle_tables: str)
                 )
                 assert deleted.status_code == 204
                 set_cookie = deleted.headers.get("set-cookie", "")
-                assert "praxis_session=" in set_cookie
+                assert "kikiza_session=" in set_cookie
                 assert "Max-Age=0" in set_cookie
 
                 # Old session rejected.

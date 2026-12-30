@@ -1,4 +1,4 @@
-"""PRAXIS v6.1: persist multi-select and numerical submissions on question_attempts.
+"""KIKIZA v6.1: persist multi-select and numerical submissions on question_attempts.
 
 Revision ID: 0009_v6_1_question_grading
 Revises: 0008_v6_platform_integration

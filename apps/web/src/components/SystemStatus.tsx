@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { HealthResponse } from "@praxis/contracts";
+import type { HealthResponse } from "@kikiza/contracts";
 import { fetchApiHealth, getApiBaseUrl } from "@/lib/api";
 
 type StatusState =

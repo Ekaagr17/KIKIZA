@@ -1,4 +1,4 @@
-# PRAXIS — Design & Interaction Requirements
+# KIKIZA — Design & Interaction Requirements
 
 > **Status:** Foundation Phase — Approved Visual Direction & Interaction Specification.
 > No UI components or styles are implemented in Milestone 1B.
@@ -7,7 +7,7 @@
 
 ## 1. Visual Direction
 
-PRAXIS follows a **premium, editorial, art-directed** design language:
+KIKIZA follows a **premium, editorial, art-directed** design language:
 
 - **Dark-first overall identity:** Deep black, charcoal, and restrained neutral surfaces with disciplined contrast ratios.
 - **Strong typography & hierarchy:** Intentional type scale, generous line heights for prose, crisp monospace for code/traces/metrics, and purposeful weight contrast rather than loud colors.
@@ -32,7 +32,7 @@ PRAXIS follows a **premium, editorial, art-directed** design language:
 | **Landing page** | Expressive, editorial, high-contrast | Sharp positioning, asymmetric composition, purposeful typography, clear Student/Faculty entry points, fast initial load |
 | **Dashboard (Student & Faculty)** | Structured, calm, high-utility | Immediate "continue / next action" clarity, scannable hierarchy, honest empty/loading/error states, zero telemetry bloat |
 | **Learning workspace** | Comfortable, distraction-free reading room | Optimal reading measure, crisp code/math/diagram contrast, effortless toggling between theory, simulation, practice, and AI tutor |
-| **PRAXIS LIVE** | Sophisticated developer-tool aesthetic | Dense-yet-legible code editor, unambiguous run states (`idle`, `queued`, `running`, `succeeded`, `failed`, `timed_out`, `truncated`), clear step/variable/stack inspection, precise keyboard shortcuts |
+| **KIKIZA LIVE** | Sophisticated developer-tool aesthetic | Dense-yet-legible code editor, unambiguous run states (`idle`, `queued`, `running`, `succeeded`, `failed`, `timed_out`, `truncated`), clear step/variable/stack inspection, precise keyboard shortcuts |
 | **Mobile experience** | Genuinely **touch-first** | Single-column/tabbed focus switching (never squeezed desktop split-panes), ≥44×44px touch targets, virtual-keyboard-safe controls, clear guidance when complex authoring benefits from a larger screen |
 
 ---
@@ -48,7 +48,7 @@ Use these patterns **selectively** where they clarify state, confirm consequenti
 | **3** | **Magnetic buttons** | Subtle pointer attraction on select high-priority editorial CTAs (e.g., landing page primary action) | Pointer-fine desktop only; disabled on touch devices and under `prefers-reduced-motion`; never moves hit target unpredictably |
 | **4** | **Tap and glide** | Shared-element active indicator gliding smoothly across segmented tabs, nav items, or mode switchers | Instant snap under `prefers-reduced-motion`; preserve `aria-selected` and focus ring visibility |
 | **5** | **Skeleton handoff** | Smooth dimensional transition from structured loading skeletons into loaded content without layout jump | Prevent CLS (layout shift); never trap users in indefinite shimmer — surface clear error/retry states on failure |
-| **6** | **Button to progress** | Action button morphs cleanly into inline progress/status (e.g., PRAXIS LIVE Run/Submit states) | Keep width stable, announce state changes via `aria-live`, disable duplicate submits while in flight |
+| **6** | **Button to progress** | Action button morphs cleanly into inline progress/status (e.g., KIKIZA LIVE Run/Submit states) | Keep width stable, announce state changes via `aria-live`, disable duplicate submits while in flight |
 | **7** | **Origin-aware menu** | Menus, popovers, and contextual drawers animate cleanly from their trigger origin | Proper focus trap/restoration, `Escape` closes cleanly, keyboard arrow navigation, bounded to viewport |
 | **8** | **Search expand** | Compact search trigger expands smoothly into focused command/search input | Support keyboard shortcut (e.g., `Ctrl/Cmd+K`), clear Escape collapse, predictable results list navigation |
 | **9** | **Velocity tilt** | Gentle pointer-velocity perspective tilt on select showcase/editorial elements | Strictly decorative-editorial only (never inside learning reading panes, tables, or code editors); disabled on touch and reduced-motion |

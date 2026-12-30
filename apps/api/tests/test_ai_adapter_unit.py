@@ -9,13 +9,13 @@ from typing import Any
 import httpx
 import pytest
 
-from praxis_api.core.config import Settings
-from praxis_api.modules.revision.ai_service import (
+from kikiza_api.core.config import Settings
+from kikiza_api.modules.revision.ai_service import (
     REFUSAL_MESSAGE,
     SYSTEM_INSTRUCTIONS,
     GroundedContext,
 )
-from praxis_api.modules.revision.llm_adapter import (
+from kikiza_api.modules.revision.llm_adapter import (
     AiProviderConfig,
     generate_grounded_tutor_reply,
     validate_provider_base_url,
@@ -92,18 +92,18 @@ class TestProviderConfigAndSsrfValidation:
     def test_from_env_clamps_timeout_and_hides_key_from_repr(self) -> None:
         low_cfg = AiProviderConfig.from_env(
             {
-                "PRAXIS_AI_PROVIDER": "openai_compatible",
-                "PRAXIS_AI_API_KEY": FAKE_API_KEY,
-                "PRAXIS_AI_MODEL": "gpt-test",
-                "PRAXIS_AI_BASE_URL": f"{OPENAI_BASE}/",
-                "PRAXIS_AI_TIMEOUT_SECONDS": "0.1",
+                "KIKIZA_AI_PROVIDER": "openai_compatible",
+                "KIKIZA_AI_API_KEY": FAKE_API_KEY,
+                "KIKIZA_AI_MODEL": "gpt-test",
+                "KIKIZA_AI_BASE_URL": f"{OPENAI_BASE}/",
+                "KIKIZA_AI_TIMEOUT_SECONDS": "0.1",
             }
         )
         assert low_cfg.timeout_seconds == 1.0
         assert low_cfg.base_url == OPENAI_BASE
         assert FAKE_API_KEY not in repr(low_cfg)
 
-        high_cfg = AiProviderConfig.from_env({"PRAXIS_AI_TIMEOUT_SECONDS": "999"})
+        high_cfg = AiProviderConfig.from_env({"KIKIZA_AI_TIMEOUT_SECONDS": "999"})
         assert high_cfg.timeout_seconds == 30.0
 
     @pytest.mark.parametrize(
@@ -112,16 +112,16 @@ class TestProviderConfigAndSsrfValidation:
     )
     def test_from_env_rejects_invalid_timeout(self, bad_timeout: str) -> None:
         with pytest.raises(ValueError):
-            AiProviderConfig.from_env({"PRAXIS_AI_TIMEOUT_SECONDS": bad_timeout})
+            AiProviderConfig.from_env({"KIKIZA_AI_TIMEOUT_SECONDS": bad_timeout})
 
     def test_from_env_rejects_unknown_provider(self) -> None:
         with pytest.raises(ValueError):
-            AiProviderConfig.from_env({"PRAXIS_AI_PROVIDER": "anthropic_unapproved"})
+            AiProviderConfig.from_env({"KIKIZA_AI_PROVIDER": "anthropic_unapproved"})
 
     def test_from_settings_resolves_gemini_and_google_api_key(self) -> None:
         dev_gemini = Settings(
             _env_file=None,
-            praxis_env="development",
+            kikiza_env="development",
             gemini_api_key=FAKE_GEMINI_KEY,
         )
         cfg = AiProviderConfig.from_settings(dev_gemini)
@@ -131,7 +131,7 @@ class TestProviderConfigAndSsrfValidation:
 
         dev_google = Settings(
             _env_file=None,
-            praxis_env="development",
+            kikiza_env="development",
             google_api_key=FAKE_GEMINI_KEY,
         )
         cfg_google = AiProviderConfig.from_settings(dev_google)
@@ -140,12 +140,12 @@ class TestProviderConfigAndSsrfValidation:
 
         test_mode = Settings(
             _env_file=None,
-            praxis_env="test",
+            kikiza_env="test",
             gemini_api_key=FAKE_GEMINI_KEY,
         )
         assert AiProviderConfig.from_settings(test_mode).provider == "offline"
 
-        offline_no_key = Settings(_env_file=None, praxis_env="development")
+        offline_no_key = Settings(_env_file=None, kikiza_env="development")
         assert AiProviderConfig.from_settings(offline_no_key).provider == "offline"
 
     @pytest.mark.parametrize(
@@ -182,8 +182,8 @@ class TestProviderConfigAndSsrfValidation:
             with pytest.raises(ValueError):
                 AiProviderConfig.from_env(
                     {
-                        "PRAXIS_AI_PROVIDER": "openai_compatible",
-                        "PRAXIS_AI_BASE_URL": unsafe_url,
+                        "KIKIZA_AI_PROVIDER": "openai_compatible",
+                        "KIKIZA_AI_BASE_URL": unsafe_url,
                     }
                 )
 

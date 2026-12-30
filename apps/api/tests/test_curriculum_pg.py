@@ -1,6 +1,6 @@
 """Real PostgreSQL 18 integration tests for the 9-table curriculum foundation.
 
-Runs against ``PRAXIS_TEST_DATABASE_URL`` (skipped cleanly when unset).
+Runs against ``KIKIZA_TEST_DATABASE_URL`` (skipped cleanly when unset).
 Uses ``loop_factory=asyncio.SelectorEventLoop`` on Windows so ``psycopg`` v3 async
 works natively under Python 3.14 without deprecated event-loop policy APIs.
 """
@@ -22,11 +22,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
-from praxis_api.modules.curriculum import repository
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
+from kikiza_api.modules.curriculum import repository
+from kikiza_api.modules.curriculum.models import (
     CurriculumSource,
     CurriculumSourceRef,
     CurriculumVersion,
@@ -37,10 +37,10 @@ from praxis_api.modules.curriculum.models import (
     Unit,
 )
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -350,8 +350,8 @@ def test_api_hides_unapproved_topics_and_ai_draft_blocks(
     async def exercise_api() -> None:
         settings = Settings(
             _env_file=None,
-            praxis_env="test",
-            praxis_log_level="WARNING",
+            kikiza_env="test",
+            kikiza_log_level="WARNING",
             database_url=migrated_pg_url,
         )
         get_settings.cache_clear()

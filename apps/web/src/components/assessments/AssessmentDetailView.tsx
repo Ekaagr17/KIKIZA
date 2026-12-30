@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import type { AssessmentDetailResponse } from "@praxis/contracts";
+import type { AssessmentDetailResponse } from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import {

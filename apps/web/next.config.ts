@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 
 const apiInternalUrl = (
-  process.env.PRAXIS_API_INTERNAL_URL?.trim() || "http://127.0.0.1:8000"
+  process.env.KIKIZA_API_INTERNAL_URL?.trim() || "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
 
 const enableHsts =
-  process.env.VERCEL === "1" || process.env.PRAXIS_ENABLE_HSTS === "true";
+  process.env.VERCEL === "1" || process.env.KIKIZA_ENABLE_HSTS === "true";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  transpilePackages: ["@praxis/contracts"],
+  transpilePackages: ["@kikiza/contracts"],
   async headers() {
     return [
       {
@@ -58,10 +58,10 @@ const nextConfig: NextConfig = {
   },
   rewrites() {
     // Under Vercel Services, top-level vercel.json routes /api/v1/* directly to the
-    // backend service and injects PRAXIS_API_INTERNAL_URL as a private SSR binding.
+    // backend service and injects KIKIZA_API_INTERNAL_URL as a private SSR binding.
     if (
       process.env.VERCEL === "1" &&
-      process.env.PRAXIS_ENABLE_NEXT_REWRITE !== "true"
+      process.env.KIKIZA_ENABLE_NEXT_REWRITE !== "true"
     ) {
       return [];
     }

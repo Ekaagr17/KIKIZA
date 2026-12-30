@@ -496,6 +496,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/specializations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active B.Tech CSE specialization tracks */
+        get: operations["list_specializations_api_v1_curriculum_specializations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/execution/exercises": {
         parameters: {
             query?: never;
@@ -2233,7 +2250,7 @@ export interface components {
              * Pillar
              * @enum {string}
              */
-            pillar: "learn" | "visualize" | "experiment" | "praxis_live" | "practice" | "assess" | "revise";
+            pillar: "learn" | "visualize" | "experiment" | "kikiza_live" | "practice" | "assess" | "revise";
             /** Sequence Order */
             sequence_order: number;
             /** Title */
@@ -2508,10 +2525,10 @@ export interface components {
             environment: string;
             /**
              * Service
-             * @default praxis-api
+             * @default kikiza-api
              * @constant
              */
-            service: "praxis-api";
+            service: "kikiza-api";
             /**
              * Status
              * @description Overall service status
@@ -3100,6 +3117,40 @@ export interface components {
             /** Topic Slug */
             topic_slug: string;
         };
+        /** SpecializationListResponse */
+        SpecializationListResponse: {
+            /** Items */
+            items: components["schemas"]["SpecializationSummary"][];
+            /** Total */
+            total: number;
+        };
+        /** SpecializationSummary */
+        SpecializationSummary: {
+            /** Code */
+            code: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /** Slug */
+            slug: string;
+            /** Sort Order */
+            sort_order: number;
+            /** Starts At Semester */
+            starts_at_semester: number;
+            /**
+             * Subject Count
+             * @default 0
+             */
+            subject_count: number;
+        };
         /** StudentAnalyticsResponse */
         StudentAnalyticsResponse: {
             /** Accuracy Pct */
@@ -3184,12 +3235,20 @@ export interface components {
             semester_title: string;
             /** Slug */
             slug: string;
+            /** Specialization Slugs */
+            specialization_slugs?: string[];
             /**
              * Subject Kind
              * @default core
              * @enum {string}
              */
             subject_kind: "core" | "lab" | "elective" | "project" | "seminar" | "mandatory_non_credit";
+            /**
+             * Subject Track Type
+             * @default core
+             * @enum {string}
+             */
+            subject_track_type: "core" | "specialization";
             /** Summary */
             summary?: string | null;
             /** Title */
@@ -3251,12 +3310,20 @@ export interface components {
             semester_number: number;
             /** Slug */
             slug: string;
+            /** Specialization Slugs */
+            specialization_slugs?: string[];
             /**
              * Subject Kind
              * @default core
              * @enum {string}
              */
             subject_kind: "core" | "lab" | "elective" | "project" | "seminar" | "mandatory_non_credit";
+            /**
+             * Subject Track Type
+             * @default core
+             * @enum {string}
+             */
+            subject_track_type: "core" | "specialization";
             /** Summary */
             summary?: string | null;
             /** Title */
@@ -5598,6 +5665,35 @@ export interface operations {
             };
         };
     };
+    list_specializations_api_v1_curriculum_specializations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecializationListResponse"];
+                };
+            };
+            /** @description Unexpected internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_coding_exercises_api_v1_execution_exercises_get: {
         parameters: {
             query?: {
@@ -7451,6 +7547,7 @@ export interface operations {
                 difficulty?: ("introductory" | "foundational" | "intermediate" | "advanced") | null;
                 topic_slug?: string | null;
                 subject_slug?: string | null;
+                specialization?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -7879,6 +7976,7 @@ export interface operations {
     list_semester_subjects_api_v1_semesters__semester_id__subjects_get: {
         parameters: {
             query?: {
+                specialization?: string | null;
                 limit?: number;
                 offset?: number;
             };

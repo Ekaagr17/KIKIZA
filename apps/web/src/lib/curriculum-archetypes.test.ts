@@ -8,33 +8,33 @@ import {
 } from "./curriculum-archetypes.ts";
 
 describe("resolveWorkspaceTabs", () => {
-  it("exposes live PRAXIS LIVE tab on algorithm_code and hides empty optional tabs", () => {
+  it("exposes live KIKIZA LIVE tab on algorithm_code and hides empty optional tabs", () => {
     const tabs = resolveWorkspaceTabs({
       archetype: "algorithm_code",
       learnCount: 3,
       hasVisualize: true,
       hasExperiment: true,
-      hasPraxisLive: false,
+      hasKikizaLive: false,
       questionCount: 3,
       hasAssess: false,
       reviseCount: 1,
     });
     assert.deepEqual(
       tabs.map((t) => t.id),
-      ["learn", "visualize", "experiment", "praxis_live", "practice", "revise"],
+      ["learn", "visualize", "experiment", "kikiza_live", "practice", "revise"],
     );
-    assert.equal(tabs.find((t) => t.id === "praxis_live")?.planned, undefined);
+    assert.equal(tabs.find((t) => t.id === "kikiza_live")?.planned, undefined);
     assert.equal(chooseDefaultTab("binary-search", tabs), "visualize");
     assert.equal(chooseDefaultTab("linear-search", tabs), "learn");
   });
 
-  it("omits PRAXIS LIVE on concept_theory and math_derivation topics", () => {
+  it("omits KIKIZA LIVE on concept_theory and math_derivation topics", () => {
     const tabs = resolveWorkspaceTabs({
       archetype: "math_derivation",
       learnCount: 1,
       hasVisualize: false,
       hasExperiment: false,
-      hasPraxisLive: false,
+      hasKikizaLive: false,
       questionCount: 0,
       hasAssess: false,
       reviseCount: 0,
@@ -49,20 +49,20 @@ describe("resolveWorkspaceTabs", () => {
     );
   });
 
-  it("puts PRAXIS LIVE directly after Learn for lab_practical topics", () => {
+  it("puts KIKIZA LIVE directly after Learn for lab_practical topics", () => {
     const tabs = resolveWorkspaceTabs({
       archetype: "lab_practical",
       learnCount: 1,
       hasVisualize: false,
       hasExperiment: false,
-      hasPraxisLive: false,
+      hasKikizaLive: false,
       questionCount: 0,
       hasAssess: false,
       reviseCount: 0,
     });
     assert.deepEqual(
       tabs.map((t) => t.id),
-      ["learn", "praxis_live"],
+      ["learn", "kikiza_live"],
     );
   });
 

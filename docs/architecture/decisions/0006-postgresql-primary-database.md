@@ -5,7 +5,7 @@
 
 ## Context
 
-PRAXIS manages deeply relational, integrity-sensitive data: multi-university hierarchies, immutable curriculum versions, prerequisite graphs, enrollments, assessments, append-only mastery evidence, execution jobs, and audit logs. It also benefits from flexible metadata fields (e.g., simulation configurations and versioned trace summaries).
+KIKIZA manages deeply relational, integrity-sensitive data: multi-university hierarchies, immutable curriculum versions, prerequisite graphs, enrollments, assessments, append-only mastery evidence, execution jobs, and audit logs. It also benefits from flexible metadata fields (e.g., simulation configurations and versioned trace summaries).
 
 ## Decision
 

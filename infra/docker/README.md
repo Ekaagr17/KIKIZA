@@ -1,4 +1,4 @@
-# PRAXIS — Local PostgreSQL (Docker Compose)
+# KIKIZA — Local PostgreSQL (Docker Compose)
 
 > **Scope:** PostgreSQL 18 only. No Redis, no speculative tables, no public network binding.
 
@@ -22,7 +22,7 @@ Official PostgreSQL 18 container images mount persistent data at `/var/lib/postg
    ```powershell
    npm run db:status
    ```
-6. Stop PostgreSQL (data is preserved in named volume `praxis_postgres_data`):
+6. Stop PostgreSQL (data is preserved in named volume `kikiza_postgres_data`):
    ```powershell
    npm run db:down
    ```

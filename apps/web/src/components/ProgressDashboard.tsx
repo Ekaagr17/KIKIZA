@@ -3,7 +3,7 @@ import type {
   AttemptHistoryResponse,
   StudentProgressSummaryResponse,
   UserSummary,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 
 interface ProgressDashboardProps {
   user: UserSummary;

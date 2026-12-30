@@ -34,7 +34,7 @@ const BENTO_ROWS = [
   {
     index: "04",
     kind: "live",
-    title: "PRAXIS LIVE",
+    title: "KIKIZA LIVE",
     href: "/visualize",
     span: "bento-wide",
   },
@@ -101,7 +101,7 @@ export default function HomePage() {
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <span>PRAXIS</span>
+          <span>KIKIZA</span>
         </div>
       </footer>
     </div>

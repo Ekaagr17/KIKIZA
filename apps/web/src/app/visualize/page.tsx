@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { StandaloneVisualizerLab } from "@/components/visualizers/StandaloneVisualizerLab";
 
 export const metadata: Metadata = {
-  title: "Visualizer Lab — PRAXIS",
+  title: "Visualizer Lab — KIKIZA",
   description:
     "Interactive B.Tech CSE visualizers organized across algorithms, data structures, systems, networks, security, math, and databases.",
 };

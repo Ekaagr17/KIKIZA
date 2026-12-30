@@ -17,12 +17,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-_SMOKE_JAVA = """public class PraxisJavaSmoke {
+_SMOKE_JAVA = """public class KikizaJavaSmoke {
     private final int value;
-    public PraxisJavaSmoke(int value) { this.value = value; }
+    public KikizaJavaSmoke(int value) { this.value = value; }
     public int doubled() { return value * 2; }
     public static void main(String[] args) {
-        PraxisJavaSmoke s = new PraxisJavaSmoke(21);
+        KikizaJavaSmoke s = new KikizaJavaSmoke(21);
         if (s.doubled() != 42) { throw new IllegalStateException("Unexpected result"); }
         System.out.println("ok:" + s.doubled());
     }
@@ -51,8 +51,8 @@ def _collect_java_texts(obj: object, out: list[str]) -> None:
 
 
 def run_smoke_check(javac: str) -> dict[str, object]:
-    with tempfile.TemporaryDirectory(prefix="praxis-java-smoke-") as tmp:
-        src = Path(tmp) / "PraxisJavaSmoke.java"
+    with tempfile.TemporaryDirectory(prefix="kikiza-java-smoke-") as tmp:
+        src = Path(tmp) / "KikizaJavaSmoke.java"
         src.write_text(_SMOKE_JAVA, encoding="utf-8")
         # Fixed argv invocation of javac on a temp file; no shell=True.
         proc = subprocess.run(  # noqa: S603
@@ -76,7 +76,7 @@ def run_bundle_check(javac: str, lessons_path: Path) -> dict[str, object]:
     failed: list[dict[str, str]] = []
     skipped_fragments = 0
 
-    with tempfile.TemporaryDirectory(prefix="praxis-java-bundle-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="kikiza-java-bundle-") as tmp:
         tmp_path = Path(tmp)
         for ls in lessons:
             lid = str(ls.get("id", "unknown"))

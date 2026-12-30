@@ -1,4 +1,4 @@
-"""Safe, fail-closed, dry-run-first validator & importer scaffold for PRAXIS v5 content packs.
+"""Safe, fail-closed, dry-run-first validator & importer scaffold for KIKIZA v5 content packs.
 
 Design rules:
 - Defaults to ``--dry-run`` unless ``--apply`` is passed explicitly.
@@ -80,7 +80,7 @@ def validate_v5_bundle(
     # Provenance & publication-safety checks
     for ls in lessons:
         lid = str(ls.get("id") or ls.get("lesson_id") or "<unknown>")
-        if ls.get("origin_label") == "praxis_authored":
+        if ls.get("origin_label") == "kikiza_authored":
             report.publishable_original_items += 1
         is_special = ls.get("record_type") in ("project_workspace", "exploratory_slot")
         if (
@@ -131,7 +131,7 @@ def validate_v5_bundle(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Safe dry-run validator & gated importer scaffold for PRAXIS v5 bundles."
+        description="Safe dry-run validator & gated importer scaffold for KIKIZA v5 bundles."
     )
     parser.add_argument("bundle_dir", type=Path, help="Path to local v5 bundle directory.")
     parser.add_argument("--validate-only", action="store_true", help="Run validation only.")

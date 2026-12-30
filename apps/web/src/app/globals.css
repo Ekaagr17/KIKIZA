@@ -1794,23 +1794,27 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0 0 1.75rem;
-  padding-bottom: 1rem;
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .semester-jump-link {
+  appearance: none;
+  background: transparent;
   border: 1px solid var(--border-subtle);
-  border-radius: 3px;
+  border-radius: 6px;
   color: var(--text-secondary);
   font-size: 0.8rem;
   min-height: 36px;
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.65rem;
+  padding: 0.25rem 0.72rem;
   text-decoration: none;
+  cursor: pointer;
   transition:
     border-color 0.15s ease,
+    background-color 0.15s ease,
     color 0.15s ease;
 }
 
@@ -1818,6 +1822,113 @@ a:focus-visible {
 .semester-jump-link:focus-visible {
   border-color: var(--text-primary);
   color: var(--text-primary);
+}
+
+.semester-jump-active {
+  background: var(--accent-ui-tint);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: var(--text-primary);
+}
+
+.spec-selector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.75rem;
+  min-width: 0;
+}
+
+.spec-selector-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.spec-selector-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+  min-width: 0;
+  flex: 1;
+}
+
+.spec-selector-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.spec-pill {
+  appearance: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.34rem 0.8rem;
+  min-height: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.spec-pill:hover,
+.spec-pill:focus-visible {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.spec-pill-muted {
+  color: var(--text-muted);
+}
+
+.spec-pill-active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+
+.spec-sections-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.9rem;
+}
+
+.spec-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spec-section-heading {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.spec-section-heading-accent {
+  color: #6ee7b7;
+}
+
+.spec-section-block .subject-inline-list {
+  margin-top: 0;
+}
+
+.spec-coming-soon {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
 .subject-meta-line,
@@ -2043,7 +2154,7 @@ a:focus-visible {
   }
 }
 
-/* Milestone 4B — PRAXIS LIVE Workbench (dark-first editorial IDE) */
+/* Milestone 4B — KIKIZA LIVE Workbench (dark-first editorial IDE) */
 .live-shell {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);

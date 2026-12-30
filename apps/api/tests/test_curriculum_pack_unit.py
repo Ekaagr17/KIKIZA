@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from praxis_api.modules.curriculum.pack import (
+from kikiza_api.modules.curriculum.pack import (
     LoadedPack,
     PackContentBlock,
     PackManifest,

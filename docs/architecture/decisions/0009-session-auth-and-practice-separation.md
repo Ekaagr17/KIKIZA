@@ -21,7 +21,7 @@ Key requirements:
    - Store a per-session random `csrf_token` (useless without the `HttpOnly` cookie), returned via auth JSON responses and held in React memory only.
 2. **Same-origin Next.js rewrite proxy (`/api/v1/:path*`):**
    - Browser communicates strictly with one origin (`credentials: "same-origin"`); FastAPI keeps `allow_credentials=False`.
-   - Production uses `__Host-praxis_session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`).
+   - Production uses `__Host-kikiza_session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`).
 3. **Argon2id with bounded concurrency (`argon2-cffi >= 25.1.0`):**
    - Run off the asyncio event loop via `asyncio.to_thread`, guarded by an `asyncio.Semaphore` with bounded wait timeout returning `503` + `Retry-After` on saturation so concurrent logins cannot exhaust RAM.
 4. **PostgreSQL-backed rate limiting & explicit CLI cleanup:**

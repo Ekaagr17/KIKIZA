@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useId, useState } from "react";
-import type { TutorQuestionResponse } from "@praxis/contracts";
+import type { TutorQuestionResponse } from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import { askGroundedTutor } from "@/lib/cycle2-api";

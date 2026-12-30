@@ -98,15 +98,14 @@ const KNOWN_EXPLANATION_KEYS = new Set([
 export function normalizeEscapedText(value: string): string {
   if (!value) return "";
   let text = value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  // Double-encoded JSON strings often contain literal two-char "\\n" with few/no real newlines.
-  if (text.includes("\\n")) {
-    const hasRealNewlines = text.includes("\n");
-    const escapedCount = (text.match(/\\n/g) ?? []).length;
-    if (!hasRealNewlines || escapedCount >= 2) {
-      text = text.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
-    }
+  const hasRealNewlines = text.includes("\n");
+  // Double-encoded JSON strings contain literal "\\n" with NO real newlines.
+  // Never blindly replace "\\n" or "\\t" inside multi-line Markdown containing
+  // real LaTeX commands such as \nabla, \neq, \nu, \text, \times, or \theta.
+  if (!hasRealNewlines && text.includes("\\n")) {
+    text = text.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
   }
-  if (text.includes("\\t") && !text.includes("\t")) {
+  if (!hasRealNewlines && text.includes("\\t") && !text.includes("\t")) {
     text = text.replace(/\\t/g, "  ");
   }
   if (text.includes('\\"')) {
@@ -501,6 +500,10 @@ export function containsRawStructuredLeak(visibleText: string): boolean {
     visibleText.includes('"common_misconceptions":') ||
     visibleText.includes('"revision_summary":') ||
     visibleText.includes('"worked_examples":') ||
-    /\\n(?=[A-Za-z0-9#*`\-])/.test(visibleText)
+    // Ignore valid LaTeX commands (\nabla, \nu, \neq, \nmid, \notin, \neg, etc.)
+    // while catching double-encoded literal newline tokens like "line1\nline2".
+    /\\n(?!(?:eq|e|u|abla|otin|eg|atural|orm|lim|umber|ot|mid)(?:\b|_))(?=[A-Za-z0-9#*`\-])/.test(
+      visibleText,
+    )
   );
 }

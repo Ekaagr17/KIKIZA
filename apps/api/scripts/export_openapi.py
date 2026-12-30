@@ -4,8 +4,8 @@ import json
 import sys
 from pathlib import Path
 
-from praxis_api.core.config import Settings
-from praxis_api.main import create_app
+from kikiza_api.core.config import Settings
+from kikiza_api.main import create_app
 
 
 def main() -> None:
@@ -18,7 +18,7 @@ def main() -> None:
     # Export with deterministic test settings (never reads local .env secrets).
     settings = Settings(
         _env_file=None,
-        praxis_env="development",
+        kikiza_env="development",
         database_url=None,
     )
     app = create_app(settings)

@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Console | PRAXIS",
+  title: "Admin Console | KIKIZA",
   description:
     "RBAC-protected operational oversight, curriculum review audit log, content management, worker safety gates, and user management.",
 };

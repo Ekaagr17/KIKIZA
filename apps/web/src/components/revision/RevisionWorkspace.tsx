@@ -13,7 +13,7 @@ import type {
   ReviewCardResponse,
   ReviewHistoryItem,
   RevisionCardResponse,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import {

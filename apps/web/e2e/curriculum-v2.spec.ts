@@ -54,8 +54,8 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
       name: /Midpoint & Overflow-Safe Bounds/i,
     }),
   ).toBeVisible();
-  // math_derivation must NOT show PRAXIS LIVE tab.
-  await expect(page.getByRole("tab", { name: /PRAXIS LIVE/i })).toHaveCount(0);
+  // math_derivation must NOT show KIKIZA LIVE tab.
+  await expect(page.getByRole("tab", { name: /KIKIZA LIVE/i })).toHaveCount(0);
 
   // Navigate back to parent Binary Search topic via breadcrumb / link.
   await page.getByRole("link", { name: /← Binary Search/i }).click();
@@ -64,11 +64,11 @@ test("navigates Semesters 1-8, subject prerequisites, nested subtopics, archetyp
     "aria-selected",
     "true",
   );
-  // algorithm_code shows PRAXIS LIVE workbench tab + Revise tab.
-  await page.getByRole("tab", { name: /PRAXIS LIVE/i }).click();
-  await expect(page.getByTestId("praxis-live-workbench")).toBeVisible();
+  // algorithm_code shows KIKIZA LIVE workbench tab + Revise tab.
+  await page.getByRole("tab", { name: /KIKIZA LIVE/i }).click();
+  await expect(page.getByTestId("kikiza-live-workbench")).toBeVisible();
   await expect(
-    page.getByTestId("praxis-live-workbench").getByTestId("code-editor"),
+    page.getByTestId("kikiza-live-workbench").getByTestId("code-editor"),
   ).toBeVisible();
   await page.getByRole("tab", { name: /Revise/i }).click();
   await expect(page.getByText("Binary Search checklist")).toBeVisible();

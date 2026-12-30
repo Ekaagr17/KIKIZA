@@ -10,13 +10,13 @@ import sys
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from praxis_api.core.config import get_settings
-from praxis_api.db import session as db_session
-from praxis_api.modules.assessments.models import Assessment, AssessmentQuestion
-from praxis_api.modules.curriculum.models import Topic
-from praxis_api.modules.gamification.models import Achievement, Challenge
-from praxis_api.modules.practice.models import PracticeQuestion
-from praxis_api.modules.revision.models import RevisionCard
+from kikiza_api.core.config import get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.modules.assessments.models import Assessment, AssessmentQuestion
+from kikiza_api.modules.curriculum.models import Topic
+from kikiza_api.modules.gamification.models import Achievement, Challenge
+from kikiza_api.modules.practice.models import PracticeQuestion
+from kikiza_api.modules.revision.models import RevisionCard
 
 ACHIEVEMENTS = [
     ("first-steps", "First Steps", "Complete your first topic.", "topics_completed", 1, 25),

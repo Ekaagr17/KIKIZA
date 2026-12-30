@@ -1,8 +1,8 @@
-# PRAXIS — Milestone 4A Code-Level Security Audit
+# KIKIZA — Milestone 4A Code-Level Security Audit
 
 > **Audit date:** 2026-12-24
-> **Scope:** Independent adversarial code-level audit of Milestone 4A (`apps/worker/`, `apps/api/src/praxis_api/modules/execution/`, `apps/api/alembic/versions/0004_praxis_live.py`, `apps/api/src/praxis_api/core/config.py`, `apps/api/src/praxis_api/main.py`, `infra/docker/docker-compose.yml`, and `apps/web/next.config.ts`)
-> **Public execution status:** **DISABLED** (`PRAXIS_EXECUTION_ENABLED=false`; blocked in `production` unless `PRAXIS_HARDENED_RUNTIME_CONFIRMED=true`).
+> **Scope:** Independent adversarial code-level audit of Milestone 4A (`apps/worker/`, `apps/api/src/kikiza_api/modules/execution/`, `apps/api/alembic/versions/0004_kikiza_live.py`, `apps/api/src/kikiza_api/core/config.py`, `apps/api/src/kikiza_api/main.py`, `infra/docker/docker-compose.yml`, and `apps/web/next.config.ts`)
+> **Public execution status:** **DISABLED** (`KIKIZA_EXECUTION_ENABLED=false`; blocked in `production` unless `KIKIZA_HARDENED_RUNTIME_CONFIRMED=true`).
 > **Audit posture:** Plain Docker (`runc`) is **local development only**. This audit does **not** certify Milestone 4A as production-ready for multi-tenant public arbitrary-code execution.
 
 ---
@@ -26,16 +26,16 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 |---|---|---|
 | Non-root UID/GID (`65532:65532`) | **Verified** | `Dockerfile.sandbox-python` + `--user 65532:65532`; `test_sandbox_isolation_uid_rofs_no_network_no_socket_no_secrets` asserts `UID: 65532` |
 | Read-only root filesystem | **Verified** | `--read-only`; test verifies write to `/sandbox/evil.txt` fails with `OSError` |
-| Writable filesystem surface | **Verified** | `mode="run"`: sole writable mount is `--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m`. `mode="trace"`: adds one ephemeral labeled Docker-managed volume at `/praxis-trace` (`65532:65532`, `0700`; **no host bind mount**), removed unconditionally in `finally:` and by the orphan reaper |
+| Writable filesystem surface | **Verified** | `mode="run"`: sole writable mount is `--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m`. `mode="trace"`: adds one ephemeral labeled Docker-managed volume at `/kikiza-trace` (`65532:65532`, `0700`; **no host bind mount**), removed unconditionally in `finally:` and by the orphan reaper |
 | Network isolation | **Verified** | `--network=none`; test verifies outbound TCP to `1.1.1.1:53` fails with `OSError` |
 | IPC namespace isolation | **Verified (Added)** | `--ipc=none` added in `build_sandbox_docker_cmd()` and asserted by unit test |
 | Dropped capabilities & no-new-privileges | **Verified** | `--cap-drop=ALL`, `--security-opt=no-new-privileges` |
 | Seccomp | **Builtin default only** | `name=seccomp,profile=builtin` confirmed via `docker info`; no custom profile yet |
 | AppArmor / SELinux | **NOT active (Dev host)** | Absent from `docker info` `SecurityOptions` on Docker Desktop WSL2 |
 | CPU / memory / swap / PID / FD / core / fsize | **Verified** | `--cpus 1.00`, `--memory 128m`, `--memory-swap 128m`, `--pids-limit 32`, `--ulimit nofile=64:64`, `--ulimit core=0:0`, `--ulimit fsize=16777216:16777216` |
-| Wall-clock timeout & cleanup | **Verified** | Daemon-thread stdin writer + external watchdog kills/removes container and ephemeral trace volume; `praxis.managed=true` orphan reaper removes leftover containers and dangling trace volumes |
+| Wall-clock timeout & cleanup | **Verified** | Daemon-thread stdin writer + external watchdog kills/removes container and ephemeral trace volume; `kikiza.managed=true` orphan reaper removes leftover containers and dangling trace volumes |
 | Stdout/metadata channel separation (F-06) | **Verified** | ZERO JSON envelope on container FD 1/FD 2; raw stdout/stderr pipes never JSON-parsed; authoritative status/exit/truncation/OOM/timeout/duration computed strictly outside container by coordinator |
-| Zero host mounts / Docker socket / secrets | **Verified** | `HAS_SOCK: False`, `POSTGRES_PASSWORD`/`PRAXIS_WORKER_TOKEN` absent from sandbox env |
+| Zero host mounts / Docker socket / secrets | **Verified** | `HAS_SOCK: False`, `POSTGRES_PASSWORD`/`KIKIZA_WORKER_TOKEN` absent from sandbox env |
 | Next.js proxy boundary | **Verified** | `apps/web/next.config.ts` rewrites `/api/v1/:path*` only; `/internal/v1/worker/*` is never proxied |
 
 ---
@@ -60,7 +60,7 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-03 — SSE Missed-Wakeup Race & 50-Row Pagination Stall
 - **Severity:** **High**
-- **Location:** `apps/api/src/praxis_api/modules/execution/router.py` (`stream_execution_job_events`)
+- **Location:** `apps/api/src/kikiza_api/modules/execution/router.py` (`stream_execution_job_events`)
 - **Attack scenario / failure mode:** `wakeup.clear()` ran *after* reading `execution_job_events` from PostgreSQL. An event committed and notified between the DB read and `wakeup.clear()` had its wakeup silently cleared, stalling delivery until the 15-second heartbeat timeout. Separately, receiving a full 50-row page still slept for a wakeup even when more durable rows were already persisted.
 - **Existing mitigation:** Durable PostgreSQL history prevented permanent event loss.
 - **Remediation:** Moved `wakeup.clear()` *before* the DB query each loop iteration and added `if len(rows) == 50: continue` to drain queued pages immediately.
@@ -68,7 +68,7 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-04 — Concurrency Races in Cancel, Completion & Stale-Lease Expiry
 - **Severity:** **High**
-- **Location:** `apps/api/src/praxis_api/modules/execution/repository.py` (`cancel_user_job`, `complete_job_with_result`, `claim_next_queued_job`)
+- **Location:** `apps/api/src/kikiza_api/modules/execution/repository.py` (`cancel_user_job`, `complete_job_with_result`, `claim_next_queued_job`)
 - **Attack scenario / failure mode:**
   - `cancel_user_job` and `complete_job_with_result` read job rows without `FOR UPDATE`, allowing a concurrent cancel to emit a post-terminal `status` event or a late worker result to retain `error_summary_json` on a cancelled job.
   - `claim_next_queued_job` selected `stale_exhausted` rows without `FOR UPDATE SKIP LOCKED`, allowing two workers to emit duplicate `terminal` events and leave `lease_expires_at` populated.
@@ -78,7 +78,7 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-05 — NUL (`\x00`), Non-Finite Float & Unbounded `error_summary` DoS Against PostgreSQL
 - **Severity:** **High**
-- **Location:** `apps/api/src/praxis_api/modules/execution/service.py`, `apps/worker/sandbox/tracer.py`, `apps/worker/sandbox/runner.py`
+- **Location:** `apps/api/src/kikiza_api/modules/execution/service.py`, `apps/worker/sandbox/tracer.py`, `apps/worker/sandbox/runner.py`
 - **Attack scenario:**
   - Student code printing `"\x00"` caused PostgreSQL `TEXT`/`JSONB` inserts to fail with HTTP 500 during worker result submission.
   - A compromised worker or spoofed sandbox payload could submit a multi-megabyte `error_summary` dict, deeply nested JSON, or `NaN`/`Infinity` values (rejected by PostgreSQL `JSONB`).
@@ -94,9 +94,9 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
   1. **Eliminated all JSON envelopes from container FD 1 and FD 2.** Container stdout is 100% raw untrusted student stdout; container stderr is 100% raw untrusted student stderr. The coordinator **never** parses stdout or stderr as JSON.
   2. **Closed raw OS FD 0** to `/dev/null` in `runner.py` immediately after reading the job payload, supplying only `stdin_text` on `sys.stdin = io.StringIO(...)`.
   3. **Authoritative metadata computed strictly outside the container** by `coordinator.py`: `status` (`succeeded` for exit `0`, `memory_limit_exceeded` for exit `137`, `failed` for any other exit code, `timed_out` for watchdog expiry, `output_truncated` for pipe byte overflow), `stdout`, `stderr`, `stdout_truncated`, `stderr_truncated`, and `duration_ms`.
-  4. **Separate ephemeral Docker-managed volume for `mode="trace"` only** (`/praxis-trace`, pre-created `65532:65532 0700` in image; zero host bind mount; **not attached at all in `mode="run"`**). Read after clean non-killed container exit via in-memory `docker cp` tar stream (`MAX_TRACE_TAR_BYTES`, never extracted to disk), rejecting symlinks/hardlinks/FIFOs/devices (`member.isreg()`) and oversized files, stripping `\x00`, enforcing `allow_nan=False` and depth `<= 24`, and **unconditionally overwriting `trace["status"]` with the coordinator's authoritative OS/watchdog status**.
-  5. **Residual scope disclosure (non-exploitable for status/output/grading):** In `mode="trace"`, student Python code still executes in-process with PEP 669 `sys.monitoring` — a student who intentionally edits `/praxis-trace/trace.json` can lie about *their own visualization steps only*, never about `status`, `stdout`, `stderr`, `duration_ms`, truncation, resource limits, coordinator control messages, or other students' jobs. Graded `submit_tests` (Milestone 5A) will use raw `stdout`/`stderr` and authoritative exit status only, never visualization trace steps.
-- **Volume/disk note:** Docker named volumes are not inherently quota-capped on Docker Desktop without xfs `pquota`; `--ulimit fsize=16777216:16777216`, `--ulimit nofile=64:64`, the 2.5s wall-clock watchdog, unconditional `docker volume rm -f` in `finally:`, and periodic reaping of `label=praxis.managed=true` volumes bound exposure in local dev. Production must enforce hard per-job volume/ephemeral-disk quotas at the VM/runtime layer.
+  4. **Separate ephemeral Docker-managed volume for `mode="trace"` only** (`/kikiza-trace`, pre-created `65532:65532 0700` in image; zero host bind mount; **not attached at all in `mode="run"`**). Read after clean non-killed container exit via in-memory `docker cp` tar stream (`MAX_TRACE_TAR_BYTES`, never extracted to disk), rejecting symlinks/hardlinks/FIFOs/devices (`member.isreg()`) and oversized files, stripping `\x00`, enforcing `allow_nan=False` and depth `<= 24`, and **unconditionally overwriting `trace["status"]` with the coordinator's authoritative OS/watchdog status**.
+  5. **Residual scope disclosure (non-exploitable for status/output/grading):** In `mode="trace"`, student Python code still executes in-process with PEP 669 `sys.monitoring` — a student who intentionally edits `/kikiza-trace/trace.json` can lie about *their own visualization steps only*, never about `status`, `stdout`, `stderr`, `duration_ms`, truncation, resource limits, coordinator control messages, or other students' jobs. Graded `submit_tests` (Milestone 5A) will use raw `stdout`/`stderr` and authoritative exit status only, never visualization trace steps.
+- **Volume/disk note:** Docker named volumes are not inherently quota-capped on Docker Desktop without xfs `pquota`; `--ulimit fsize=16777216:16777216`, `--ulimit nofile=64:64`, the 2.5s wall-clock watchdog, unconditional `docker volume rm -f` in `finally:`, and periodic reaping of `label=kikiza.managed=true` volumes bound exposure in local dev. Production must enforce hard per-job volume/ephemeral-disk quotas at the VM/runtime layer.
 - **Status:** **Fixed & verified by 6 real-Docker adversarial tests** (`test_f06_forge_succeeded_status_on_nonzero_exit`, `test_f06_forge_failed_status_on_zero_exit`, `test_f06_forge_trace_events_via_stdout`, `test_f06_forge_truncation_and_resource_limit_outcomes`, `test_f06_trace_volume_cannot_forge_status_or_stdout`, `test_f06_trace_volume_symlink_rejected`).
 
 ### F-07 — `runner.py` Stdin Truncation, Weak Field Typing & Unclamped Lower Limits
@@ -112,7 +112,7 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 - **Attack scenario:**
   - Writing `payload_bytes` (> 64 KiB Linux pipe buffer) synchronously to `proc.stdin` before starting the watchdog loop could block indefinitely if a container refused to read stdin.
   - Missing `--ipc=none`, `--ulimit core=0:0`, and `--ulimit fsize=16777216:16777216`.
-  - Unvalidated `job_id` passed straight into `--label praxis.job_id=...`.
+  - Unvalidated `job_id` passed straight into `--label kikiza.job_id=...`.
 - **Remediation:** Moved `proc.stdin.write()` to a daemon thread, added `--ipc=none`, `--ulimit core=0:0`, `--ulimit fsize=16777216:16777216`, validated `job_id` against `^[A-Za-z0-9._-]{1,64}$`, and resolved Docker binary via `shutil.which("docker")`.
 - **Status:** **Fixed & tested** (`test_build_sandbox_cmd_hardening_and_label_sanitization`, `test_docker_unavailable_fails_closed`, live Docker suite).
 
@@ -126,14 +126,14 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-10 — Missing `Cache-Control: no-store` on Execution & Worker APIs
 - **Severity:** **Medium**
-- **Location:** `apps/api/src/praxis_api/main.py`
+- **Location:** `apps/api/src/kikiza_api/main.py`
 - **Attack scenario:** Shared proxies or browsers could cache `/api/v1/execution/jobs/{id}` responses containing student source code, stdout/stderr, and execution traces.
 - **Remediation:** Extended `Cache-Control: no-store` middleware to `/api/v1/execution/` and `/internal/v1/worker/` when no explicit `Cache-Control` header is already set (preserving SSE's `no-cache, no-transform`).
 - **Status:** **Fixed & tested** (`test_audit_regressions_cancel_lease_malformed_nul_and_sse_edges`).
 
 ### F-11 — `Last-Event-ID` `BIGINT` Overflow, Non-Existent `topic_id` & Enqueue TOCTOU
 - **Severity:** **Low**
-- **Location:** `apps/api/src/praxis_api/modules/execution/router.py`, `apps/api/src/praxis_api/modules/execution/service.py`, `apps/api/src/praxis_api/modules/execution/repository.py`
+- **Location:** `apps/api/src/kikiza_api/modules/execution/router.py`, `apps/api/src/kikiza_api/modules/execution/service.py`, `apps/api/src/kikiza_api/modules/execution/repository.py`
 - **Attack scenario:**
   - `Last-Event-ID` exceeding `INT64_MAX` caused PostgreSQL `BIGINT` `DataError` (HTTP 500).
   - Unknown `topic_id` triggered a PostgreSQL FK `IntegrityError` (HTTP 500).
@@ -143,7 +143,7 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-12 — ANSI / Terminal Control Sequences in Raw `stdout`/`stderr`
 - **Severity:** **Low**
-- **Location:** `apps/worker/sandbox/runner.py`, `apps/api/src/praxis_api/modules/execution/service.py`
+- **Location:** `apps/worker/sandbox/runner.py`, `apps/api/src/kikiza_api/modules/execution/service.py`
 - **Attack scenario:** Student code emits ANSI escape sequences (e.g., `\x1b[31m`, cursor jumps, OSC hyperlinks) or bidirectional Unicode overrides intended to spoof terminal or browser log viewers.
 - **Existing mitigation:** NUL bytes (`\x00`) are stripped everywhere; API returns raw UTF-8 strings as JSON (`Content-Type: application/json`, `X-Content-Type-Options: nosniff`). **Does NOT create any cross-user data exposure or execution-control vulnerability** because output is strictly scoped to the owning student and never interpreted by the API or coordinator.
 - **Mandatory Milestone 4B frontend requirements:**
@@ -155,17 +155,17 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 ### F-13 — In-Memory Per-User SSE Stream Counter Is Single-Process Only
 - **Severity:** **Informational**
-- **Location:** `apps/api/src/praxis_api/modules/execution/events.py`
-- **Current security impact:** `_user_stream_counts` caps concurrent SSE streams per FastAPI worker process (`praxis_exec_max_sse_per_user=4`). **Does NOT create any cross-user data exposure or execution-control vulnerability** — every SSE endpoint independently enforces authenticated ownership (`404` for other students) and `try/finally` slot release.
+- **Location:** `apps/api/src/kikiza_api/modules/execution/events.py`
+- **Current security impact:** `_user_stream_counts` caps concurrent SSE streams per FastAPI worker process (`kikiza_exec_max_sse_per_user=4`). **Does NOT create any cross-user data exposure or execution-control vulnerability** — every SSE endpoint independently enforces authenticated ownership (`404` for other students) and `try/finally` slot release.
 - **Production multi-worker enforcement plan:**
   1. Configure reverse-proxy per-IP/per-user concurrent connection limits (e.g., Nginx `limit_conn` / Envoy / Cloudflare rate rules) on `/api/v1/execution/jobs/*/events`.
   2. If strict global per-user caps across `N` API workers are required before introducing Redis, track active SSE leases in a small PostgreSQL `execution_sse_leases` table with short TTL/heartbeat expiry (cleaned up on disconnect/sweep); migrate to Redis only if DB heartbeat load becomes justified under classroom burst testing (per `AGENTS.md`).
-  3. Keep `proxy_buffering off` and bounded `praxis_exec_sse_max_seconds` so abandoned streams cannot pin worker sockets indefinitely.
+  3. Keep `proxy_buffering off` and bounded `kikiza_exec_sse_max_seconds` so abandoned streams cannot pin worker sockets indefinitely.
 - **Status:** **Documented (no cross-user or control-plane risk today).**
 
 ### F-14 — Unused `mark_stale_job_unavailable` Helper & Schema-Reserved `submit_tests`
 - **Severity:** **Informational**
-- **Location:** `apps/api/src/praxis_api/modules/execution/repository.py`, `apps/api/src/praxis_api/modules/execution/schemas.py`
+- **Location:** `apps/api/src/kikiza_api/modules/execution/repository.py`, `apps/api/src/kikiza_api/modules/execution/schemas.py`
 - **Verification note:** `CreateExecutionJobRequest.mode` accepts only `Literal["run", "trace"]`. `CodingTestCase` (`expected_output`, `hint_on_fail`) is **never queried** by the execution module today, and `WorkerJobPayload` omits `expected_output` and `user_id` completely. `submit_tests` server-side grading remains reserved for Milestone 5A. `mark_stale_job_unavailable` is unused and safe to prune in future cleanup.
 - **Status:** **Verified safe.**
 
@@ -187,11 +187,11 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
 
 | Suite | Result | Notes |
 |---|---|---|
-| `docker build praxis-sandbox-python:dev` | **PASSED** | Rebuilt with F-06 raw-stream `runner.py` & `/praxis-trace` (`65532:65532`, `0700`) |
+| `docker build kikiza-sandbox-python:dev` | **PASSED** | Rebuilt with F-06 raw-stream `runner.py` & `/kikiza-trace` (`65532:65532`, `0700`) |
 | `uv run ruff format --check` & `uv run ruff check` | **PASSED** | `78 files already formatted`, `All checks passed!` |
 | `uv run mypy` | **PASSED** | `Success: no issues found in 50 source files` |
 | `npm run contracts:check` | **PASSED** | `OK: OpenAPI schema and generated TypeScript types are in sync.` |
-| `apps/api` `uv run pytest -v` (PG 18 `praxis_test`) | **`55 passed in 40.55s`** | Includes all audit regression tests (stale lease, repeated cancel, cancel-while-running, malformed/oversized/deep trace, NUL stripping, `Last-Event-ID`, `topic_id` `404`, `no-store`, live SSE wakeup, stream cap `429`, live Docker coordinator→API→SSE) |
+| `apps/api` `uv run pytest -v` (PG 18 `kikiza_test`) | **`55 passed in 40.55s`** | Includes all audit regression tests (stale lease, repeated cancel, cancel-while-running, malformed/oversized/deep trace, NUL stripping, `Last-Event-ID`, `topic_id` `404`, `no-store`, live SSE wakeup, stream cap `429`, live Docker coordinator→API→SSE) |
 | `apps/worker` `uv run pytest -v` | **`22 passed in 44.59s`** | `8/8` tracer tests + `8/8` real-Docker sandbox isolation/DoS tests + **`6/6` F-06 real-Docker forged-envelope tests** (0 leftover containers, 0 leftover volumes) |
 
 ---
@@ -206,4 +206,4 @@ SecurityOptions=[name=seccomp,profile=builtin name=cgroupns] CgroupVersion=2 Run
   3. Custom seccomp profile + AppArmor/SELinux enforcement + `@sha256:` pinned images.
   4. Milestone 5A `submit_tests` must compare against `expected_output` strictly outside the sandbox using raw `stdout`/`stderr` and authoritative exit status — never visualization trace steps.
   5. Milestone 4B plain-text/ANSI/BiDi frontend escaping (F-12) and proxy/shared multi-worker SSE connection limits (F-13).
-  6. Independent external security review & pen-test sign-off before flipping `PRAXIS_HARDENED_RUNTIME_CONFIRMED=true`.
+  6. Independent external security review & pen-test sign-off before flipping `KIKIZA_HARDENED_RUNTIME_CONFIRMED=true`.

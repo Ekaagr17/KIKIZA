@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PRAXIS — Interactive B.Tech CSE Learning Workbench";
+export const alt = "KIKIZA — Interactive B.Tech CSE Learning Workbench";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +30,7 @@ export default function OpenGraphImage() {
           color: "#38bdf8",
         }}
       >
-        PRAXIS
+        KIKIZA
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>

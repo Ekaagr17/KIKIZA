@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { UserSummary } from "@praxis/contracts";
+import type { UserSummary } from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import {
   ApiError,
@@ -140,7 +140,7 @@ export function AccountPanel({ initialUser }: { initialUser: UserSummary }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "praxis-personal-data.json";
+      a.download = "kikiza-personal-data.json";
       document.body.appendChild(a);
       a.click();
       a.remove();

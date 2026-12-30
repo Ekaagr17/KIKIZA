@@ -17,14 +17,14 @@ export function CryptoSecurityVisualizer({
   initialMode?: CryptoMode;
 } = {}) {
   const [mode, setMode] = useState<CryptoMode>(initialMode);
-  const [plain, setPlain] = useState("PRAXIS SECURITY");
+  const [plain, setPlain] = useState("KIKIZA SECURITY");
   const [shift, setShift] = useState(5);
 
   const [alicePriv, setAlicePriv] = useState(6);
   const [bobPriv, setBobPriv] = useState(15);
 
   const [rsaMsg, setRsaMsg] = useState(42);
-  const [hashA, setHashA] = useState("praxis");
+  const [hashA, setHashA] = useState("kikiza");
   const [hashB, setHashB] = useState("praxit");
 
   const cipher = useMemo(() => caesarTransform(plain, shift), [plain, shift]);

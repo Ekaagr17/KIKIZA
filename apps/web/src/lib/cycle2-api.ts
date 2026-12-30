@@ -35,7 +35,7 @@ import type {
   RevisionCardListResponse,
   RevisionCardResponse,
   TutorQuestionResponse,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { ApiError, getApiBaseUrl } from "./api";
 
 async function req<T>(
@@ -275,6 +275,7 @@ export const fetchPracticeCatalog = (
     difficulty?: string;
     topicSlug?: string;
     subjectSlug?: string;
+    specialization?: string;
     limit?: number;
     offset?: number;
   } = {},
@@ -284,6 +285,7 @@ export const fetchPracticeCatalog = (
   if (opts.difficulty) qs.set("difficulty", opts.difficulty);
   if (opts.topicSlug) qs.set("topic_slug", opts.topicSlug);
   if (opts.subjectSlug) qs.set("subject_slug", opts.subjectSlug);
+  if (opts.specialization) qs.set("specialization", opts.specialization);
   qs.set("limit", String(opts.limit ?? 50));
   qs.set("offset", String(opts.offset ?? 0));
   return req<PracticeCatalogResponse>(

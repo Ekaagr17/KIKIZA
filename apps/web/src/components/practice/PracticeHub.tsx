@@ -7,17 +7,20 @@ import type {
   MistakeItem,
   PracticeCatalogItem,
   SemesterSummary,
+  SpecializationSummary,
   SubjectSummary,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { MathText } from "@/components/MathText";
 import { SpotlightCard } from "@/components/react-bits/SpotlightCard";
+import { SPECIALIZATION_STORAGE_KEY } from "@/components/SubjectCatalogFilter";
 import {
   ApiError,
   checkDemoPracticeAnswer,
   fetchMyAttempts,
   fetchSemesters,
   fetchSemesterSubjects,
+  fetchSpecializations,
   submitQuestionAttempt,
 } from "@/lib/api";
 import { fetchMyMistakes, fetchPracticeCatalog } from "@/lib/cycle2-api";
@@ -104,6 +107,10 @@ export function PracticeHub() {
 
   // --- Curriculum hierarchy state (Sem 1-8 -> Subjects -> Questions) ---
   const [semesters, setSemesters] = useState<SemesterSummary[]>([]);
+  const [specializations, setSpecializations] = useState<
+    SpecializationSummary[]
+  >([]);
+  const [selectedSpec, setSelectedSpec] = useState<string>("");
   const [semestersLoaded, setSemestersLoaded] = useState(false);
   const [semestersError, setSemestersError] = useState<string | null>(null);
   const [selectedSemNum, setSelectedSemNum] = useState<number>(1);
@@ -198,16 +205,39 @@ export function PracticeHub() {
   const attemptsTotal = user ? attemptsResult.total : 0;
   const attemptsError = user && !attemptsLoading ? attemptsResult.error : null;
 
-  // Load semesters once.
+  // Load semesters and specializations once.
   useEffect(() => {
     const controller = new AbortController();
-    fetchSemesters(controller.signal)
-      .then((res) => {
+    Promise.all([
+      fetchSemesters(controller.signal),
+      fetchSpecializations(controller.signal).catch(() => ({
+        items: [] as SpecializationSummary[],
+        total: 0,
+      })),
+    ])
+      .then(([res, specRes]) => {
         if (controller.signal.aborted) return;
         const sorted = [...res.items].sort(
           (a, b) => a.semester_number - b.semester_number,
         );
         setSemesters(sorted);
+        setSpecializations(specRes.items);
+        if (specRes.items.length > 0) {
+          let saved = "";
+          try {
+            saved =
+              window.localStorage.getItem(SPECIALIZATION_STORAGE_KEY) ?? "";
+          } catch {
+            saved = "";
+          }
+          const matched =
+            saved && specRes.items.some((s) => s.slug === saved)
+              ? saved
+              : (specRes.items.find((s) => s.subject_count > 0)?.slug ??
+                specRes.items[0]?.slug ??
+                "");
+          setSelectedSpec(matched);
+        }
         setSemestersLoaded(true);
         setSemestersError(null);
       })
@@ -222,6 +252,17 @@ export function PracticeHub() {
       });
     return () => controller.abort();
   }, []);
+
+  const handleSelectSpec = (slug: string) => {
+    setSelectedSpec(slug);
+    setSelectedSubject(null);
+    setDifficulty("all");
+    try {
+      window.localStorage.setItem(SPECIALIZATION_STORAGE_KEY, slug);
+    } catch {
+      // Ignore storage quota/privacy failures.
+    }
+  };
 
   // Load subjects for the active semester when needed.
   const activeSemester = useMemo(
@@ -366,7 +407,35 @@ export function PracticeHub() {
     return () => controller.abort();
   }, [authLoading, user, activeTab, attemptsRequestKey]);
 
-  const activeSubjects = subjectsBySem[selectedSemNum] ?? [];
+  const activeSubjects = useMemo(
+    () => subjectsBySem[selectedSemNum] ?? [],
+    [subjectsBySem, selectedSemNum],
+  );
+  const showSpecSelector = specializations.length > 0 && selectedSemNum >= 3;
+  const activeSpecObj = useMemo(
+    () => specializations.find((s) => s.slug === selectedSpec) ?? null,
+    [specializations, selectedSpec],
+  );
+  const corePracticeSubjects = useMemo(
+    () =>
+      showSpecSelector
+        ? activeSubjects.filter(
+            (s) => s.subject_track_type !== "specialization",
+          )
+        : activeSubjects,
+    [activeSubjects, showSpecSelector],
+  );
+  const specPracticeSubjects = useMemo(
+    () =>
+      showSpecSelector && selectedSpec
+        ? activeSubjects.filter(
+            (s) =>
+              s.subject_track_type === "specialization" &&
+              (s.specialization_slugs ?? []).includes(selectedSpec),
+          )
+        : [],
+    [activeSubjects, showSpecSelector, selectedSpec],
+  );
   const subjectsLoading =
     Boolean(activeSemester) && !subjectsBySem[selectedSemNum] && !subjectsError;
 
@@ -630,6 +699,41 @@ export function PracticeHub() {
             })}
           </div>
 
+          {showSpecSelector && (
+            <div
+              className="spec-selector-row"
+              role="group"
+              aria-label="Select specialization track"
+              data-testid="practice-specialization-bar"
+              style={{ marginBottom: "0.25rem" }}
+            >
+              <span className="spec-selector-label mono">TRACK</span>
+              <div className="spec-selector-scroll">
+                {specializations.map((spec) => {
+                  const active = spec.slug === selectedSpec;
+                  return (
+                    <button
+                      key={spec.slug}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectSpec(spec.slug)}
+                      className={
+                        active
+                          ? "spec-pill spec-pill-active"
+                          : spec.subject_count === 0
+                            ? "spec-pill spec-pill-muted"
+                            : "spec-pill"
+                      }
+                      title={spec.name}
+                    >
+                      {spec.short_name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {!selectedSubject ? (
             <>
               {semestersError && (
@@ -662,6 +766,105 @@ export function PracticeHub() {
                   <h2 className={styles.stateTitle}>
                     No subjects published for Semester {selectedSemNum}
                   </h2>
+                </div>
+              ) : showSpecSelector ? (
+                <div
+                  className="spec-sections-stack"
+                  data-testid="practice-subject-grid"
+                  style={{ marginTop: 0 }}
+                >
+                  {corePracticeSubjects.length > 0 && (
+                    <div className="spec-section-block">
+                      <h2 className="spec-section-heading mono">
+                        Core Subjects
+                      </h2>
+                      <div className={styles.subjectGrid}>
+                        {corePracticeSubjects.map((subj) => {
+                          const qCount = questionCountsBySubject[subj.slug];
+                          return (
+                            <SpotlightCard
+                              key={subj.id}
+                              className={styles.subjectSpot}
+                            >
+                              <button
+                                type="button"
+                                className={styles.subjectCard}
+                                onClick={() => {
+                                  setSelectedSubject(subj);
+                                  setDifficulty("all");
+                                  setSubmitError(null);
+                                }}
+                              >
+                                <div className={styles.subjectCardTop}>
+                                  <span className={styles.subjectCode}>
+                                    {subj.code}
+                                  </span>
+                                  <span className={styles.subjectCount}>
+                                    {typeof qCount === "number"
+                                      ? `${qCount} question${qCount === 1 ? "" : "s"}`
+                                      : `${subj.topic_count} topic${subj.topic_count === 1 ? "" : "s"}`}
+                                  </span>
+                                </div>
+                                <h3 className={styles.subjectTitle}>
+                                  {subj.title}
+                                </h3>
+                              </button>
+                            </SpotlightCard>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeSpecObj && (
+                    <div className="spec-section-block">
+                      <h2 className="spec-section-heading spec-section-heading-accent mono">
+                        {activeSpecObj.short_name} Subjects
+                      </h2>
+                      {specPracticeSubjects.length > 0 ? (
+                        <div className={styles.subjectGrid}>
+                          {specPracticeSubjects.map((subj) => {
+                            const qCount = questionCountsBySubject[subj.slug];
+                            return (
+                              <SpotlightCard
+                                key={subj.id}
+                                className={styles.subjectSpot}
+                              >
+                                <button
+                                  type="button"
+                                  className={styles.subjectCard}
+                                  onClick={() => {
+                                    setSelectedSubject(subj);
+                                    setDifficulty("all");
+                                    setSubmitError(null);
+                                  }}
+                                >
+                                  <div className={styles.subjectCardTop}>
+                                    <span className={styles.subjectCode}>
+                                      {subj.code}
+                                    </span>
+                                    <span className={styles.subjectCount}>
+                                      {typeof qCount === "number"
+                                        ? `${qCount} question${qCount === 1 ? "" : "s"}`
+                                        : `${subj.topic_count} topic${subj.topic_count === 1 ? "" : "s"}`}
+                                    </span>
+                                  </div>
+                                  <h3 className={styles.subjectTitle}>
+                                    {subj.title}
+                                  </h3>
+                                </button>
+                              </SpotlightCard>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="spec-coming-soon">
+                          {activeSpecObj.name} track practice sets for Semester{" "}
+                          {selectedSemNum} are scheduled for the next wave.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div

@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { RevisionWorkspace } from "@/components/revision/RevisionWorkspace";
 
 export const metadata: Metadata = {
-  title: "Revision Queue (SM-2) · PRAXIS",
+  title: "Revision Queue (SM-2) · KIKIZA",
   description:
     "Review shared published curriculum cards and personal flashcards scheduled with SM-2 spaced repetition.",
 };

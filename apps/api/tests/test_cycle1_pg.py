@@ -20,14 +20,14 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -204,13 +204,13 @@ def cycle1_env(migrated_pg_url: str) -> Iterator[str]:
 def _cfg(url: str) -> Settings:
     return Settings(
         _env_file=None,
-        praxis_env="test",
+        kikiza_env="test",
         database_url=url,
-        praxis_cookie_secure=False,
-        praxis_cors_origins="http://127.0.0.1:3000",
-        praxis_argon2_memory_kib=19456,
-        praxis_argon2_time_cost=2,
-        praxis_argon2_parallelism=1,
+        kikiza_cookie_secure=False,
+        kikiza_cors_origins="http://127.0.0.1:3000",
+        kikiza_argon2_memory_kib=19456,
+        kikiza_argon2_time_cost=2,
+        kikiza_argon2_parallelism=1,
     )
 
 

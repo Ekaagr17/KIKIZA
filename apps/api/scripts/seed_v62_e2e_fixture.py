@@ -1,4 +1,4 @@
-"""Idempotent, isolated synthetic E2E fixture for PRAXIS v6.2 learning tests.
+"""Idempotent, isolated synthetic E2E fixture for KIKIZA v6.2 learning tests.
 
 Creates ONLY synthetic educational content under a dedicated subject (``V62-LAB`` /
 ``v62-lab-demo``) in Semester 1 of ``btech-cse-demo-v1`` so Playwright tests in
@@ -11,7 +11,7 @@ Creates ONLY synthetic educational content under a dedicated subject (``V62-LAB`
 
 Zero dependencies on local v5/v5.2 derived artifacts or proprietary curriculum sources.
 Does NOT alter ``seed_demo.py`` subjects or normal demo curriculum entries.
-Refuses to run when ``PRAXIS_ENV == "production"``.
+Refuses to run when ``KIKIZA_ENV == "production"``.
 
 Usage:
     uv run python scripts/seed_v62_e2e_fixture.py
@@ -27,8 +27,8 @@ from decimal import Decimal
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import get_settings
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import get_settings
+from kikiza_api.modules.curriculum.models import (
     CurriculumSource,
     CurriculumSourceRef,
     CurriculumVersion,
@@ -38,11 +38,11 @@ from praxis_api.modules.curriculum.models import (
     TopicContentBlock,
     Unit,
 )
-from praxis_api.modules.practice.models import PracticeQuestion
+from kikiza_api.modules.practice.models import PracticeQuestion
 
 DEMO_PROGRAMME_KEY = "btech-cse"
 DEMO_VERSION_CODE = "btech-cse-demo-v1"
-FIXTURE_SOURCE_CODE = "PRAXIS-E2E-V62-01"
+FIXTURE_SOURCE_CODE = "KIKIZA-E2E-V62-01"
 FIXTURE_SUBJECT_CODE = "V62-LAB"
 FIXTURE_SUBJECT_SLUG = "v62-lab-demo"
 FIXTURE_SUBJECT_SEQUENCE_ORDER = 99
@@ -201,7 +201,7 @@ def seed_v62_e2e_fixture(session: Session) -> dict[str, int]:
     if source is None:
         source = CurriculumSource(
             source_type="demo_synthetic",
-            title="PRAXIS Synthetic E2E Fixture (v6.2 Rendering & Grading Lab)",
+            title="KIKIZA Synthetic E2E Fixture (v6.2 Rendering & Grading Lab)",
             document_code=FIXTURE_SOURCE_CODE,
             edition_label="e2e-v6.2",
             license_classification="demo_synthetic",
@@ -390,7 +390,7 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    if settings.praxis_env == "production":
+    if settings.kikiza_env == "production":
         raise SystemExit("Refusing to run E2E fixture script in production environment.")
     if not settings.database_url:
         raise SystemExit("DATABASE_URL must be set to manage the v6.2 E2E fixture.")

@@ -23,7 +23,7 @@ from typing import Any
 
 import yaml
 
-from praxis_api.modules.curriculum.pack import LoadedPack, PackTopic, load_pack
+from kikiza_api.modules.curriculum.pack import LoadedPack, PackTopic, load_pack
 
 MIN_EXPLANATION_CHARS = 80
 PLACEHOLDER_PATTERNS = (
@@ -213,14 +213,14 @@ def _eval_content_learning_and_quality(
                 "Required visualization block missing",
             )
         )
-    if requires_coding and "praxis_live" not in pillars:
+    if requires_coding and "kikiza_live" not in pillars:
         activity_ok = False
         failures.append(
             TraceabilityFailure(
                 "activity",
                 location,
                 source_id,
-                "Required coding/praxis_live block missing",
+                "Required coding/kikiza_live block missing",
             )
         )
 

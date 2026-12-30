@@ -1,6 +1,6 @@
-# AGENTS.md — PRAXIS Engineering Working Agreement
+# AGENTS.md — KIKIZA Engineering Working Agreement
 
-This document is the authoritative engineering contract for AI coding agents and human contributors working inside `D:\PRAXIS`. Read this file and the relevant documents under `docs/` before making changes.
+This document is the authoritative engineering contract for AI coding agents and human contributors working inside `D:\KIKIZA`. Read this file and the relevant documents under `docs/` before making changes.
 
 ---
 
@@ -60,7 +60,7 @@ Approved architecture baseline (see `docs/architecture/SYSTEM_ARCHITECTURE.md` a
 - **Python / FastAPI** backend (SQLAlchemy 2.x + Alembic).
 - **PostgreSQL** as the primary relational database.
 - **npm workspaces** initially — do not introduce pnpm, yarn, or another package manager without owner approval.
-- **Separately isolated execution worker** for PRAXIS LIVE — **Python first**, designed to extend to C and C++ later.
+- **Separately isolated execution worker** for KIKIZA LIVE — **Python first**, designed to extend to C and C++ later.
 - **Docker Desktop with WSL2 backend** for local development parity.
 - **Redis** only when a justified use case emerges (e.g., high-throughput queues, cross-worker pub/sub, or distributed rate limiting).
 
@@ -113,8 +113,8 @@ When working with unfamiliar libraries, APIs, frameworks, or runtime features:
 
 Security is a design requirement, never an afterthought.
 
-- **Pre-Implementation Threat Modeling (Mandatory):** Before implementing any security-sensitive feature — specifically **authentication**, **multi-tenancy**, **file uploads**, **AI integrations**, and **PRAXIS LIVE execution** — produce and review a documented **threat model and abuse-case checklist** covering trust boundaries, attacker goals, failure modes, and concrete negative tests.
-- **PRAXIS LIVE (Arbitrary Code Execution):**
+- **Pre-Implementation Threat Modeling (Mandatory):** Before implementing any security-sensitive feature — specifically **authentication**, **multi-tenancy**, **file uploads**, **AI integrations**, and **KIKIZA LIVE execution** — produce and review a documented **threat model and abuse-case checklist** covering trust boundaries, attacker goals, failure modes, and concrete negative tests.
+- **KIKIZA LIVE (Arbitrary Code Execution):**
   - **NEVER** execute user-submitted code inside the FastAPI API process or on a Windows host process, and **never** fall back to host execution if the worker or container daemon is unavailable.
   - Separate the trusted **worker coordinator** from the untrusted **sandbox container**. Docker daemon access is effectively root-equivalent on the host — treat it as a host-security boundary and **never** expose it to FastAPI or sandbox containers.
   - Sandbox containers must **never** receive Docker socket mounts, host credentials, application secrets, or unrestricted host mounts. Enforce least-privilege sandboxing: non-root user, read-only root filesystem, bounded ephemeral `/tmp`, `--network=none`, dropped capabilities, `no-new-privileges`, seccomp restrictions, CPU/memory/PID/wall-clock limits, and capped stdout/stderr/trace sizes.

@@ -22,7 +22,7 @@ def _write_bundle(tmp_path: Path, **overrides: Any) -> Path:
                 {
                     "id": "demo-ls-1",
                     "unit_id": "demo-u1",
-                    "origin_label": "praxis_authored",
+                    "origin_label": "kikiza_authored",
                     "status": "CONTENT_AUTHORED",
                     "source_references": ["DEMO-101 Unit 1"],
                 }
@@ -70,7 +70,7 @@ def test_rejects_invalid_answer_key_and_unreviewed_published_status(tmp_path: Pa
             "lessons-v5.json": [
                 {
                     "id": "ls-bad",
-                    "origin_label": "praxis_authored",
+                    "origin_label": "kikiza_authored",
                     "status": "PUBLISHED",
                 }
             ],
@@ -97,8 +97,8 @@ def test_rejects_duplicate_ids_and_broken_assessment_refs(tmp_path: Path) -> Non
         tmp_path,
         **{
             "lessons-v5.json": [
-                {"id": "dup", "unit_id": "u1", "origin_label": "praxis_authored"},
-                {"id": "dup", "unit_id": "u2", "origin_label": "praxis_authored"},
+                {"id": "dup", "unit_id": "u1", "origin_label": "kikiza_authored"},
+                {"id": "dup", "unit_id": "u2", "origin_label": "kikiza_authored"},
             ],
             "assessments-v5.json": [{"id": "a1", "question_ids": ["nonexistent"]}],
         },

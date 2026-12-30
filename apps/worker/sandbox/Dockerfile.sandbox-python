@@ -10,11 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /sandbox
 COPY tracer.py runner.py /sandbox/
-# /praxis-trace is the mountpoint for an ephemeral per-job named volume used ONLY in
+# /kikiza-trace is the mountpoint for an ephemeral per-job named volume used ONLY in
 # mode="trace". Docker inherits this ownership (65532:65532, 0700) into fresh volumes.
-RUN mkdir -p /praxis-trace && \
-    chown 65532:65532 /praxis-trace && \
-    chmod 0700 /praxis-trace && \
+RUN mkdir -p /kikiza-trace && \
+    chown 65532:65532 /kikiza-trace && \
+    chmod 0700 /kikiza-trace && \
     chmod 0444 /sandbox/tracer.py /sandbox/runner.py && \
     chmod 0555 /sandbox
 

@@ -49,7 +49,7 @@ async function registerStudent(
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /Create your PRAXIS account/i,
+      name: /Create your KIKIZA account/i,
     }),
   ).toBeVisible();
   const nameInput = page.getByLabel("Display name");
@@ -161,7 +161,7 @@ test("completes Cycle 2/3 E2E flows, cross-student isolation, fail-closed checks
     expect(storageKeys.join(",")).not.toMatch(/token|csrf|session|auth/i);
     const aliceCookies = await aliceContext.cookies();
     const aliceSessionCookie = aliceCookies.find(
-      (c) => c.name === "praxis_session",
+      (c) => c.name === "kikiza_session",
     );
     expect(aliceSessionCookie?.httpOnly).toBe(true);
 
@@ -438,8 +438,8 @@ test("completes Cycle 2/3 E2E flows, cross-student isolation, fail-closed checks
         .first(),
     ).toBeVisible();
 
-    await alicePage.getByRole("tab", { name: /PRAXIS LIVE/i }).click();
-    await expect(alicePage.getByTestId("praxis-live-workbench")).toBeVisible();
+    await alicePage.getByRole("tab", { name: /KIKIZA LIVE/i }).click();
+    await expect(alicePage.getByTestId("kikiza-live-workbench")).toBeVisible();
 
     const exercisePanel = alicePage.getByTestId("coding-exercise-panel");
     await expect(exercisePanel).toBeVisible();

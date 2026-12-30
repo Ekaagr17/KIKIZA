@@ -1,29 +1,29 @@
-# PRAXIS — Render Blueprint Template (Zero-Cost MVP Backend)
+# KIKIZA — Render Blueprint Template (Zero-Cost MVP Backend)
 #
 # STATUS: READY TEMPLATE — NOT DEPLOYED, ZERO PURCHASES, ZERO PUBLIC EXECUTION ENABLED.
 # Do NOT commit real secrets to this file. All secret/origin values use `sync: false`
 # and must be entered solely in the Render dashboard if/when the owner approves deployment.
 #
-# Notes verified against apps/api/src/praxis_api/core/config.py and apps/api/pyproject.toml:
+# Notes verified against apps/api/src/kikiza_api/core/config.py and apps/api/pyproject.toml:
 #   - `SettingsConfigDict(extra="ignore")` silently ignores mismatched variable names.
-#     Use the exact names below (PRAXIS_ENV, DATABASE_URL, PRAXIS_CORS_ORIGINS,
-#     PRAXIS_WORKER_TOKEN) — NOT PRAXIS_ENVIRONMENT / PRAXIS_DATABASE_URL /
-#     PRAXIS_TRUSTED_ORIGINS / PRAXIS_WORKER_SHARED_TOKEN.
+#     Use the exact names below (KIKIZA_ENV, DATABASE_URL, KIKIZA_CORS_ORIGINS,
+#     KIKIZA_WORKER_TOKEN) — NOT KIKIZA_ENVIRONMENT / KIKIZA_DATABASE_URL /
+#     KIKIZA_TRUSTED_ORIGINS / KIKIZA_WORKER_SHARED_TOKEN.
 #   - `apps/api/pyproject.toml` requires Python >=3.14,<3.15 (locked via apps/api/uv.lock).
 #     Verify Render native runtime support for Python 3.14.x before creating the service;
 #     if unavailable, switch `runtime: python` to a Docker image running Python 3.14-slim.
 #   - Do NOT provision Render Free PostgreSQL (expires after 30 days). Use Neon Free
 #     PostgreSQL 18 (or Aiven Free PG) and supply its TLS URL with the explicit
 #     `postgresql+psycopg://` scheme.
-#   - Plain Docker `runc` is strictly LOCAL DEV ONLY. Keep PRAXIS_EXECUTION_ENABLED="false"
-#     and PRAXIS_HARDENED_RUNTIME_CONFIRMED="false" until an approved hardened sandbox
+#   - Plain Docker `runc` is strictly LOCAL DEV ONLY. Keep KIKIZA_EXECUTION_ENABLED="false"
+#     and KIKIZA_HARDENED_RUNTIME_CONFIRMED="false" until an approved hardened sandbox
 #     (gVisor / Firecracker / Kata) passes independent security review.
 #   - `preDeployCommand` is unavailable on Render Free services; run
 #     `uv run alembic upgrade head` from a trusted operator/CI environment prior to cutover.
 
 services:
   - type: web
-    name: praxis-api
+    name: kikiza-api
     runtime: python
     plan: free
     region: singapore
@@ -35,18 +35,18 @@ services:
       uv python install 3.14.10 &&
       uv sync --frozen --no-dev
     startCommand: >-
-      uv run --no-dev uvicorn praxis_api.main:app --host 0.0.0.0 --port $PORT
+      uv run --no-dev uvicorn kikiza_api.main:app --host 0.0.0.0 --port $PORT
     envVars:
       # Runtime environment (triggers fail-closed production validators in config.py)
-      - key: PRAXIS_ENV
+      - key: KIKIZA_ENV
         value: production
-      - key: PRAXIS_LOG_LEVEL
+      - key: KIKIZA_LOG_LEVEL
         value: INFO
 
       # Public code execution strictly DISABLED (plain Docker runc blocked in production)
-      - key: PRAXIS_EXECUTION_ENABLED
+      - key: KIKIZA_EXECUTION_ENABLED
         value: "false"
-      - key: PRAXIS_HARDENED_RUNTIME_CONFIRMED
+      - key: KIKIZA_HARDENED_RUNTIME_CONFIRMED
         value: "false"
 
       # Database (Neon Free PostgreSQL 18 / Aiven Free PG; MUST use postgresql+psycopg://...&sslmode=require)
@@ -56,20 +56,20 @@ services:
       - key: DATABASE_CONNECT_TIMEOUT_SECONDS
         value: "10"
 
-      # Cookie & Origin security (fail closed in production: enables __Host-praxis_session)
-      - key: PRAXIS_COOKIE_SECURE
+      # Cookie & Origin security (fail closed in production: enables __Host-kikiza_session)
+      - key: KIKIZA_COOKIE_SECURE
         value: "true"
       # Comma-separated explicit https:// origins (NO trailing slash, NO wildcard "*"),
       # e.g. https://<your-app>.vercel.app
-      - key: PRAXIS_CORS_ORIGINS
+      - key: KIKIZA_CORS_ORIGINS
         sync: false
 
       # Keep Argon2id concurrency bounded for Render Free 512 MiB RAM
       # (default 64 MiB * 2 concurrent <= 128 MiB peak for password hashing)
-      - key: PRAXIS_ARGON2_MAX_CONCURRENT
+      - key: KIKIZA_ARGON2_MAX_CONCURRENT
         value: "2"
 
       # Internal worker bearer token (placeholder only; >=32 random chars if ever configured).
-      # Leave unset while PRAXIS_EXECUTION_ENABLED="false" so /internal/v1/worker/* fails closed with 503.
-      - key: PRAXIS_WORKER_TOKEN
+      # Leave unset while KIKIZA_EXECUTION_ENABLED="false" so /internal/v1/worker/* fails closed with 503.
+      - key: KIKIZA_WORKER_TOKEN
         sync: false

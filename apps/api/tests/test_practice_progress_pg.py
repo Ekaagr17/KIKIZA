@@ -17,10 +17,10 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
+from kikiza_api.modules.curriculum.models import (
     CurriculumVersion,
     Semester,
     Subject,
@@ -28,13 +28,13 @@ from praxis_api.modules.curriculum.models import (
     TopicContentBlock,
     Unit,
 )
-from praxis_api.modules.practice.models import PracticeQuestion, QuestionAttempt
-from praxis_api.modules.progress.models import StudentTopicProgress
+from kikiza_api.modules.practice.models import PracticeQuestion, QuestionAttempt
+from kikiza_api.modules.progress.models import StudentTopicProgress
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -224,7 +224,7 @@ def test_db_constraints_and_attempt_immutability_trigger(
             db.commit()
 
         # student_topic_progress requires completed_at iff status == 'completed'.
-        from praxis_api.modules.auth.models import User
+        from kikiza_api.modules.auth.models import User
 
         with Session(engine) as db:
             u = User(
@@ -282,13 +282,13 @@ def test_zero_answer_leakage_demo_check_and_cross_student_isolation(
     async def _run() -> None:
         cfg = Settings(
             _env_file=None,
-            praxis_env="test",
+            kikiza_env="test",
             database_url=seeded_topic_env["url"],
-            praxis_cookie_secure=False,
-            praxis_cors_origins="http://127.0.0.1:3000",
-            praxis_argon2_memory_kib=19456,
-            praxis_argon2_time_cost=2,
-            praxis_argon2_parallelism=1,
+            kikiza_cookie_secure=False,
+            kikiza_cors_origins="http://127.0.0.1:3000",
+            kikiza_argon2_memory_kib=19456,
+            kikiza_argon2_time_cost=2,
+            kikiza_argon2_parallelism=1,
         )
         app = create_app(cfg)
         db_session.init_engine(cfg)

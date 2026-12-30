@@ -42,7 +42,7 @@ export function MermaidDiagram({
           });
           mermaidInitialized = true;
         }
-        const renderId = `praxis-mmd-${reactId}-${Date.now()}`;
+        const renderId = `kikiza-mmd-${reactId}-${Date.now()}`;
         const { svg } = await mermaid.render(renderId, code.trim());
         const purified = DOMPurify.sanitize(svg, {
           USE_PROFILES: { svg: true, svgFilters: true },

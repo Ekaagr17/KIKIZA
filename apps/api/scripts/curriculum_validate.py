@@ -3,13 +3,13 @@
 import argparse
 from pathlib import Path
 
-from praxis_api.modules.curriculum.pack import load_pack, validate_pack
+from kikiza_api.modules.curriculum.pack import load_pack, validate_pack
 
 DEFAULT_PACK_DIR = Path(__file__).resolve().parents[3] / "curriculum" / "packs" / "demo-v1"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate a PRAXIS YAML curriculum pack.")
+    parser = argparse.ArgumentParser(description="Validate a KIKIZA YAML curriculum pack.")
     parser.add_argument("pack_dir", nargs="?", type=Path, default=DEFAULT_PACK_DIR)
     args = parser.parse_args()
 

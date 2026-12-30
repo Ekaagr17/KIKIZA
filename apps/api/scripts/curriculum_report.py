@@ -1,9 +1,9 @@
-"""Completeness and pillar-coverage report CLI for PRAXIS curriculum packs."""
+"""Completeness and pillar-coverage report CLI for KIKIZA curriculum packs."""
 
 import argparse
 from pathlib import Path
 
-from praxis_api.modules.curriculum.pack import (
+from kikiza_api.modules.curriculum.pack import (
     ARCHETYPE_REQUIRED_PILLARS,
     LoadedPack,
     load_pack,

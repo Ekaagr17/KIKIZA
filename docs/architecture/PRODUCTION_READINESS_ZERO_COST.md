@@ -1,4 +1,4 @@
-# PRAXIS — Zero-Rupee Production Hosting & Public Code Execution Matrix
+# KIKIZA — Zero-Rupee Production Hosting & Public Code Execution Matrix
 
 > **Status:** Research Baseline — **No purchases made, no subscriptions created, nothing deployed.**
 > **Target:** 10 January 2027 (zero-rupee budget, free subdomain with HTTPS, strict security preservation).
@@ -22,9 +22,9 @@
 
 ---
 
-## 2. Public Code Execution Sandbox Options (PRAXIS LIVE)
+## 2. Public Code Execution Sandbox Options (KIKIZA LIVE)
 
-> **Non-negotiable invariant:** Plain Docker (`runc`) on local dev **must NEVER** be exposed to public multi-tenant student code. `PRAXIS_EXECUTION_ENABLED` stays `false` in production until one of the hardened paths below is implemented and security-reviewed.
+> **Non-negotiable invariant:** Plain Docker (`runc`) on local dev **must NEVER** be exposed to public multi-tenant student code. `KIKIZA_EXECUTION_ENABLED` stays `false` in production until one of the hardened paths below is implemented and security-reviewed.
 
 | Option | Isolation Model | Zero-Rupee Feasibility | Security & Architecture Trade-offs | Recommendation |
 |---|---|---|---|---|
@@ -48,5 +48,5 @@
    - Automated `pg_dump` encrypted backup schedule (external to free DB host, e.g., GitHub Actions artifact or free R2/object store).
    - Scheduled `cleanup_auth_state.py` invocation (cron / GitHub Actions or API startup sweep).
    - Reverse-proxy connection limits for multi-worker SSE (Audit F-13).
-   - No `PRAXIS_HARDENED_RUNTIME_CONFIRMED=true` until independent sandbox verification completes.
+   - No `KIKIZA_HARDENED_RUNTIME_CONFIRMED=true` until independent sandbox verification completes.
 5. **Official Curriculum Material:** Only synthetic demo content is currently loaded; official UPES syllabus requires written institutional permission before extraction/publication.

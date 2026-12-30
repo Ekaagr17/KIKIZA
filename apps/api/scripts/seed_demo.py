@@ -9,7 +9,7 @@ Creates ONLY clearly labelled synthetic demonstration content:
 - 5 graded MCQs in ``practice_questions`` (answer keys never placed in GET content blocks)
 
 Never ingests or reproduces proprietary UPES handbook material.
-Refuses to run when PRAXIS_ENV == "production".
+Refuses to run when KIKIZA_ENV == "production".
 """
 
 from datetime import UTC, datetime
@@ -17,8 +17,8 @@ from datetime import UTC, datetime
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import get_settings
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import get_settings
+from kikiza_api.modules.curriculum.models import (
     CurriculumSource,
     CurriculumSourceRef,
     CurriculumVersion,
@@ -29,11 +29,11 @@ from praxis_api.modules.curriculum.models import (
     TopicPrerequisite,
     Unit,
 )
-from praxis_api.modules.practice.models import PracticeQuestion
+from kikiza_api.modules.practice.models import PracticeQuestion
 
 DEMO_VERSION_CODE = "btech-cse-demo-v1"
 DEMO_PROGRAMME_KEY = "btech-cse"
-DEMO_SOURCE_CODE = "PRAXIS-DEMO-SEARCH-01"
+DEMO_SOURCE_CODE = "KIKIZA-DEMO-SEARCH-01"
 
 
 def seed_demo_data(session: Session) -> dict[str, int]:
@@ -54,12 +54,12 @@ def seed_demo_data(session: Session) -> dict[str, int]:
     if source is None:
         source = CurriculumSource(
             source_type="demo_synthetic",
-            title="PRAXIS Synthetic Demonstration Content (Searching Algorithms)",
+            title="KIKIZA Synthetic Demonstration Content (Searching Algorithms)",
             document_code=DEMO_SOURCE_CODE,
             edition_label="demo-v1",
             license_classification="demo_synthetic",
             notes=(
-                "Original synthetic content created solely to demonstrate PRAXIS. "
+                "Original synthetic content created solely to demonstrate KIKIZA. "
                 "Contains zero proprietary UPES academic handbook material."
             ),
         )
@@ -127,7 +127,7 @@ def seed_demo_data(session: Session) -> dict[str, int]:
             slug="cs-foundations-demo",
             title="CS Foundations (Demo)",
             summary=(
-                "Synthetic demonstration subject showcasing how PRAXIS pairs clear theory, "
+                "Synthetic demonstration subject showcasing how KIKIZA pairs clear theory, "
                 "interactive algorithm visualizations, prediction prompts, and practice checks."
             ),
             credits=None,
@@ -590,7 +590,7 @@ def _binary_search_questions() -> list[dict[str, object]]:
 
 def main() -> None:
     settings = get_settings()
-    if settings.praxis_env == "production":
+    if settings.kikiza_env == "production":
         raise SystemExit("Refusing to seed demo curriculum data in production environment.")
     if not settings.database_url:
         raise SystemExit("DATABASE_URL must be set to seed demonstration data.")

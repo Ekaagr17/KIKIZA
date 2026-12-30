@@ -12,10 +12,16 @@ test("verifies v6.2 Mermaid SVG, zoom, fallbacks, KaTeX math, multi-select, nume
     waitUntil: "networkidle",
   });
   const nameInput = page.getByLabel("Display name");
-  await nameInput.fill("V62 Browser Student");
-  await page.getByLabel("Email address").fill(`v62-${unique}@example.edu`);
-  await page.getByLabel("Password").fill("v62 browser passphrase!");
-  await expect(nameInput).toHaveValue("V62 Browser Student");
+  const emailInput = page.getByLabel("Email address");
+  const passwordInput = page.getByLabel("Password");
+  await expect(async () => {
+    await nameInput.fill("V62 Browser Student");
+    await emailInput.fill(`v62-${unique}@example.edu`);
+    await passwordInput.fill("v62 browser passphrase!");
+    await expect(nameInput).toHaveValue("V62 Browser Student", {
+      timeout: 500,
+    });
+  }).toPass({ timeout: 10_000 });
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/learn\/topics\/v62-interactive-lab/);
 

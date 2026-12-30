@@ -1,11 +1,11 @@
-# ADR-0005: Separate Execution Worker for PRAXIS LIVE
+# ADR-0005: Separate Execution Worker for KIKIZA LIVE
 
 - **Status:** Accepted (Owner Approved)
 - **Date:** 2026-12-23
 
 ## Context
 
-PRAXIS LIVE executes **arbitrary, untrusted student code**. Running untrusted code inside the FastAPI API process (or directly on a developer's Windows host) exposes database credentials, application secrets, student data, internal networks, and host availability to severe security and DoS risks.
+KIKIZA LIVE executes **arbitrary, untrusted student code**. Running untrusted code inside the FastAPI API process (or directly on a developer's Windows host) exposes database credentials, application secrets, student data, internal networks, and host availability to severe security and DoS risks.
 
 ## Decision
 

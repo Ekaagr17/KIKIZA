@@ -38,7 +38,7 @@ def _work_dir() -> tuple[pathlib.Path, bool]:
     base = pathlib.Path("/work")
     if base.is_dir() and os.access(base, os.W_OK):
         return base, False
-    return pathlib.Path(tempfile.mkdtemp(prefix="praxis-c-")), True
+    return pathlib.Path(tempfile.mkdtemp(prefix="kikiza-c-")), True
 
 
 def _parse_compile_error(stderr: str) -> dict[str, Any]:
@@ -65,7 +65,7 @@ import os
 import re
 import time
 
-CFG_PATH = os.environ["PRAXIS_GDB_CFG"]
+CFG_PATH = os.environ["KIKIZA_GDB_CFG"]
 with open(CFG_PATH, "r", encoding="utf-8") as fh:
     CFG = json.load(fh)
 
@@ -444,8 +444,8 @@ def run_c_source(
     stdin_path = work / "stdin.txt"
     stdout_path = work / "stdout.txt"
     trace_out = work / "trace.json"
-    gdb_script = work / "praxis_gdb_trace.py"
-    gdb_cfg = work / "praxis_gdb_cfg.json"
+    gdb_script = work / "kikiza_gdb_trace.py"
+    gdb_cfg = work / "kikiza_gdb_cfg.json"
 
     try:
         src_path.write_text(source_code, encoding="utf-8")
@@ -501,7 +501,7 @@ def run_c_source(
                 ),
                 encoding="utf-8",
             )
-            env = {**os.environ, "PRAXIS_GDB_CFG": str(gdb_cfg)}
+            env = {**os.environ, "KIKIZA_GDB_CFG": str(gdb_cfg)}
             try:
                 proc = subprocess.run(  # noqa: S603
                     [gdb_bin, "-q", "-nx", "-batch", "-x", str(gdb_script), str(bin_path)],

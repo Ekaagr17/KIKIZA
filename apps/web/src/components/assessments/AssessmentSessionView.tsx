@@ -7,7 +7,7 @@ import type {
   AssessmentQuestionPublic,
   AssessmentQuestionResult,
   AssessmentSessionDetailResponse,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/lib/cycle2-api";
 import styles from "./assessments.module.css";
 
-const DRAFT_PREFIX = "praxis-assessment-draft:";
+const DRAFT_PREFIX = "kikiza-assessment-draft:";
 
 function getDraftKey(sessionId: string): string {
   return `${DRAFT_PREFIX}${sessionId}`;

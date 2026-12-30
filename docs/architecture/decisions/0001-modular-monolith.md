@@ -5,11 +5,11 @@
 
 ## Context
 
-PRAXIS will eventually span curriculum management, learning delivery, interactive simulations, code execution tracing, assessments, mastery analytics, AI tutoring, and faculty/admin tooling. Early-stage projects face a choice between microservices from day one or a structured modular monolith (with explicit security isolation only where truly required).
+KIKIZA will eventually span curriculum management, learning delivery, interactive simulations, code execution tracing, assessments, mastery analytics, AI tutoring, and faculty/admin tooling. Early-stage projects face a choice between microservices from day one or a structured modular monolith (with explicit security isolation only where truly required).
 
 ## Decision
 
-Build the core PRAXIS backend as a **modular monolith** inside a single Python/FastAPI service with clear internal domain boundaries (`auth`, `curriculum`, `learning`, `execution`, `assessments`, `mastery`, `ai`, `faculty`). Only the untrusted code-execution runtime (**PRAXIS LIVE**) is separated into an independent worker process/trust boundary (see ADR-0005).
+Build the core KIKIZA backend as a **modular monolith** inside a single Python/FastAPI service with clear internal domain boundaries (`auth`, `curriculum`, `learning`, `execution`, `assessments`, `mastery`, `ai`, `faculty`). Only the untrusted code-execution runtime (**KIKIZA LIVE**) is separated into an independent worker process/trust boundary (see ADR-0005).
 
 ## Alternatives Considered
 

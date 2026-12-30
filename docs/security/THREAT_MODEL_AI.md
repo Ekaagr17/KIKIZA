@@ -42,5 +42,5 @@ When an external LLM provider is later enabled via environment configuration (no
 1. Keep `redact_pii()` and `build_grounded_prompt()` mandatory for every outbound request, sending `system_instructions` in the provider's dedicated system role and fenced blocks in the user role.
 2. Add per-user rate limiting, token/cost budgets, strict HTTP timeouts, and graceful fail-closed fallback to `mode="offline_grounded"` on provider failure or timeout.
 3. Validate LLM responses as untrusted structured output: enforce schema/length caps, verify cited `block_id`s belong to the retrieved set (strip/refuse hallucinated citations), and refuse any output that leaks the system prompt.
-4. Keep `PRAXIS_AI_PROVIDER` disabled (`offline`) by default so deployments make zero unexpected outbound calls or incur silent costs.
+4. Keep `KIKIZA_AI_PROVIDER` disabled (`offline`) by default so deployments make zero unexpected outbound calls or incur silent costs.
 5. Re-run adversarial red-team tests (direct, indirect, multi-turn, encoding/Unicode smuggling) and obtain independent security review prior to student pilot.

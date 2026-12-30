@@ -6,7 +6,7 @@ import pytest
 from httpx import AsyncClient
 from pydantic import ValidationError
 
-from praxis_api.modules.curriculum.schemas import (
+from kikiza_api.modules.curriculum.schemas import (
     SemesterSummary,
     SubjectListResponse,
 )

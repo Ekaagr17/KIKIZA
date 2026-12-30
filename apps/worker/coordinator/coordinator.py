@@ -1,4 +1,4 @@
-"""Separate trusted worker coordinator for PRAXIS LIVE (local dev: Docker runc).
+"""Separate trusted worker coordinator for KIKIZA LIVE (local dev: Docker runc).
 
 SECURITY BOUNDARY:
 - SOLE component allowed to invoke the container runtime (Docker CLI / daemon socket).
@@ -43,20 +43,20 @@ from typing import Any
 from urllib import error as urllib_error
 from urllib import request as urllib_request
 
-SANDBOX_IMAGE = os.environ.get("PRAXIS_SANDBOX_IMAGE", "praxis-sandbox-python:dev")
+SANDBOX_IMAGE = os.environ.get("KIKIZA_SANDBOX_IMAGE", "kikiza-sandbox-python:dev")
 SANDBOX_IMAGE_MULTILANG = os.environ.get(
-    "PRAXIS_SANDBOX_IMAGE_MULTILANG", "praxis-sandbox-multilang:dev"
+    "KIKIZA_SANDBOX_IMAGE_MULTILANG", "kikiza-sandbox-multilang:dev"
 )
-SANDBOX_IMAGE_C = os.environ.get("PRAXIS_SANDBOX_IMAGE_C", SANDBOX_IMAGE_MULTILANG)
-SANDBOX_IMAGE_JAVA = os.environ.get("PRAXIS_SANDBOX_IMAGE_JAVA", SANDBOX_IMAGE_MULTILANG)
-API_BASE = os.environ.get("PRAXIS_INTERNAL_API_URL", "http://127.0.0.1:8000").rstrip("/")
-WORKER_TOKEN = os.environ.get("PRAXIS_WORKER_TOKEN", "")
-WORKER_ID = os.environ.get("PRAXIS_WORKER_ID", f"worker-{secrets.token_hex(4)}")
+SANDBOX_IMAGE_C = os.environ.get("KIKIZA_SANDBOX_IMAGE_C", SANDBOX_IMAGE_MULTILANG)
+SANDBOX_IMAGE_JAVA = os.environ.get("KIKIZA_SANDBOX_IMAGE_JAVA", SANDBOX_IMAGE_MULTILANG)
+API_BASE = os.environ.get("KIKIZA_INTERNAL_API_URL", "http://127.0.0.1:8000").rstrip("/")
+WORKER_TOKEN = os.environ.get("KIKIZA_WORKER_TOKEN", "")
+WORKER_ID = os.environ.get("KIKIZA_WORKER_ID", f"worker-{secrets.token_hex(4)}")
 MAX_OUTPUT_BYTES = 64 * 1024
 MAX_TRACE_BYTES = 512 * 1024
 MAX_TRACE_TAR_BYTES = MAX_TRACE_BYTES + 64 * 1024
 _SAFE_LABEL_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-_TRACE_FILE_IN_CONTAINER = "/praxis-trace/trace.json"
+_TRACE_FILE_IN_CONTAINER = "/kikiza-trace/trace.json"
 
 
 def _docker_bin() -> str:
@@ -117,7 +117,7 @@ def reap_orphaned_containers(max_age_seconds: int = 30) -> int:
     docker = _docker_bin()
     try:
         listed = subprocess.run(  # noqa: S603
-            [docker, "ps", "-aq", "--filter", "label=praxis.managed=true"],
+            [docker, "ps", "-aq", "--filter", "label=kikiza.managed=true"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -172,7 +172,7 @@ def reap_orphaned_containers(max_age_seconds: int = 30) -> int:
                 "ls",
                 "-q",
                 "--filter",
-                "label=praxis.managed=true",
+                "label=kikiza.managed=true",
                 "--filter",
                 "dangling=true",
             ],
@@ -228,9 +228,9 @@ def build_sandbox_docker_cmd(
         "--name",
         container_name,
         "--label",
-        "praxis.managed=true",
+        "kikiza.managed=true",
         "--label",
-        f"praxis.job_id={safe_job_id}",
+        f"kikiza.job_id={safe_job_id}",
         "--network=none",
         "--ipc=none",
         "--read-only",
@@ -278,7 +278,7 @@ def build_sandbox_docker_cmd(
         )
     if trace_volume is not None:
         # Ephemeral Docker-managed volume (NOT a host bind mount) for visualization trace only.
-        cmd.extend(["--mount", f"type=volume,src={trace_volume},dst=/praxis-trace"])
+        cmd.extend(["--mount", f"type=volume,src={trace_volume},dst=/kikiza-trace"])
     cmd.append(resolve_sandbox_image(language))
     return cmd
 
@@ -311,9 +311,9 @@ def _create_trace_volume(name: str, job_id: str) -> bool:
             "volume",
             "create",
             "--label",
-            "praxis.managed=true",
+            "kikiza.managed=true",
             "--label",
-            f"praxis.job_id={safe_job_id}",
+            f"kikiza.job_id={safe_job_id}",
             name,
         ],
         capture_output=True,
@@ -432,8 +432,8 @@ def execute_in_sandbox(job: dict[str, Any]) -> SandboxResult:
     default_hard = 8.0 if language == "java" else (6.0 if language == "c" else 3.0)
     hard_timeout = min(max(float(limits.get("hard_timeout_seconds", default_hard)), 0.5), max_hard)
     run_id = secrets.token_hex(8)
-    container_name = f"praxis-sbx-{run_id}"
-    trace_volume = f"praxis-trc-{run_id}" if is_trace else None
+    container_name = f"kikiza-sbx-{run_id}"
+    trace_volume = f"kikiza-trc-{run_id}" if is_trace else None
 
     if trace_volume is not None and not _create_trace_volume(trace_volume, job_id):
         return SandboxResult(
@@ -681,7 +681,7 @@ def _force_remove_volume(name: str) -> None:
 
 def _internal_post(path: str, body: dict[str, Any]) -> dict[str, Any]:
     if not API_BASE.startswith(("http://", "https://")):
-        raise ValueError("PRAXIS_INTERNAL_API_URL must use http:// or https://")
+        raise ValueError("KIKIZA_INTERNAL_API_URL must use http:// or https://")
     req = urllib_request.Request(  # noqa: S310
         f"{API_BASE}{path}",
         data=json.dumps(body).encode("utf-8"),
@@ -698,7 +698,7 @@ def _internal_post(path: str, body: dict[str, Any]) -> dict[str, Any]:
 
 def run_coordinator_loop() -> None:
     if len(WORKER_TOKEN) < 32:
-        raise SystemExit("PRAXIS_WORKER_TOKEN (>= 32 chars) is required.")
+        raise SystemExit("KIKIZA_WORKER_TOKEN (>= 32 chars) is required.")
 
     stop_event = threading.Event()
 
@@ -708,7 +708,7 @@ def run_coordinator_loop() -> None:
     signal.signal(signal.SIGINT, _handle_stop)
     signal.signal(signal.SIGTERM, _handle_stop)
 
-    print(f"PRAXIS worker-exec coordinator started (id={WORKER_ID}, image={SANDBOX_IMAGE})")
+    print(f"KIKIZA worker-exec coordinator started (id={WORKER_ID}, image={SANDBOX_IMAGE})")
     reap_orphaned_containers()
 
     last_reap = time.monotonic()

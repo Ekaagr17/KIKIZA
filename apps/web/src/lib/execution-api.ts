@@ -1,5 +1,5 @@
 /**
- * Client for the existing PRAXIS LIVE execution & SSE endpoints (`ADR-0010`).
+ * Client for the existing KIKIZA LIVE execution & SSE endpoints (`ADR-0010`).
  *
  * - Uses same-origin `/api/v1/execution/*` proxy with in-memory CSRF tokens.
  * - Zero HTTP polling: consumes durable SSE via `fetch()` + `ReadableStream`
@@ -11,7 +11,7 @@ import type {
   ExecutionJobAccepted,
   ExecutionJobDetail,
   ExecutionStatus,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { ApiError, getApiBaseUrl } from "./api";
 
 export const TERMINAL_EXECUTION_STATUSES: ReadonlySet<ExecutionStatus> =

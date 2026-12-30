@@ -1,13 +1,13 @@
-# PRAXIS — System Architecture
+# KIKIZA — System Architecture
 
 > **Status:** Active Implementation (Milestones 1B–2B completed & committed; Milestone 2C.1 in progress).
-> Note: Following the Milestone 2A product-direction reset (`ADR-0008`, `ADR-0009`), initial schema/UI targets B.Tech CSE directly (`Semesters 1–8 → Subjects → Units → Topics/Subtopics`) without premature multi-university hierarchy tables. PRAXIS LIVE uses **SSE** (`ADR-0010`) rather than HTTP polling.
+> Note: Following the Milestone 2A product-direction reset (`ADR-0008`, `ADR-0009`), initial schema/UI targets B.Tech CSE directly (`Semesters 1–8 → Subjects → Units → Topics/Subtopics`) without premature multi-university hierarchy tables. KIKIZA LIVE uses **SSE** (`ADR-0010`) rather than HTTP polling.
 
 ---
 
 ## 1. Architectural Style
 
-PRAXIS uses a **modular monolith** for the core web platform, paired with a **separately isolated execution worker** for untrusted code execution (**PRAXIS LIVE**).
+KIKIZA uses a **modular monolith** for the core web platform, paired with a **separately isolated execution worker** for untrusted code execution (**KIKIZA LIVE**).
 
 This keeps operational complexity low during early milestones while enforcing the one **hard security boundary** that cannot safely live inside the main API process. Additional services are extracted only when demonstrated workload, isolation, or ownership needs justify the operational cost.
 
@@ -22,7 +22,7 @@ This keeps operational complexity low during early milestones while enforcing th
                          │   D3/SVG (2D) · Three.js*    │
                          └──────────────┬───────────────┘
                                         │ HTTPS / JSON (OpenAPI contract)
-                                        │ + SSE (PRAXIS LIVE updates, ADR-0010)
+                                        │ + SSE (KIKIZA LIVE updates, ADR-0010)
                                         ▼
                          ┌──────────────────────────────┐
                          │  Python / FastAPI Backend    │
@@ -38,7 +38,7 @@ This keeps operational complexity low during early milestones while enforcing th
                                 ▼              │  over Postgres-backed queue*
                   ┌──────────────────────┐     ▼
                   │     PostgreSQL       │  ┌──────────────────────────┐
-                  │  Primary Relational  │  │  PRAXIS LIVE Worker      │
+                  │  Primary Relational  │  │  KIKIZA LIVE Worker      │
                   │   & Evidence Store   │  │  (Separate Trust Zone)   │
                   └──────────────────────┘  │                          │
                                             │  Coordinator → ephemeral │
@@ -57,7 +57,7 @@ This keeps operational complexity low during early milestones while enforcing th
 ## 3. Core Component Responsibilities
 
 ### 3.1 Frontend (`Next.js`, TypeScript)
-- Renders landing page, student dashboard, learning workspace, interactive visualizations (`D3`/`SVG` for 2D; selective `Three.js` for 3D), **PRAXIS LIVE** editor/tracer UI, faculty dashboard, and touch-first mobile layouts.
+- Renders landing page, student dashboard, learning workspace, interactive visualizations (`D3`/`SVG` for 2D; selective `Three.js` for 3D), **KIKIZA LIVE** editor/tracer UI, faculty dashboard, and touch-first mobile layouts.
 - Consumes typed client contracts generated from the FastAPI OpenAPI schema.
 - Holds **no** database credentials, **no** provider secrets, and **no** authoritative grading or authorization logic.
 
@@ -86,7 +86,7 @@ Organize internal domain modules behind explicit service interfaces so boundarie
 - Generate TypeScript types from OpenAPI into the frontend workspace package so contract drift fails CI at type-check time.
 - Define execution trace payloads as a **versioned schema** (e.g., `trace_schema_version`) so frontend trace visualizers and future C/C++ runners remain decoupled.
 
-### 3.5 Separate Execution Worker (`PRAXIS LIVE`)
+### 3.5 Separate Execution Worker (`KIKIZA LIVE`)
 - Runs on a **dedicated Linux execution host/VM** separate from the API and PostgreSQL hosts, with **pluggable language runners** (Python first; C and C++ later).
 - **Two-layer trust separation (coordinator vs. sandbox):**
   - **Worker coordinator (trusted infrastructure):** Polls queued execution jobs over a narrow, service-authenticated internal endpoint on FastAPI (which owns the PostgreSQL queue table via `SELECT ... FOR UPDATE SKIP LOCKED`), using idempotency keys, job leases, and strict timeouts. The coordinator holds **no direct PostgreSQL credentials**, **no external LLM keys**, and **no user-facing secrets**.
@@ -138,7 +138,7 @@ The exact tracing mechanism (`sys.monitoring`, `sys.settrace`, `bdb`, AST instru
 ## 4. Key Data Flows
 
 1. **Learning Read Path:** `Next.js` → `FastAPI (auth + curriculum + learning)` → `PostgreSQL` (pinned `curriculum_version_id`) → typed response → browser-side simulation runs locally.
-2. **PRAXIS LIVE Run Path:** `Next.js` → `FastAPI (execution API: auth, validate, rate-limit, enqueue)` → job row → worker coordinator pulls via internal authenticated endpoint → ephemeral isolated Python sandbox → bounded trace & output returned → FastAPI validates worker payload as untrusted & persists → `Next.js` renders state transition and trace.
+2. **KIKIZA LIVE Run Path:** `Next.js` → `FastAPI (execution API: auth, validate, rate-limit, enqueue)` → job row → worker coordinator pulls via internal authenticated endpoint → ephemeral isolated Python sandbox → bounded trace & output returned → FastAPI validates worker payload as untrusted & persists → `Next.js` renders state transition and trace.
 3. **Graded Submission Path:** Coordinator feeds single-run test input into sandbox (no expected outputs/rubrics) → worker returns bounded output → trusted `Assessment Engine` validates worker payload and checks output against hidden expected values/rubrics → controlled feedback returned (no raw hidden-test outputs) → immutable attempt + evidence event written → `Mastery Engine` updates projections.
 4. **AI Tutoring Path (later):** `Next.js` → `FastAPI (ai-orchestrator)` → gathers verified curriculum slice + sanitized trace + learner context (PII minimized) → separates instructions from untrusted retrieved/student content → calls provider adapter → validates output as untrusted, checks source grounding (refuses missing facts), and returns Socratic hint.
 

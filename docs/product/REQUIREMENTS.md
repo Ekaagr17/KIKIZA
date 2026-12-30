@@ -1,4 +1,4 @@
-# PRAXIS — Product Requirements
+# KIKIZA — Product Requirements
 
 > **Status:** Active Implementation (Milestones 1B–2B committed locally; Milestone 2C.1 in progress).
 > See `ADR-0008`, `ADR-0009`, and `ADR-0010` for the current streamlined B.Tech CSE scope, session/practice security model, and SSE streaming decision. Institutional policies and specific UPES operational requirements remain **unvalidated** until confirmed with stakeholders.
@@ -12,7 +12,7 @@
 
 ### Nine Topic Learning Environment Pillars
 
-PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → Subject → Unit → Topic`) into an interactive learning environment combining: **Learn**, **Visualize**, **Experiment**, **PRAXIS LIVE**, **Practice**, **Assess**, **Revise**, **AI Tutor**, and **Progress**. Initial local demo focus (Milestone 2A) delivers **Learn**, **Visualize**, light **Experiment**, and formative **Practice** on two synthetic topics before expanding.
+KIKIZA turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → Subject → Unit → Topic`) into an interactive learning environment combining: **Learn**, **Visualize**, **Experiment**, **KIKIZA LIVE**, **Practice**, **Assess**, **Revise**, **AI Tutor**, and **Progress**. Initial local demo focus (Milestone 2A) delivers **Learn**, **Visualize**, light **Experiment**, and formative **Practice** on two synthetic topics before expanding.
 
 ### Two Distinct MVP Milestones
 
@@ -25,7 +25,7 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
    3. Study verified learning content.
    4. Interact with a relevant visualization.
    5. Predict Python execution behavior.
-   6. Run Python code through isolated **PRAXIS LIVE**.
+   6. Run Python code through isolated **KIKIZA LIVE**.
    7. Inspect a bounded execution trace.
    8. Complete a short assessment.
    9. Have learning evidence recorded.
@@ -69,7 +69,7 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
 | LRN-1 | Course roadmap showing units, topics, prerequisites, and completion/mastery status | MVP | Grounded in pinned `curriculum_version` |
 | LRN-2 | Calm, readable learning workspace with structured explanations and worked examples | MVP | Supports keyboard navigation and long study sessions |
 | LRN-3 | Persistent reading/lesson progress and resume-where-left-off state | MVP | Cross-device friendly |
-| LRN-4 | Embedded interactive simulation slots and linked PRAXIS LIVE exercises | MVP | Context carried cleanly between theory and practice |
+| LRN-4 | Embedded interactive simulation slots and linked KIKIZA LIVE exercises | MVP | Context carried cleanly between theory and practice |
 | LRN-5 | Student bookmarks, personal notes, and misconception journal | Later Phase | Private per learner unless explicitly shared |
 | LRN-6 | Adaptive prerequisite remediation nudges when repeated errors trace upstream | Later Phase | Requires validated mastery signals |
 | LRN-7 | Collaborative peer review / structured study spaces | Long-Term | `[Unvalidated Assumption]` Needs moderation & integrity policy |
@@ -88,7 +88,7 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
 
 ---
 
-## 5. PRAXIS LIVE (Code Execution & Tracing)
+## 5. KIKIZA LIVE (Code Execution & Tracing)
 
 | ID | Requirement | Horizon | Notes |
 |---|---|---|---|
@@ -122,7 +122,7 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
 | ID | Requirement | Horizon | Notes |
 |---|---|---|---|
 | ASM-1 | Formative concept checks and prediction prompts embedded in topics | MVP | Immediate explanatory feedback |
-| ASM-2 | Coding exercises evaluated server-side via PRAXIS LIVE against public and hidden test cases | MVP | Single-run inputs may enter sandbox; expected outputs, assertions, and rubrics remain in trusted `Assessment Engine`; raw hidden-test outputs never returned to students; worker results validated as untrusted data |
+| ASM-2 | Coding exercises evaluated server-side via KIKIZA LIVE against public and hidden test cases | MVP | Single-run inputs may enter sandbox; expected outputs, assertions, and rubrics remain in trusted `Assessment Engine`; raw hidden-test outputs never returned to students; worker results validated as untrusted data |
 | ASM-3 | Immutable attempt history and server-side timestamps | MVP | Foundation for mastery evidence and auditability |
 | ASM-4 | Debugging tasks (diagnose and fix seeded defects) | MVP | Directly measures debugging effectiveness |
 | ASM-5 | Rubric-based assignments, timed quizzes, and faculty override workflows | Later Phase | `[Unvalidated Assumption]` Grading policies vary by instructor |
@@ -148,7 +148,7 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
 | ID | Requirement | Horizon | Notes |
 |---|---|---|---|
 | DSA-1 | Curated DSA practice tracks mapped back to underlying CS curriculum topics | Later Phase | Bridges academic theory and placement readiness |
-| DSA-2 | Complexity reasoning prompts (time/space trade-offs) paired with interactive traces | Later Phase | Reuses PRAXIS LIVE and simulations |
+| DSA-2 | Complexity reasoning prompts (time/space trade-offs) paired with interactive traces | Later Phase | Reuses KIKIZA LIVE and simulations |
 | DSA-3 | Mock technical interview workflows with rubric feedback and post-mortems | Long-Term | Evaluated for integrity and AI cost before building |
 
 ---
@@ -196,5 +196,5 @@ PRAXIS turns every B.Tech CSE syllabus topic (`Dashboard → Semester 1–8 → 
 |---|---|---|---|
 | MOB-1 | Genuinely responsive, touch-first layouts for dashboards, lessons, checks, and mastery views | MVP | Not a shrunk desktop split-pane |
 | MOB-2 | Touch targets ≥44×44px, readable line lengths, and virtual-keyboard-safe controls | MVP | Essential for phone/tablet study sessions |
-| MOB-3 | Graceful mobile experience for PRAXIS LIVE (tabbed code/output/trace inspection, clear desktop recommendation for complex edits) | MVP | Prioritize readability and trace stepping on small screens |
+| MOB-3 | Graceful mobile experience for KIKIZA LIVE (tabbed code/output/trace inspection, clear desktop recommendation for complex edits) | MVP | Prioritize readability and trace stepping on small screens |
 | MOB-4 | Offline-friendly lesson reading / installable PWA | Long-Term | Evaluate demand after web pilot |

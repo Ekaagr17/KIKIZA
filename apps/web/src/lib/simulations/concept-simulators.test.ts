@@ -49,9 +49,28 @@ import {
   generateKnapsackDpTrace,
   generateLcsDpTrace,
 } from "./dynamic-programming.ts";
+import {
+  DEFAULT_CONCEPT_FLOW,
+  getConceptFlowInputSummary,
+} from "./concept-flow.ts";
+import {
+  generateCacheTrace,
+  generatePipelineTrace,
+  getArchInputSummary,
+} from "./architecture-pipeline.ts";
+import {
+  generateGraphAlgoTrace,
+  getGraphInputSummary,
+  GRAPH_DEFAULT_PRESETS,
+} from "./graph-algorithms.ts";
+import { generateOopRuntimeTrace, getOopInputSummary } from "./oop-runtime.ts";
+import {
+  generateOsConcurrencyTrace,
+  getOsConcurrencyInputSummary,
+} from "./os-concurrency.ts";
 import { resolveVisualizersForTopic, SIMULATOR_CATALOG } from "./registry.ts";
 import {
-  ALL_PRAXIS_V6_TOPIC_SLUGS,
+  ALL_KIKIZA_V6_TOPIC_SLUGS,
   TOPIC_BLUEPRINTS,
 } from "./topic-blueprints.ts";
 import {
@@ -230,8 +249,8 @@ describe("visualizer registry resolver", () => {
     );
   });
 
-  it("covers all 22 technical subjects in praxis_v6 with >= 1 interactive visualizer", () => {
-    assert.equal(SIMULATOR_CATALOG.length, 19);
+  it("covers all 22+ technical subjects in kikiza_v6 with >= 1 interactive visualizer", () => {
+    assert.equal(SIMULATOR_CATALOG.length, 24);
     const twentyTwoSubjects = [
       ["cseg1027-u1", "Problem Solving"],
       ["cseg1041-u4", "Programming in C"],
@@ -302,7 +321,7 @@ describe("five Sprint 3B simulation engines", () => {
     assert.equal(dh.matched, true);
     const rsa = computeDemoRsa(42);
     assert.equal(rsa.decrypted, 42);
-    assert.ok(hashBitDiff(fnv1aHex32("praxis"), fnv1aHex32("praxit")) > 0);
+    assert.ok(hashBitDiff(fnv1aHex32("kikiza"), fnv1aHex32("praxit")) > 0);
   });
 
   it("runs Raft election, Lamport clocks, consistent hashing, and critical path", () => {
@@ -343,12 +362,12 @@ describe("array-pointer simulation engine", () => {
   });
 });
 
-describe("122-topic explicit blueprint coverage", () => {
-  it("defines non-empty TopicBlueprints with valid simulator IDs for all 122 praxis_v6 topics", () => {
+describe("271-topic bespoke blueprint & inputSummary coverage", () => {
+  it("defines non-empty TopicBlueprints, inputSummary, and valid simulator IDs for all 271 kikiza_v6 topics", () => {
     const validIds = new Set(SIMULATOR_CATALOG.map((item) => item.id));
-    assert.equal(ALL_PRAXIS_V6_TOPIC_SLUGS.length, 122);
-    assert.equal(Object.keys(TOPIC_BLUEPRINTS).length, 122);
-    for (const slug of ALL_PRAXIS_V6_TOPIC_SLUGS) {
+    assert.equal(ALL_KIKIZA_V6_TOPIC_SLUGS.length, 271);
+    assert.equal(Object.keys(TOPIC_BLUEPRINTS).length, 271);
+    for (const slug of ALL_KIKIZA_V6_TOPIC_SLUGS) {
       const entry = TOPIC_BLUEPRINTS[slug];
       assert.ok(entry, `Missing blueprint for ${slug}`);
       assert.ok(validIds.has(entry.simulatorId), `Invalid sim for ${slug}`);
@@ -357,7 +376,66 @@ describe("122-topic explicit blueprint coverage", () => {
         entry.operationSummary.trim().length > 0,
         `Empty operationSummary for ${slug}`,
       );
+      assert.ok(
+        entry.inputSummary.length > 0,
+        `Empty inputSummary for ${slug}`,
+      );
+      if (entry.simulatorId === "concept-flow") {
+        assert.ok(entry.conceptFlow, `Missing conceptFlow spec for ${slug}`);
+        assert.ok(
+          entry.conceptFlow.steps.length >= 3,
+          `Too few conceptFlow steps for ${slug}`,
+        );
+      }
     }
+  });
+});
+
+describe("Sprint 9B dedicated domain engines", () => {
+  it("steps graph-algorithms across BFS, DFS, Dijkstra, Kruskal MST, and Topo Sort with input pills", () => {
+    for (const mode of [
+      "bfs",
+      "dfs",
+      "dijkstra",
+      "mst-kruskal",
+      "toposort",
+    ] as const) {
+      const steps = generateGraphAlgoTrace(mode);
+      assert.ok(steps.length >= 3, `Expected steps for ${mode}`);
+      const pills = getGraphInputSummary(mode, GRAPH_DEFAULT_PRESETS[mode]);
+      assert.ok(pills.length >= 2, `Expected input pills for ${mode}`);
+    }
+  });
+
+  it("steps os-concurrency across IPC race, producer-consumer, and Banker's algorithm", () => {
+    for (const mode of ["ipc-race", "producer-consumer", "bankers"] as const) {
+      const steps = generateOsConcurrencyTrace(mode, 4);
+      assert.ok(steps.length >= 4, `Expected steps for ${mode}`);
+      assert.ok(getOsConcurrencyInputSummary(mode, 4).length >= 2);
+    }
+  });
+
+  it("steps architecture-pipeline across pipeline stalls, cache mapping, and memory hierarchy", () => {
+    const fwd = generatePipelineTrace(true);
+    const noFwd = generatePipelineTrace(false);
+    assert.ok(noFwd.length >= fwd.length);
+    const cache = generateCacheTrace(4);
+    assert.ok(cache.some((s) => s.hit) && cache.some((s) => !s.hit));
+    assert.ok(getArchInputSummary("pipeline-5", true).length >= 2);
+    assert.ok(getArchInputSummary("cache-mapping", true, 4).length >= 2);
+  });
+
+  it("steps oop-runtime and concept-flow with non-empty inputSummary", () => {
+    for (const mode of [
+      "vtable-dispatch",
+      "thread-lifecycle",
+      "exception-unwind",
+    ] as const) {
+      assert.ok(generateOopRuntimeTrace(mode).length >= 3);
+      assert.ok(getOopInputSummary(mode).length >= 2);
+    }
+    assert.ok(DEFAULT_CONCEPT_FLOW.steps.length >= 3);
+    assert.ok(getConceptFlowInputSummary(DEFAULT_CONCEPT_FLOW).length >= 2);
   });
 });
 

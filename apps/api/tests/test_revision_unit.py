@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
-from praxis_api.modules.revision.ai_service import (
+from kikiza_api.modules.revision.ai_service import (
     REFUSAL_MESSAGE,
     SYSTEM_INSTRUCTIONS,
     GroundedContext,
@@ -14,12 +14,12 @@ from praxis_api.modules.revision.ai_service import (
     detect_prompt_injection_signals,
     redact_pii,
 )
-from praxis_api.modules.revision.schemas import (
+from kikiza_api.modules.revision.schemas import (
     CreateRevisionCardRequest,
     ReviewCardRequest,
     TutorQuestionRequest,
 )
-from praxis_api.modules.revision.sm2 import SM2_MIN_EASE_FACTOR, compute_sm2
+from kikiza_api.modules.revision.sm2 import SM2_MIN_EASE_FACTOR, compute_sm2
 
 NOW = datetime(2026, 12, 24, 12, 0, 0, tzinfo=UTC)
 

@@ -1,4 +1,4 @@
-"""PRAXIS v6 platform integration: Unit 0, extended question types, reading position, and academic review queue.
+"""KIKIZA v6 platform integration: Unit 0, extended question types, reading position, and academic review queue.
 
 Revision ID: 0008_v6_platform_integration
 Revises: 0007_student_workspace_tools

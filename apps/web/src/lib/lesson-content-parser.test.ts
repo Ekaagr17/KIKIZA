@@ -7,7 +7,7 @@ import {
 } from "./lesson-content-parser.ts";
 
 describe("lesson-content-parser", () => {
-  it("parses praxis_v6 JSON explanation dicts cleanly with zero raw JSON leaks", () => {
+  it("parses kikiza_v6 JSON explanation dicts cleanly with zero raw JSON leaks", () => {
     const raw = JSON.stringify({
       learning_objectives: ["Compare mutexes and semaphores."],
       prerequisites: ["Processes and threads from Unit 2."],

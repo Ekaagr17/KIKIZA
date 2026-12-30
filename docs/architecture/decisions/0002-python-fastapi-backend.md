@@ -5,7 +5,7 @@
 
 ## Context
 
-PRAXIS needs a typed, maintainable HTTP/streaming API that integrates naturally with PostgreSQL, future authorized curriculum extraction/processing pipelines, analytics/mastery modeling, AI orchestration, and Python-first code execution tooling. The frontend uses TypeScript/Next.js.
+KIKIZA needs a typed, maintainable HTTP/streaming API that integrates naturally with PostgreSQL, future authorized curriculum extraction/processing pipelines, analytics/mastery modeling, AI orchestration, and Python-first code execution tooling. The frontend uses TypeScript/Next.js.
 
 ## Decision
 

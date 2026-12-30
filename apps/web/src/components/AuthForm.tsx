@@ -68,7 +68,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
         {isRegister ? "Student Account" : "Welcome Back"}
       </p>
       <h1 className="auth-title">
-        {isRegister ? "Create your PRAXIS account" : "Sign in to PRAXIS"}
+        {isRegister ? "Create your KIKIZA account" : "Sign in to KIKIZA"}
       </h1>
       <p className="auth-subtitle">
         {isRegister
@@ -174,7 +174,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
             </>
           ) : (
             <>
-              New to PRAXIS?{" "}
+              New to KIKIZA?{" "}
               <Link
                 href={
                   nextPath

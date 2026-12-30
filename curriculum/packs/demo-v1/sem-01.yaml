@@ -275,7 +275,7 @@ subjects:
     units:
       - unit_number: 1
         title: Lab Orientation (Synthetic Placeholder)
-        summary: Placeholder unit awaiting authorized lab syllabus and PRAXIS LIVE runner (Phase 4A).
+        summary: Placeholder unit awaiting authorized lab syllabus and KIKIZA LIVE runner (Phase 4A).
         sequence_order: 0
         estimated_hours: 1.0
         status: approved
@@ -287,7 +287,7 @@ subjects:
         topics:
           - slug: demo-lab-setup-checklist
             title: Synthetic Lab Verification Checklist
-            summary: Placeholder lab_practical topic — will attach to PRAXIS LIVE in Phase 4B.
+            summary: Placeholder lab_practical topic — will attach to KIKIZA LIVE in Phase 4B.
             sequence_order: 0
             estimated_minutes: 10
             difficulty: introductory

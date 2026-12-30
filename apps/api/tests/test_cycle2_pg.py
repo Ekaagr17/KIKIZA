@@ -21,14 +21,14 @@ from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, text
 
-from praxis_api.core.config import Settings, get_settings
-from praxis_api.db import session as db_session
-from praxis_api.main import create_app
+from kikiza_api.core.config import Settings, get_settings
+from kikiza_api.db import session as db_session
+from kikiza_api.main import create_app
 
-TEST_DB_URL = os.environ.get("PRAXIS_TEST_DATABASE_URL")
+TEST_DB_URL = os.environ.get("KIKIZA_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not TEST_DB_URL,
-    reason="Set PRAXIS_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
+    reason="Set KIKIZA_TEST_DATABASE_URL to run PostgreSQL 18 integration tests.",
 )
 
 
@@ -217,12 +217,12 @@ def test_cycle2_endpoints_security_and_f06_grading(cycle2_env: dict[str, str]) -
     exercise_id = cycle2_env["exercise_id"]
 
     async def _run() -> None:
-        # First verify fail-closed 503 when PRAXIS_EXECUTION_ENABLED=false.
+        # First verify fail-closed 503 when KIKIZA_EXECUTION_ENABLED=false.
         disabled_settings = Settings(
             environment="test",
             database_url=db_url,
-            praxis_execution_enabled=False,
-            praxis_hardened_runtime_confirmed=False,
+            kikiza_execution_enabled=False,
+            kikiza_hardened_runtime_confirmed=False,
             cookie_secure=False,
             trusted_origins=["http://testserver"],
         )
@@ -268,8 +268,8 @@ def test_cycle2_endpoints_security_and_f06_grading(cycle2_env: dict[str, str]) -
         settings = Settings(
             environment="test",
             database_url=db_url,
-            praxis_execution_enabled=True,
-            praxis_hardened_runtime_confirmed=False,
+            kikiza_execution_enabled=True,
+            kikiza_hardened_runtime_confirmed=False,
             cookie_secure=False,
             trusted_origins=["http://testserver"],
         )

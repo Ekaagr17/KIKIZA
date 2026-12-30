@@ -1,5 +1,6 @@
 /**
- * Pure visualizer catalog & topic-to-simulator resolver across all 22 B.Tech CSE technical subjects.
+ * Pure visualizer catalog & topic-to-simulator resolver across all 29 B.Tech CSE technical subjects
+ * (24 interactive simulator engines including 5 dedicated domain engines added in Sprint 9B).
  */
 
 export type SimulatorId =
@@ -13,6 +14,11 @@ export type SimulatorId =
   | "queue"
   | "bst"
   | "dijkstra"
+  | "graph-algorithms"
+  | "os-concurrency"
+  | "architecture-pipeline"
+  | "oop-runtime"
+  | "concept-flow"
   | "cpu-scheduling"
   | "networking"
   | "neural-net"
@@ -48,6 +54,31 @@ export const SIMULATOR_CATALOG: readonly SimulatorCatalogItem[] = [
   { id: "queue", label: "Circular Queue", domain: "Data Structures" },
   { id: "bst", label: "Binary Search Tree", domain: "Data Structures" },
   { id: "dijkstra", label: "Dijkstra Shortest Path", domain: "Graphs" },
+  {
+    id: "graph-algorithms",
+    label: "BFS / DFS / MST / Topo",
+    domain: "Graphs",
+  },
+  {
+    id: "os-concurrency",
+    label: "IPC, Semaphores & Banker's",
+    domain: "OS",
+  },
+  {
+    id: "architecture-pipeline",
+    label: "Pipeline, Cache & Memory",
+    domain: "Architecture",
+  },
+  {
+    id: "oop-runtime",
+    label: "VTable, Threads & Exceptions",
+    domain: "OOP / Runtime",
+  },
+  {
+    id: "concept-flow",
+    label: "Concept Flow Storyboard",
+    domain: "Concept / Systems",
+  },
   { id: "cpu-scheduling", label: "CPU Scheduling", domain: "OS" },
   { id: "networking", label: "TCP / GBN / Subnet", domain: "Networks" },
   { id: "neural-net", label: "Neural Perceptron", domain: "AI / ML" },
@@ -102,7 +133,13 @@ const SUBJECT_CODE_DEFAULTS: Record<string, SimulatorId[]> = {
   cseg4042: ["distributed-systems"],
   csmc4009: ["distributed-systems", "networking"],
   cseg4038: ["crypto-security"],
-  cseg3053: ["sorting", "dijkstra"],
+  cseg3053: ["dynamic-programming", "tree-backtracking", "dijkstra"],
+  cseg1126: ["cpu-scheduling", "automata-compiler"],
+  phys1036: ["math-plots", "logic-gates"],
+  csai2018: ["neural-net", "automata-compiler", "math-plots"],
+  eceg1012: ["logic-gates"],
+  math2059: ["math-plots"],
+  cseg3002: ["distributed-systems", "stack"],
 };
 
 const KEYWORD_RULES: ReadonlyArray<{

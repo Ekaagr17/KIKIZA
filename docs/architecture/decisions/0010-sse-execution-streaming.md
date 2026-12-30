@@ -1,11 +1,11 @@
-# ADR-0010: Server-Sent Events (SSE) for PRAXIS LIVE Execution Streaming
+# ADR-0010: Server-Sent Events (SSE) for KIKIZA LIVE Execution Streaming
 
 - **Status:** Accepted (Owner Approved)
 - **Date:** 2026-12-23
 
 ## Context
 
-Earlier planning considered HTTP polling (`300–500 ms`) for checking PRAXIS LIVE job status and trace completion. The owner rejected HTTP polling and directed that PRAXIS LIVE stream execution status and bounded trace updates using **Server-Sent Events (SSE)** — without introducing Redis or unnecessary WebSocket complexity.
+Earlier planning considered HTTP polling (`300–500 ms`) for checking KIKIZA LIVE job status and trace completion. The owner rejected HTTP polling and directed that KIKIZA LIVE stream execution status and bounded trace updates using **Server-Sent Events (SSE)** — without introducing Redis or unnecessary WebSocket complexity.
 
 ## Decision
 
@@ -16,7 +16,7 @@ Earlier planning considered HTTP polling (`300–500 ms`) for checking PRAXIS LI
    - **Updates** use an authenticated **SSE stream**:
      - `GET /api/v1/execution/jobs/{job_id}/events` (`Content-Type: text/event-stream`).
 2. **PostgreSQL-backed notification (no Redis):**
-   - When job state transitions are committed by FastAPI, emit `NOTIFY praxis_exec_job_<safe_uuid_hex>` (or a single shared channel `praxis_exec_jobs` with `{ job_id, seq, status }` payload, filtering per subscriber in memory on the API worker so connection count stays bounded!).
+   - When job state transitions are committed by FastAPI, emit `NOTIFY kikiza_exec_job_<safe_uuid_hex>` (or a single shared channel `kikiza_exec_jobs` with `{ job_id, seq, status }` payload, filtering per subscriber in memory on the API worker so connection count stays bounded!).
    - Use a single dedicated lightweight async `LISTEN` connection per API process (reconnecting safely on drop) fanning out internally to active SSE subscribers, **always backed by an initial/re-check DB read** so missed notifications during reconnect can never drop a terminal state.
 3. **Reliability & wire semantics:**
    - Monotonic integer **`id:`** per job event (`seq`), supporting **`Last-Event-ID`** resume/reconnect replay from PostgreSQL.

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from praxis_api.modules.admin.router import require_admin_user
+from kikiza_api.modules.admin.router import require_admin_user
 
 
 def _fake_ctx(role: str) -> object:

@@ -19,12 +19,12 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /sandbox
-COPY tracer.py runner.py c_tracer.py java_tracer.py PraxisJdiTracer.java /sandbox/
+COPY tracer.py runner.py c_tracer.py java_tracer.py KikizaJdiTracer.java /sandbox/
 
-RUN mkdir -p /sandbox/jdi /praxis-trace /work && \
-    javac -g -d /sandbox/jdi /sandbox/PraxisJdiTracer.java && \
-    chown 65532:65532 /praxis-trace /work && \
-    chmod 0700 /praxis-trace /work && \
+RUN mkdir -p /sandbox/jdi /kikiza-trace /work && \
+    javac -g -d /sandbox/jdi /sandbox/KikizaJdiTracer.java && \
+    chown 65532:65532 /kikiza-trace /work && \
+    chmod 0700 /kikiza-trace /work && \
     chmod 0444 /sandbox/*.py /sandbox/*.java /sandbox/jdi/*.class && \
     chmod 0555 /sandbox /sandbox/jdi
 

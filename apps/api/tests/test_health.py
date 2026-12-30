@@ -5,7 +5,7 @@ import uuid
 import pytest
 from httpx import AsyncClient
 
-from praxis_api.main import resolve_request_id
+from kikiza_api.main import resolve_request_id
 
 
 async def test_health_without_database_reports_degraded_not_configured(client: AsyncClient) -> None:
@@ -13,7 +13,7 @@ async def test_health_without_database_reports_degraded_not_configured(client: A
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "degraded"
-    assert body["service"] == "praxis-api"
+    assert body["service"] == "kikiza-api"
     assert body["version"] == "0.1.0"
     assert body["database"] == {"status": "not_configured"}
     assert response.headers["x-content-type-options"] == "nosniff"

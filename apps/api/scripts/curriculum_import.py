@@ -7,8 +7,8 @@ from pathlib import Path
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from praxis_api.core.config import get_settings
-from praxis_api.modules.curriculum.models import (
+from kikiza_api.core.config import get_settings
+from kikiza_api.modules.curriculum.models import (
     CurriculumReviewEvent,
     CurriculumSource,
     CurriculumSourceRef,
@@ -21,14 +21,14 @@ from praxis_api.modules.curriculum.models import (
     TopicPrerequisite,
     Unit,
 )
-from praxis_api.modules.curriculum.pack import (
+from kikiza_api.modules.curriculum.pack import (
     LoadedPack,
     PackProvenance,
     PackSubtopic,
     load_pack,
     validate_pack,
 )
-from praxis_api.modules.practice.models import PracticeQuestion
+from kikiza_api.modules.practice.models import PracticeQuestion
 
 DEFAULT_PACK_DIR = Path(__file__).resolve().parents[3] / "curriculum" / "packs" / "demo-v1"
 
@@ -440,7 +440,7 @@ def main() -> None:
 
     settings = get_settings()
     pack = load_pack(args.pack_dir)
-    if pack.manifest.is_demo and settings.praxis_env == "production":
+    if pack.manifest.is_demo and settings.kikiza_env == "production":
         raise SystemExit("Refusing to import demo curriculum pack in production environment.")
     if not settings.database_url:
         raise SystemExit("DATABASE_URL must be set to import curriculum data.")

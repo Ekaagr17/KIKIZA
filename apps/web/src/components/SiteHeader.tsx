@@ -33,7 +33,7 @@ export function SiteHeader({ active }: SiteHeaderProps) {
     <header className="site-header">
       <div className="header-inner">
         <Link href="/" className="brand-mark">
-          PRAXIS
+          KIKIZA
         </Link>
         <nav className="site-nav" aria-label="Primary">
           <Link

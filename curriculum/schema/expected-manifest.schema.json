@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://praxis.local/schema/expected-manifest.schema.json",
-  "title": "PRAXIS Immutable Expected-Curriculum Manifest",
+  "$id": "https://kikiza.local/schema/expected-manifest.schema.json",
+  "title": "KIKIZA Immutable Expected-Curriculum Manifest",
   "description": "Source-derived reference manifest for zero-omission validation across Programme -> Semester -> Subject -> Unit -> Topic -> Subtopic -> Concept -> Lab/Practical. Expected counts MUST come from this authoritative manifest, never from the imported database.",
   "type": "object",
   "additionalProperties": false,

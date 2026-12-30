@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
-import type { SubjectSummary } from "@praxis/contracts";
+import type { SpecializationSummary, SubjectSummary } from "@kikiza/contracts";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SubjectCatalogFilter } from "@/components/SubjectCatalogFilter";
 import {
   fetchProgressSummary,
   fetchSemesters,
   fetchSemesterSubjects,
+  fetchSpecializations,
 } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +15,19 @@ export const dynamic = "force-dynamic";
 export default async function LearnIndexPage() {
   let error: string | null = null;
   let semestersData = null;
+  let specializations: SpecializationSummary[] = [];
   const subjectsBySemester: Record<string, SubjectSummary[]> = {};
   const completedBySubject: Record<string, number> = {};
   let signedInTotalCompleted: number | null = null;
   let signedInTotalApproved: number | null = null;
 
   try {
-    semestersData = await fetchSemesters();
+    const [semRes, specRes] = await Promise.all([
+      fetchSemesters(),
+      fetchSpecializations().catch(() => ({ items: [], total: 0 })),
+    ]);
+    semestersData = semRes;
+    specializations = specRes.items;
     const subjectLists = await Promise.all(
       semestersData.items
         .filter((sem) => sem.subject_count > 0)
@@ -65,8 +72,8 @@ export default async function LearnIndexPage() {
           <p className="eyebrow">B.Tech CSE · Semesters 1–8</p>
           <h1 className="page-title">Choose a semester to begin</h1>
           <p className="hero-copy">
-            Explore structured theory, 19 interactive visualizers, and live
-            Python, C, and Java tracing across every core subject.
+            Explore structured theory, 24 interactive visualizers, and live
+            Python, C, and Java tracing across core and specialization subjects.
           </p>
           {signedInTotalCompleted !== null &&
             signedInTotalApproved !== null && (
@@ -103,6 +110,7 @@ export default async function LearnIndexPage() {
         {semestersData && semestersData.items.length > 0 && (
           <SubjectCatalogFilter
             semesters={semestersData.items}
+            specializations={specializations}
             subjectsBySemester={subjectsBySemester}
             completedBySubject={completedBySubject}
             showProgress={signedInTotalCompleted !== null}

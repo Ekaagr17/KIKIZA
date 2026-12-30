@@ -13,6 +13,11 @@ export type SemesterListResponse =
   components["schemas"]["SemesterListResponse"];
 export type SubjectSummary = components["schemas"]["SubjectSummary"];
 export type SubjectKind = SubjectSummary["subject_kind"];
+export type SubjectTrackType = SubjectSummary["subject_track_type"];
+export type SpecializationSummary =
+  components["schemas"]["SpecializationSummary"];
+export type SpecializationListResponse =
+  components["schemas"]["SpecializationListResponse"];
 export type SubjectListResponse = components["schemas"]["SubjectListResponse"];
 export type SubjectPrerequisiteRef =
   components["schemas"]["SubjectPrerequisiteRef"];

@@ -11,7 +11,7 @@ import type {
   AdminUserListResponse,
   AdminWorkerStatusResponse,
   UserSummary,
-} from "@praxis/contracts";
+} from "@kikiza/contracts";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError } from "@/lib/api";
 import {
@@ -789,8 +789,8 @@ function AdminConsoleInner({ user, csrfToken }: AdminConsoleInnerProps) {
                   <p className={styles.bannerTitle}>
                     Execution Safety Gate:{" "}
                     {overview.execution_enabled
-                      ? "PRAXIS_EXECUTION_ENABLED is TRUE"
-                      : "PRAXIS_EXECUTION_ENABLED is FALSE (Fail-Closed)"}
+                      ? "KIKIZA_EXECUTION_ENABLED is TRUE"
+                      : "KIKIZA_EXECUTION_ENABLED is FALSE (Fail-Closed)"}
                   </p>
                   <p className={styles.bannerText}>
                     {overview.execution_enabled

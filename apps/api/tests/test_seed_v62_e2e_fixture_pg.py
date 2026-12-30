@@ -24,21 +24,21 @@ from seed_v62_e2e_fixture import (  # noqa: E402
     seed_v62_e2e_fixture,
 )
 
-from praxis_api.modules.curriculum.models import (  # noqa: E402
+from kikiza_api.modules.curriculum.models import (  # noqa: E402
     CurriculumSource,
     Subject,
     Topic,
     TopicContentBlock,
 )
-from praxis_api.modules.practice.models import PracticeQuestion  # noqa: E402
+from kikiza_api.modules.practice.models import PracticeQuestion  # noqa: E402
 
 
 def _test_db_url() -> str:
-    url = os.environ.get("PRAXIS_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
+    url = os.environ.get("KIKIZA_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
     if not url:
-        pytest.skip("PRAXIS_TEST_DATABASE_URL not set")
-    if url.rstrip("/").endswith("/praxis"):
-        pytest.skip("Refusing to mutate the 'praxis' dev database in pytest")
+        pytest.skip("KIKIZA_TEST_DATABASE_URL not set")
+    if url.rstrip("/").endswith("/kikiza"):
+        pytest.skip("Refusing to mutate the 'kikiza' dev database in pytest")
     return url
 
 
