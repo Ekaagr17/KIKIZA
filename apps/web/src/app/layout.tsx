@@ -62,6 +62,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: {
+    google: "knB3BEb9ezuHaa9BJ4bkB8krmi_motg6QCr8oloKlI0",
+  },
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
